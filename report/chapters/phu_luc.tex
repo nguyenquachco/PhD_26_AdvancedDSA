@@ -1,0 +1,36 @@
+\appendix
+\chapter{HƯỚNG DẪN CÀI ĐẶT VÀ TÁI LẬP THỰC NGHIỆM}
+
+\section{Yêu cầu môi trường}
+\begin{itemize}
+\item Hệ điều hành: Windows 10/11 64-bit (mã nguồn C chuẩn C11 cũng biên dịch được trên Linux).
+\item Trình biên dịch C: MinGW-W64 \code{gcc} (hoặc Visual Studio MSVC \code{cl.exe}).
+\item Python 3 (có sẵn thư viện chuẩn \code{tkinter}, không cần cài thêm gói \code{pip} nào).
+\end{itemize}
+
+\section{Các lệnh biên dịch và chạy chương trình}
+\begin{lenh}
+# 1. Biên dịch lõi C11 (tự động nhận diện gcc hoặc MSVC cl.exe)
+build.bat
+
+# 2. Mở giao diện trực quan (gồm cả Tab Mô phỏng từng bước và Tab Benchmark)
+run_demo.bat
+
+# 3. Chạy riêng chương trình C từ dòng lệnh để kiểm tra độc lập
+bin\dijkstra_engine.exe bench sparse_road 1000 3.5 3 42
+bin\dijkstra_engine.exe bench dense_adversarial 2000 1.0 1 42
+bin\dijkstra_engine.exe suite results\benchmark_suite.csv
+\end{lenh}
+
+\chapter{MÃ NGUỒN C PHẦN CẤU TRÚC DỮ LIỆU VÀ THUẬT TOÁN}
+\section{Cấu trúc Binary Min-Heap (\code{src/binary_heap.c})}
+\tepma{code/binary_heap.c}
+
+\section{Cấu trúc Fibonacci Heap chuẩn dùng con trỏ (\code{src/fib_heap.c})}
+\tepma{code/fib_heap.c}
+
+\section{Cấu trúc Fibonacci Heap cải tiến mảng chỉ số 32-byte (\code{src/fib_heap_pool.c})}
+\tepma{code/fib_heap_pool.c}
+
+\section{Thuật toán Dijkstra (\code{src/dijkstra.c})}
+\tepma{code/dijkstra.c}

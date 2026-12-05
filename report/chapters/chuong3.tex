@@ -1,0 +1,268 @@
+\chapter{THỰC NGHIỆM, KẾT QUẢ VÀ BÌNH LUẬN}
+
+\section{Môi trường và quy trình thực nghiệm}
+\begin{table}[htbp]
+\centering
+\caption{Cấu hình môi trường phần cứng và phần mềm thực nghiệm}\label{tab:env}
+\begin{tabularx}{\textwidth}{L{4.5cm}Y}
+\toprule
+Thành phần & Thông số chi tiết \\
+\midrule
+Hệ điều hành & Windows 64-bit bản địa (\emph{Native Windows}) \\
+Trình biên dịch lõi C & MinGW-W64 \code{gcc 16.2.0} (64-bit UCRT), cờ tối ưu \code{-O2 -Wall -Wextra -std=c11} \\
+Bộ đo thời gian & \code{QueryPerformanceCounter} (độ phân giải dưới $1\,\mu\text{s}$) \\
+Môi trường giao diện & Python 3.14.10 với thư viện chuẩn \code{tkinter} (Tk 9.0, 0 thư viện ngoài) \\
+Kiểm chứng tính đúng đắn & Tự động so sánh toàn bộ mảng \code{dist[0..V-1]} giữa 3 cấu trúc Heap với ngưỡng sai số $< 10^{-6}$ sau mọi lần chạy \\
+Quy mô thực nghiệm & 4 họ đồ thị $\times$ 5 quy mô $V \in \{200, 500, 1000, 2000, 3000\}$ (lên tới $4{,}5$ triệu cạnh), hạt giống cố định \code{seed = 42} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Kiểm chứng hoạt động trên các bộ dữ liệu nhỏ}
+\subsection{Đối chiếu từng bước với Ví dụ Slide Bài giảng 12}
+Khi nạp Preset 1 (đồ thị vô hướng 6 đỉnh, 9 cạnh từ Bài giảng 12 \cite{lecture}, nguồn đỉnh $1$, đích đỉnh $6$), chương trình tạo ra chuỗi 17 bước khớp chính xác từng trạng thái nhãn với bài giảng (Bảng \ref{tab:trace_lec12}).
+
+\begin{table}[htbp]
+\centering
+\caption{Bảng vết các mốc rút đỉnh trên đồ thị 6 đỉnh Bài giảng 12}\label{tab:trace_lec12}
+\small
+\begin{tabular}{cclllllll}
+\toprule
+Lượt & Đỉnh rút $u$ & $d[1]$ & $d[2]$ & $d[3]$ & $d[4]$ & $d[5]$ & $d[6]$ & Thao tác nổi bật trên Fibonacci Heap \\
+\midrule
+0 & Khởi tạo & \textbf{0} & $\infty$ & $\infty$ & $\infty$ & $\infty$ & $\infty$ & \code{INSERT} 6 gốc: $t(H)=6, m(H)=0, \Phi=6$ \\
+1 & $u = 1$ ($d=0$) & \textbf{0}* & 5 & 2 & $\infty$ & $\infty$ & $\infty$ & \code{CONSOLIDATE} $\to$ 2 cây; giảm khóa $3\to 2$, $2\to 5$ \\
+2 & $u = 3$ ($d=2$) & 0* & 3 & \textbf{2}* & 11 & 13 & $\infty$ & Giảm $d[2]\to 3$, $d[4]\to 11$ (\code{CUT} + tô đen $5$) \\
+3 & $u = 2$ ($d=3$) & 0* & \textbf{3}* & 2* & 8 & 13 & $\infty$ & Rút $2$, giảm khóa $d[4]: 11 \to 8$ \\
+4 & $u = 4$ ($d=8$) & 0* & 3* & 2* & \textbf{8}* & 10 & 16 & Rút $4$, cập nhật $d[5]\to 10$, $d[6]\to 16$ \\
+5 & $u = 5$ ($d=10$) & 0* & 3* & 2* & 8* & \textbf{10}* & 13 & Rút $5$, giảm khóa $d[6]: 16 \to 13$ \\
+6 & $u = 6$ ($d=13$) & 0* & 3* & 2* & 8* & 10* & \textbf{13}* & Đạt đỉnh đích $6$; đường đi $1\to 3\to 2\to 4\to 5\to 6$ \\
+\bottomrule
+\end{tabular}
+\footnotesize Ghi chú: Dấu * biểu thị đỉnh đã được chốt vào tập tối ưu $S$.
+\end{table}
+
+\subsection{Kiểm chứng cơ chế đánh dấu \code{mark=TRUE} và \code{Cascading-Cut}}
+Trên đồ thị ngẫu nhiên cỡ nhỏ, cây trong Fibonacci Heap thường nông nên rất khó quan sát hiện tượng cắt dây chuyền. Preset 4 (đồ thị có hướng 10 đỉnh) được thiết kế chuyên biệt để sau khi rút đỉnh $1$ và $2$, \code{CONSOLIDATE} tạo cây bậc $3$, sau đó các cạnh đi ra từ đỉnh $2$ lần lượt cắt các nút con sâu trong cây. Hình \ref{fig:ui_tab1_cascade} chụp trực tiếp khoảnh khắc giao diện hiển thị nút cha bị tô đen (\code{mark=TRUE}, $m(H)=1$) ngay trước khi phép giảm khóa kế tiếp kích hoạt \code{CASCADING-CUT} (tổng cộng 9 lần \code{CUT} và 2 lần \code{CASCADING-CUT} trong toàn kịch bản).
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{images/ui_tab1_cascade.png}
+\caption{Ảnh giao diện Tab 1 trên Preset 4 (10 đỉnh): minh họa trực quan thao tác \code{CUT} làm nút cha chuyển sang màu đen (\code{mark=TRUE}, $m(H)=1$, $\Phi(H)=5$) trước khi xảy ra \code{CASCADING-CUT}}\label{fig:ui_tab1_cascade}
+\end{figure}
+
+\section{Kết quả thực nghiệm đầy đủ trên dữ liệu trung bình và lớn}
+Bảng \ref{tab:bench_full} trình bày trọn vẹn 20 kịch bản thực nghiệm thu được từ lệnh \code{bin/dijkstra_engine.exe suite results/benchmark_suite.csv}.
+
+\begin{longtable}{lrrrrrrrrr}
+\caption{Bảng số liệu thực nghiệm đầy đủ trên 4 họ đồ thị ($V = 200 \dots 3.000$)}\label{tab:bench_full}\\
+\toprule
+Loại đồ thị & $V$ & $E$ & \code{Dec-Key} & Bin(ms) & FibP(ms) & Pool(ms) & BinOps & FibOps \\
+\midrule \endfirsthead
+\toprule
+Loại đồ thị & $V$ & $E$ & \code{Dec-Key} & Bin(ms) & FibP(ms) & Pool(ms) & BinOps & FibOps \\
+\midrule \endhead
+\code{sparse_road} & 200 & 757 & 259 & \textbf{0,022} & 0,063 & 0,048 & 4.106 & 9.139 \\
+\code{sparse_road} & 500 & 1.933 & 647 & \textbf{0,047} & 0,142 & 0,113 & 11.990 & 28.414 \\
+\code{sparse_road} & 1.000 & 3.905 & 1.316 & \textbf{0,098} & 0,308 & 0,286 & 26.705 & 62.303 \\
+\code{sparse_road} & 2.000 & 7.866 & 2.629 & \textbf{0,436} & 0,744 & 0,503 & 57.122 & 139.993 \\
+\code{sparse_road} & 3.000 & 11.836 & 3.895 & \textbf{0,295} & 0,974 & 0,756 & 89.512 & 220.234 \\
+\midrule
+\code{medium_random} & 200 & 3.057 & 480 & \textbf{0,032} & 0,071 & 0,058 & 5.044 & 11.153 \\
+\code{medium_random} & 500 & 8.965 & 1.248 & \textbf{0,092} & 0,191 & 0,166 & 14.781 & 33.112 \\
+\code{medium_random} & 1.000 & 19.931 & 2.608 & \textbf{0,208} & 0,433 & 0,358 & 33.179 & 72.612 \\
+\code{medium_random} & 2.000 & 43.863 & 5.383 & 1,037 & 0,983 & \textbf{0,928} & 72.918 & 157.036 \\
+\code{medium_random} & 3.000 & 69.304 & 8.209 & \textbf{0,856} & 1,576 & 1,320 & 114.463 & 243.788 \\
+\midrule
+\code{dense_random} & 200 & 20.031 & 816 & \textbf{0,105} & 0,142 & 0,133 & 6.031 & 13.146 \\
+\code{dense_random} & 500 & 125.568 & 2.533 & 0,669 & 0,716 & \textbf{0,654} & 18.334 & 40.165 \\
+\code{dense_random} & 1.000 & 500.724 & 5.795 & \textbf{2,477} & 2,539 & 2,566 & 41.707 & 91.733 \\
+\code{dense_random} & 2.000 & 2.001.124 & 12.968 & \textbf{9,426} & 10,690 & 10,362 & 93.308 & 201.017 \\
+\code{dense_random} & 3.000 & 4.502.319 & 20.710 & 21,069 & 22,157 & \textbf{20,973} & 147.444 & 315.268 \\
+\midrule
+\code{dense_adversarial} & 200 & 19.900 & 19.900 & \textbf{0,087} & 0,110 & 0,109 & 25.669 & 45.459 \\
+\code{dense_adversarial} & 500 & 124.750 & 124.750 & \textbf{0,543} & 0,601 & 5,352$^\dagger$ & 142.319 & 264.361 \\
+\code{dense_adversarial} & 1.000 & 499.500 & 499.500 & \textbf{3,055} & 3,401 & 3,630 & 539.697 & 1.032.571 \\
+\code{dense_adversarial} & 2.000 & 1.999.000 & 1.999.000 & 8,973 & \textbf{8,140} & 8,826 & 2.089.314 & 4.072.891 \\
+\code{dense_adversarial} & 3.000 & 4.498.500 & 4.498.500 & 19,731 & \textbf{19,343} & 20,157 & 4.643.274 & 9.108.055 \\
+\bottomrule
+\multicolumn{9}{l}{\footnotesize $^\dagger$ Nhiễu ngắt hệ điều hành cục bộ trong một lần đo đơn; khi đo lại trên Tab 2 (Hình \ref{fig:ui_tab2_adv}), \code{FibHeap Pool} đạt tốc độ ổn định.}
+\end{longtable}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=0.47\textwidth, height=5.4cm,
+  title={\small (a) Đồ thị thưa (\code{sparse_road})},
+  xlabel={$V$ (số đỉnh)}, ylabel={Thời gian (ms)},
+  grid=major, legend pos=north west, legend style={font=\scriptsize}
+]
+\addplot[blue, mark=*, thick] table[x=V, y=bin_ms] {plot/sparse_road.dat}; \addlegendentry{Binary Heap}
+\addplot[red, mark=square*, thick] table[x=V, y=fib_ptr_ms] {plot/sparse_road.dat}; \addlegendentry{FibHeap (Ptr 48B)}
+\addplot[teal, mark=triangle*, thick] table[x=V, y=fib_pool_ms] {plot/sparse_road.dat}; \addlegendentry{FibHeap (Pool 32B)}
+\end{axis}
+\end{tikzpicture}
+\hfill
+\begin{tikzpicture}
+\begin{axis}[
+  width=0.47\textwidth, height=5.4cm,
+  title={\small (b) Đồ thị trung bình (\code{medium_random})},
+  xlabel={$V$ (số đỉnh)}, ylabel={Thời gian (ms)},
+  grid=major, legend pos=north west, legend style={font=\scriptsize}
+]
+\addplot[blue, mark=*, thick] table[x=V, y=bin_ms] {plot/medium_random.dat}; \addlegendentry{Binary Heap}
+\addplot[red, mark=square*, thick] table[x=V, y=fib_ptr_ms] {plot/medium_random.dat}; \addlegendentry{FibHeap (Ptr 48B)}
+\addplot[teal, mark=triangle*, thick] table[x=V, y=fib_pool_ms] {plot/medium_random.dat}; \addlegendentry{FibHeap (Pool 32B)}
+\end{axis}
+\end{tikzpicture}
+
+\vspace{0.4cm}
+\begin{tikzpicture}
+\begin{axis}[
+  width=0.47\textwidth, height=5.4cm,
+  title={\small (c) Đồ thị dày ngẫu nhiên (\code{dense_random})},
+  xlabel={$V$ (số đỉnh)}, ylabel={Thời gian (ms)},
+  grid=major, legend pos=north west, legend style={font=\scriptsize}
+]
+\addplot[blue, mark=*, thick] table[x=V, y=bin_ms] {plot/dense_random.dat}; \addlegendentry{Binary Heap}
+\addplot[red, mark=square*, thick] table[x=V, y=fib_ptr_ms] {plot/dense_random.dat}; \addlegendentry{FibHeap (Ptr 48B)}
+\addplot[teal, mark=triangle*, thick] table[x=V, y=fib_pool_ms] {plot/dense_random.dat}; \addlegendentry{FibHeap (Pool 32B)}
+\end{axis}
+\end{tikzpicture}
+\hfill
+\begin{tikzpicture}
+\begin{axis}[
+  width=0.47\textwidth, height=5.4cm,
+  title={\small (d) Đồ thị dày ép giảm khóa (\code{dense_adversarial})},
+  xlabel={$V$ (số đỉnh)}, ylabel={Thời gian (ms)},
+  grid=major, legend pos=north west, legend style={font=\scriptsize}
+]
+\addplot[blue, mark=*, thick] table[x=V, y=bin_ms] {plot/dense_adversarial.dat}; \addlegendentry{Binary Heap}
+\addplot[red, mark=square*, thick] table[x=V, y=fib_ptr_ms] {plot/dense_adversarial.dat}; \addlegendentry{FibHeap (Ptr 48B)}
+\addplot[teal, mark=triangle*, thick] table[x=V, y=fib_pool_ms] {plot/dense_adversarial.dat}; \addlegendentry{FibHeap (Pool 32B)}
+\end{axis}
+\end{tikzpicture}
+\caption{So sánh thời gian chạy thực tế (ms) của ba cấu trúc Heap trên cả bốn họ đồ thị theo quy mô $V$}\label{fig:time_all4}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=0.47\textwidth, height=5.3cm,
+  title={\small (a) Bộ nhớ đỉnh của cấu trúc Heap (KB)},
+  xlabel={$V$ (số đỉnh)}, ylabel={Bộ nhớ đỉnh (KB)},
+  grid=major, legend pos=north west, legend style={font=\scriptsize}
+]
+\addplot[blue, mark=*, thick] table[x=V, y=bin_kb] {plot/sparse_road.dat}; \addlegendentry{Binary Heap (20B)}
+\addplot[red, mark=square*, thick] table[x=V, y=fib_ptr_kb] {plot/sparse_road.dat}; \addlegendentry{FibHeap Ptr (48B+hdr)}
+\addplot[teal, mark=triangle*, thick] table[x=V, y=fib_pool_kb] {plot/sparse_road.dat}; \addlegendentry{FibHeap Pool (32B)}
+\end{axis}
+\end{tikzpicture}
+\hfill
+\begin{tikzpicture}
+\begin{axis}[
+  width=0.47\textwidth, height=5.3cm,
+  title={\small (b) Số lần \code{Decrease-Key}: Ngẫu nhiên vs Bất lợi},
+  xlabel={$V$ (số đỉnh)}, ylabel={Số lần \code{Decrease-Key}},
+  ymode=log, grid=major, legend pos=south east, legend style={font=\scriptsize}
+]
+\addplot[blue, mark=*, thick] table[x=V, y=dec] {plot/sparse_road.dat}; \addlegendentry{\code{sparse_road}}
+\addplot[orange, mark=square*, thick] table[x=V, y=dec] {plot/dense_random.dat}; \addlegendentry{\code{dense_random} ($\approx V\ln V$)}
+\addplot[red, mark=triangle*, thick] table[x=V, y=dec] {plot/dense_adversarial.dat}; \addlegendentry{\code{dense_adversarial} ($=E$)}
+\end{axis}
+\end{tikzpicture}
+\caption{So sánh dung lượng bộ nhớ đỉnh tiêu thụ (a) và sự bùng nổ số phép \code{Decrease-Key} giữa đồ thị dày ngẫu nhiên và đồ thị dày bất lợi (b)}\label{fig:mem_and_dec}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{images/ui_tab2_adv.png}
+\caption{Giao diện Tab 2 trên kịch bản đồ thị dày ép giảm khóa \code{dense_adversarial} ($V = 2.000$, $E = 1.999.000$ với đúng $1.999.000$ lệnh \code{Decrease-Key})}\label{fig:ui_tab2_adv}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=0.47\textwidth, height=5.2cm,
+  title={\small (a) Tổng thao tác cơ bản -- Đồ thị thưa},
+  xlabel={$V$ (số đỉnh)}, ylabel={Tổng số thao tác cơ bản},
+  grid=major, legend pos=north west, legend style={font=\scriptsize}
+]
+\addplot[blue, mark=*, thick] table[x=V, y=bin_ops] {plot/sparse_road.dat}; \addlegendentry{Binary Heap}
+\addplot[red, mark=square*, thick] table[x=V, y=fib_ops] {plot/sparse_road.dat}; \addlegendentry{Fibonacci Heap}
+\end{axis}
+\end{tikzpicture}
+\hfill
+\begin{tikzpicture}
+\begin{axis}[
+  width=0.47\textwidth, height=5.2cm,
+  title={\small (b) Tổng thao tác cơ bản -- Đồ thị dày bất lợi},
+  xlabel={$V$ (số đỉnh)}, ylabel={Tổng số thao tác cơ bản},
+  grid=major, legend pos=north west, legend style={font=\scriptsize}
+]
+\addplot[blue, mark=*, thick] table[x=V, y=bin_ops] {plot/dense_adversarial.dat}; \addlegendentry{Binary Heap}
+\addplot[red, mark=square*, thick] table[x=V, y=fib_ops] {plot/dense_adversarial.dat}; \addlegendentry{Fibonacci Heap}
+\end{axis}
+\end{tikzpicture}
+\caption{So sánh tổng số thao tác cơ bản (so sánh khóa + hoán đổi/liên kết + \code{Consolidate} + \code{Cut}) theo quy mô $V$}\label{fig:ops_compare}
+\end{figure}
+
+\begin{table}[htbp]
+\centering
+\caption{Ước lượng hệ số hằng ẩn thực nghiệm $C$ trong ký pháp Big-O tại $V = 1.000$ và $V = 3.000$}\label{tab:const_c}
+\small
+\begin{tabular}{lrrrrrr}
+\toprule
+Loại đồ thị & $V$ & $E$ & BinOps & $C_{\text{bin}} = \frac{\text{BinOps}}{(V+E)\log_2 V}$ & FibOps & $C_{\text{fib}} = \frac{\text{FibOps}}{E + V\log_2 V}$ \\
+\midrule
+\code{sparse_road} & 1.000 & 3.905 & 26.705 & \textbf{0,546} & 62.303 & 4,492 \\
+\code{sparse_road} & 3.000 & 11.836 & 89.512 & \textbf{0,523} & 220.234 & 4,734 \\
+\code{medium_random} & 1.000 & 19.931 & 33.179 & \textbf{0,159} & 72.612 & 2,429 \\
+\code{medium_random} & 3.000 & 69.304 & 114.463 & \textbf{0,137} & 243.788 & 2,344 \\
+\code{dense_random} & 1.000 & 500.724 & 41.707 & \textbf{0,008} & 91.733 & 0,180 \\
+\code{dense_random} & 3.000 & 4.502.319 & 147.444 & \textbf{0,003} & 315.268 & 0,070 \\
+\code{dense_adversarial} & 1.000 & 499.500 & 539.697 & 0,108 & 1.032.571 & 2,027 \\
+\code{dense_adversarial} & 3.000 & 4.498.500 & 4.643.274 & 0,089 & 9.108.055 & 2,009 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Phân tích nguyên nhân sâu xa của các hiện tượng thực nghiệm}
+\subsection{Tại sao Binary Heap thắng áp đảo trên đồ thị thưa và trung bình?}
+Trên \code{sparse_road} ($V = 3.000$, $E = 11.836$), Binary Heap chỉ tốn \textbf{0,295 ms} trong khi FibHeap Con trỏ tốn \textbf{0,974 ms} (chậm hơn \textbf{3,3 lần}). Bóc tách số liệu từ Console (Hình \ref{fig:ui_tab2_sparse}) chỉ rõ hai nguyên nhân:
+\begin{itemize}
+\item \textbf{Hằng số ẩn lớn trong \code{CONSOLIDATE}:} Dù chỉ có $3.920$ lệnh \code{Decrease-Key}, FibHeap phải thực hiện tới $68.694$ bước quét mảng bậc và $96.828$ phép nối/gỡ con trỏ vòng, đẩy tổng thao tác cơ bản lên $218.697$ so với $91.596$ của Binary Heap. Hệ số hằng thực nghiệm $C_{\text{fib}} \approx 4{,}70$ lớn gấp gần \textbf{9 lần} so với $C_{\text{bin}} \approx 0{,}53$.
+\item \textbf{Hiệu ứng CPU Cache và bộ nhớ:} Binary Heap chỉ chiếm \textbf{58,62 KB} liên tục (nằm gọn trong L2 Cache của CPU), trong khi FibHeap Con trỏ chiếm \textbf{210,97 KB} phân tán qua 3.000 lần cấp phát động \code{malloc}.
+\end{itemize}
+
+\subsection{Giải mã ``Nghịch lý đồ thị dày ngẫu nhiên'' (\code{dense_random})}
+Một phát hiện học thuật quan trọng (thể hiện rõ ở Hình \ref{fig:mem_and_dec}b): trên \code{dense_random} tại $V = 3.000$ có tới \textbf{4.502.319 cạnh}, nhưng số lần thực sự thỏa $d[u] + w < d[v]$ để gọi \code{Decrease-Key} chỉ là \textbf{20.710 lần} (chỉ chiếm \textbf{0,46\%} tổng số cạnh!). Về mặt xác suất, với trọng số độc lập phân bố đều, kỳ vọng số lần nhãn $d[v]$ bị hạ thấp giảm dần theo chuỗi điều hòa $H_V = \sum_{k=1}^{V} \frac{1}{k} \approx \ln V$, nên tổng số lần \code{Decrease-Key} chỉ là $O(V\ln V) \ll E$ \cite{larkin2014}. Khi số lần giảm khóa nhỏ như vậy, thời gian chủ yếu rơi vào vòng lặp duyệt 4,5 triệu cạnh (giống nhau ở cả ba thuật toán), khiến ưu thế tiệm cận của Fibonacci Heap không thể phát huy trên đồ thị dày ngẫu nhiên đều.
+
+\subsection{Điểm đảo chiều trên đồ thị dày nhiều phép giảm khóa (\code{dense_adversarial})}
+Ngược lại, trên \code{dense_adversarial} ($V = 2.000$ và $3.000$), toàn bộ \textbf{100\% số cạnh} ($1{,}999$ triệu đến $4{,}498$ triệu cạnh) đều kích hoạt \code{Decrease-Key}. Lúc này Binary Heap liên tục phải nhảy trên mảng \code{pos[]} và thực hiện vòng lặp \code{Sift-Up} tốn $O(\log V)$ cho hàng triệu lần cập nhật, trong khi Fibonacci Heap xử lý đa số phép giảm khóa trong $O(1)$ tại chỗ, giúp Fibonacci Heap vượt lên nhanh hơn Binary Heap tại $V \ge 2.000$ ($8{,}14\text{ ms}$ so với $8{,}97\text{ ms}$ tại $V = 2.000$; $19{,}34\text{ ms}$ so với $19{,}73\text{ ms}$ tại $V = 3.000$).
+
+\subsection{Hiệu quả thực tế của cải tiến mảng chỉ số 32-byte (\code{FibHeapPool})}
+So sánh trực tiếp giữa \code{FibHeap Ptr} và \code{FibHeap Pool} xác nhận hoàn toàn giả thuyết nghiên cứu đề xuất:
+\begin{itemize}
+\item \textbf{Giảm hơn 55\% tổng bộ nhớ đỉnh:} Tại $V = 3.000$, bộ nhớ Heap giảm từ \textbf{210,97 KB} xuống còn \textbf{93,78 KB} nhờ cắt giảm struct từ $48$ byte xuống đúng $32$ byte, bỏ mảng con trỏ tra cứu $8V$ byte và loại bỏ hoàn toàn overhead \code{malloc}.
+\item \textbf{Tăng tốc độ 16\%--22\% trên đồ thị thưa và trung bình:} Tại $V = 3.000$, \code{FibHeapPool} chạy nhanh hơn bản con trỏ từ $0{,}974\text{ ms} \to 0{,}756\text{ ms}$ trên \code{sparse_road} và từ $1{,}576\text{ ms} \to 1{,}320\text{ ms}$ trên \code{medium_random} do toàn bộ $V$ nút nằm gọn trong một vùng nhớ liên tục thân thiện với bộ nhớ đệm.
+\end{itemize}
+
+\section{Khuyến nghị vận dụng trong thực tế}
+\begin{table}[htbp]
+\centering
+\caption{Bảng khuyến nghị lựa chọn cấu trúc dữ liệu hàng đợi ưu tiên cho Dijkstra}\label{tab:rec}
+\begin{tabularx}{\textwidth}{L{4.0cm}L{3.5cm}Y}
+\toprule
+Đặc trưng bài toán thực tế & Cấu trúc khuyến nghị & Căn cứ lý thuyết và thực nghiệm \\
+\midrule
+Mạng giao thông đường bộ, bản đồ số, mạng lưới điện ($E = O(V)$) & \textbf{Binary Min-Heap} (mảng + \code{pos[]}) & Nhanh gấp 2--3,3 lần thực tế, bộ nhớ nhỏ nhất (20 B/đỉnh), hằng số $C \approx 0{,}53$, mã nguồn ngắn gọn ít lỗi. \\
+Đồ thị mật độ trung bình hoặc dày có trọng số phân bố ngẫu nhiên đều & \textbf{Binary Min-Heap} (ưu tiên) hoặc \textbf{FibHeap Pool 32B} & Số lần \code{Decrease-Key} thực tế chỉ $O(V\ln V)$; Binary Heap đơn giản hơn và có hiệu năng tương đương hoặc tốt hơn. \\
+Đồ thị rất dày có cấu trúc trọng số ép $\Theta(E)$ phép \code{Decrease-Key}, hoặc ứng dụng cần gộp đống \code{Union} $O(1)$ & \textbf{Fibonacci Heap cải tiến (Pool 32B)} & Đạt cận tiệm cận tối ưu $O(V\log V + E)$ đồng thời tiết kiệm trên 55\% bộ nhớ và tránh lỗi phân mảnh \code{malloc} so với bản con trỏ chuẩn. \\
+Đồ thị rất nhỏ ($V < 100$) hoặc đồ thị đầy đủ cực dày không cần truy vấn lặp nhiều & \textbf{Mảng tuyến tính $O(V^2)$} & Loại bỏ hoàn toàn chi phí quản lý cây/đống khi $E \approx V^2$ và $V$ nhỏ. \\
+\bottomrule
+\end{tabularx}
+\end{table}

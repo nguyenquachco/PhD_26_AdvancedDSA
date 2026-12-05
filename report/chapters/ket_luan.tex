@@ -1,0 +1,26 @@
+\chapter*{KẾT LUẬN}
+\addcontentsline{toc}{chapter}{KẾT LUẬN}
+\markboth{KẾT LUẬN}{KẾT LUẬN}
+
+\section*{1. Tổng kết các kết quả đạt được}
+\addcontentsline{toc}{section}{1. Tổng kết các kết quả đạt được}
+Bài tập lớn đã hoàn thành trọn vẹn mục tiêu phân tích, cài đặt và so sánh định lượng hiệu quả giữa \textbf{Binary Heap} và \textbf{Fibonacci Heap} trong thuật toán tìm đường đi ngắn nhất Dijkstra trên các lớp đồ thị có mật độ cạnh khác nhau:
+\begin{enumerate}
+\item \textbf{Về cài đặt thuật toán và cấu trúc dữ liệu (C11):} Xây dựng độc lập và rõ ràng ba cấu trúc hàng đợi ưu tiên (\code{BinaryHeap} có mảng ánh xạ vị trí \code{pos[]}, \code{FibHeap} chuẩn CLRS dùng con trỏ 48 byte/nút, và biến thể nghiên cứu mở rộng \code{FibHeapPool} dùng mảng chỉ số liên tục đúng 32 byte/nút) kết hợp thuật toán Dijkstra thuần. Toàn bộ mã nguồn được chú thích từng dòng bằng kiểu \code{//} dễ hiểu, biên dịch tối ưu \code{-O2} sạch 0 cảnh báo và tự động kiểm chứng khớp 100\% kết quả đường đi ngắn nhất.
+\item \textbf{Về công cụ trực quan hóa:} Xây dựng chương trình giao diện 2 Tab bằng Python \code{tkinter} chuẩn (0 thư viện ngoài): Tab 1 mô phỏng từng bước đồng bộ Đồ thị (nhãn $d[v]$, mũi tên cha $\pi[v]$, tập đỉnh tối ưu $S$) cùng cả Binary Heap và Fibonacci Heap (hiển thị nút tô đen \code{mark=TRUE} và hàm thế năng $\Phi(H) = t(H) + 2m(H)$); Tab 2 thực thi đo đạc Benchmark in kết quả kiểu Console kèm biểu đồ cột so sánh trực quan.
+\item \textbf{Về phát hiện thực nghiệm và đóng góp học thuật:}
+  \begin{itemize}
+  \item Trên đồ thị thưa ($E \approx 3{,}9V$) và trung bình, \textbf{Binary Heap} vượt trội hoàn toàn (nhanh gấp $2\text{--}3{,}3$ lần) nhờ hằng số ẩn nhỏ ($C_{\text{bin}} \approx 0{,}53$ so với $C_{\text{fib}} \approx 4{,}70$) và tính cục bộ dữ liệu cao trên CPU cache.
+  \item Trên đồ thị dày sinh ngẫu nhiên đều (\code{dense_random}), số phép \code{Decrease-Key} thực tế chỉ tăng theo quy luật $O(V\ln V)$ (chưa tới $0{,}5\%$ tổng số cạnh tại $V = 3.000$), lý giải tại sao Fibonacci Heap chưa dễ dàng vượt Binary Heap trên dữ liệu dày ngẫu nhiên.
+  \item Trên đồ thị dày có cấu trúc ép tối đa phép giảm khóa (\code{dense_adversarial}, 100\% số cạnh kích hoạt \code{Decrease-Key}), ưu thế $O(1)$ khấu hao giúp Fibonacci Heap vượt lên nhanh hơn Binary Heap từ quy mô $V \ge 2.000$.
+  \item Cải tiến lưu trữ Fibonacci Heap bằng mảng chỉ số liên tục \code{FibHeapPool} (32 byte/nút) giúp tiết kiệm hơn \textbf{55\%} tổng bộ nhớ đỉnh thực tế và tăng tốc tới \textbf{22\%} so với bản dùng con trỏ động chuẩn.
+  \end{itemize}
+\end{enumerate}
+
+\section*{2. Hạn chế và hướng phát triển tiếp theo}
+\addcontentsline{toc}{section}{2. Hạn chế và hướng phát triển tiếp theo}
+Thực nghiệm hiện tại thực hiện đơn luồng trên một máy tính cá nhân với các bộ dữ liệu tổng hợp tới $V = 3.000$ đỉnh ($4{,}5$ triệu cạnh). Trong các nghiên cứu tiếp theo, đề tài có thể mở rộng theo hai hướng:
+\begin{itemize}
+\item Bổ sung đối chiếu với \emph{d-ary Heap} ($d = 4$, rất thân thiện với dòng CPU cache 64 byte hiện đại) và \emph{Pairing Heap} trên các bộ đồ thị giao thông thực tế cỡ lớn (như tập chuẩn DIMACS Road Networks hàng trăm nghìn đến hàng triệu đỉnh).
+\item Đánh giá sâu hơn hành vi phần cứng bằng bộ đếm hiệu năng CPU (\emph{hardware performance counters} cho L1/L2/L3 cache misses và branch mispredictions) để định lượng trực tiếp tác động của cải tiến mảng chỉ số 32-byte.
+\end{itemize}

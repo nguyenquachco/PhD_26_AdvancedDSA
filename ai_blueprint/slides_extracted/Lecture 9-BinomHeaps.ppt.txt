@@ -1,0 +1,526 @@
+Click to edit Master title style
+Click to edit Master text styles
+Second level
+Third level
+Fourth level
+Fifth level
+*
+Click to edit Master title style
+Click to edit Master text styles
+Second level
+Third level
+Fourth level
+Fifth level
+27.9.2005
+*
+Click to edit Master title style
+Click to edit Master text styles
+Second level
+Third level
+Fourth level
+Fifth level
+*
+Click to edit Master text styles
+Second level
+Third level
+Fourth level
+Fifth level
+*
+
+=== Slide 1 ===
+*
+Các đống hợp nhất được
+Heap nhò phaân
+Moät heap hôïp nhaát ñöôïc (mergeable heap) laø moät caáu truùc döõ lieäu hoã trôï naêm thao taùc sau (goïi laø caùc thao taùc heap hôïp nhaát ñöôïc).
+MAKE-HEAP() taïo vaø traû veà moät heap troáng.
+INSERT(H, x) cheøn nuùt x, maø tröôøng key cuûa noù ñaõ ñöôïc ñieàn, vaøo heap H .
+MINIMUM (H) traû veà moät con troû chæ ñeán nuùt trong heap H maø khoùa cuûa noù laø nhoû nhaát.
+EXTRACT-MIN (H) taùch ra nuùt coù khoùa nhoû nhaát khoûi H, vaø traû veà moät con troû chæ ñeán nuùt ñoù.
+UNION (H1, H2) taïo vaø traû veà moät heap môùi chöùa taát caû caùc nuùt cuûa caùc heaps H1 vaø H2 . Caùc heaps H1 vaø H2 seõ bò huûy bôûi thao taùc naøy.
+
+=== Slide 2 ===
+*
+Thôøi gian chaïy cuûa caùc thao taùc leân heaps hôïp nhaát ñöôïc
+n laø soá nuùt cuûa heap
+Thuû tuïc\Heap	Binary heap	 Binomial heap	Fibonacci heap
+				   (worst-case)	  (worst-case)	       ( khaáu hao )
+
+MAKE-HEAP			(1)		(1)		(1)
+INSERT				(lg n)		O(lg n)		(1)
+MINIMUM			(1)		O(lg n)		(1)
+EXTRACT-MIN		(lg n)		(lg n)		O(lg n)
+UNION				(n)		O(lg n)		(1)
+DECREASE-KEY		(lg n) 		(lg n)		(1)
+
+=== Slide 3 ===
+Prim's Algorithm
+*
+
+=== Slide 4 ===
+Analysis
+When a Q is implemented as a binary heap, binomial heap: O(|V| lg|V| + |E| lg |V|)
+
+When Q is implemented as a Fibonacci heap: O(|V| lg|V| + |E|).
+
+When graph G = (V, E) is sparse i.e., |E| = O(|V|)
+All three versions of Prim's algorithm will have the running time O(|V| lg|V|)
+When graph G is dense, i.e., |E| = O(|V|2)
+Prim's algorithm with the binary heap, binomial heap will take |V|2lg|V| 
+Prim's algorithm with Fibonacci-heap will take |V|2
+*
+
+=== Slide 5 ===
+*
+Heap nhò thöùc (Binomial Heap)
+Heap nhò thöùc
+Heap nhị thức được Vuillemin giới thiệu năm 1978.
+Hoã trôï theâm caùc thao taùc
+DECREASE-KEY(H, x, k) gaùn vaøo nuùt x trong heap H trò môùi k cuûa khoùa, k nhoû hôn hay baèng trò hieän thôøi cuûa khoùa.
+DELETE(H, x) xoùa nuùt x khoûi heap H.
+Nhaän xeùt:
+Heap nhò thöùc khoâng hỗ trôï thao taùc SEARCH höõu hieäu.
+Do ñoù, caùc thao taùc DECREASE-KEY vaø DELETE caàn moät con troû ñeán nuùt caàn ñöôïc xöû lyù.
+
+=== Slide 6 ===
+*
+Ñònh nghóa caây nhò thöùc
+Caây nhò thöùc Bk vôùi k = 0, 1, 2,… laø moät caây coù thöù töï ñöôïc ñònh nghóa ñeä quy:
+Caây nhò thöùc B0 goàm moät nuùt duy nhaát.
+Caây nhò thöùc Bk goàm hai caây nhò thöùc Bk - 1 ñöôïc lieân keát vôùi nhau theo moät caùch nhaát ñònh:
+Nuùt goác cuûa caây naøy laø con beân traùi nhaát cuûa nuùt goác cuûa caây kia.
+B0
+Bk - 1
+Bk - 1
+Bk
+
+=== Slide 7 ===
+*
+Ñònh nghóa caây nhò thöùc
+B1
+B2
+B3
+B4
+B0
+ñoä saâu
+0
+1
+2
+3
+4
+
+=== Slide 8 ===
+*
+Ñaëc tính cuûa caây nhò thöùc
+Boà ñeà – (Ñaëc tính cuûa moät caây nhò thöùc)
+	Caây nhò thöùc Bk coù caùc tính chaát sau:
+	1. coù 2k nuùt,
+	2. chieàu cao cuûa caây laø k,
+	3. coù ñuùng         nuùt taïi ñoä saâu i vôùi i = 0, 1,..., k
+	4. baäc cuûa nuùt goác cuûa caây laø k, noù lôùn hôn baäc cuûa moïi nuùt khaùc; ngoaøi ra neáu caùc con cuûa nuùt goác ñöôïc ñaùnh soá töø traùi sang phaûi baèng k - 1, k - 2,..., 0, thì nuùt con i laø goác cuûa caây con Bi .
+heä soá nhò thöùc (tổ hợp chập i từ k phần tử)
+
+=== Slide 9 ===
+*
+Ñaëc tính cuûa caây nhò thöùc
+Chöùng minh
+Duøng quy naïp theo k.
+Böôùc cô baûn: deã daøng thaáy caùc tính chaát laø ñuùng cho B0 – 20 =1 nút
+Böôùc quy naïp: giaû söû boå ñeà laø ñuùng cho Bk - 1 .
+1. Caây nhò thöùc Bk goàm hai Bk - 1 neân Bk coù 2k - 1 + 2k - 1 = 2k nuùt.
+2. Do caùch lieân keát hai caây nhò thöùc Bk - 1 vôùi nhau ñeå taïo neân Bk neân ñoä saâu toái ña cuûa nuùt trong Bk baèng ñoä saâu toái ña cuûa nuùt trong Bk - 1 coäng theâm 1, töùc laø: (k - 1) + 1 = k.
+
+=== Slide 10 ===
+*
+Ñaëc tính cuûa caây nhò thöùc
+Chöùng minh (tieáp)
+3. Goïi D(k, i) laø soá caùc nuùt taïi ñoä saâu i cuûa caây nhò thöùc Bk .
+Ñoä saâu i - 1
+Ñoä saâu i
+Bk - 1
+Bk - 1
+
+=== Slide 11 ===
+*
+Ñaëc tính cuûa caây nhò thöùc
+Chöùng minh (tieáp)
+4. Söû duïng hình sau.Cây Bk gồm hai cây Bk-1
+Bk - 1
+Bk - 1
+Bk - 2
+B2
+B1
+B0
+...
+
+=== Slide 12 ===
+*
+Ñaëc tính cuûa caây nhò thöùc
+Hệ quả (Corollary)
+	Bậc tối đa của một nút bất kỳ trong một cây nhị thức có n nút là lg2(n).
+Vì n=2k   ----– k là bậc của nút gốc (là bậc tối đa)
+
+=== Slide 13 ===
+*
+Ñònh nghóa heap nhò thöùc
+Định nghĩa: Một heap nhị thức H là một dãy các cây nhị thức thỏa mãn các tính chất heap nhị thức sau:
+1. Mọi cây nhị thức trong H là heap-ordered
+2. Với mọi số nguyên k  0 cho trước thì có nhiều nhất một cây nhị thức trong H mà gốc của nó có bậc là k.
+
+=== Slide 14 ===
+*
+Tính chaát cuûa heap nhò thöùc
+Tính chaát
+1. Goác cuûa moät caây trong moät heap nhò thöùc chöùa khoùa nhoû nhaát trong caây.
+2. Moät heap nhò thöùc H vôùi n nuùt goàm nhieàu nhất laø lg2(n)  + 1 caây nhò thöùc.
+Chöùng minh
+1. Hieån nhieân.
+2. n coù bieåu dieãn nhò phaân duy nhaát, bieåu dieãn naøy caàn  lg n  + 1
+    bits, coù daïng b lg n , b lg n  - 1 ,..., b0 sao cho
+
+
+
+
+Cùng với định nghĩa 2, ta thấy cây nhị thức Bi xuất hiện trong H nếu và chỉ nếu bi = 1. => Với n=10 thì trong heap có 2 cây nhị thức là B1 và B3
+1
+0
+1
+0
+10 =
+3      2     1     0
+
+=== Slide 15 ===
+*
+Bieåu dieãn heap nhò thöùc
+moät caây nhò thöùc
+“beân traùi laø con,
+beân phaûi laø anh em”
+
+=== Slide 16 ===
+*
+Bieåu dieãn heap nhò thöùc
+Qui taéc tröõ cho moãi caây nhò thöùc trong moät heap nhò thöùc: 
+bieåu dieãn theo kieåu “Beân traùi laø con, beân phaûi laø anh em” (left-child, right-sibling representation)
+Moãi nuùt x coù moät tröôøng sau
+key[x]: tröõ khoùa cuûa nuùt.
+	vaø caùc con troû sau:
+p[x]: tröõ con troû ñeán nuùt cha cuûa x.
+child[x]: con troû ñeán con beân traùi nhaát cuûa x.
+Neáu x khoâng coù con thì child[x] = NIL
+sibling[x]: con troû ñeán anh em cuûa x ôû ngay beân phaûi x.
+Neáu x laø con beân phaûi nhaát cuûa cha cuûa noù thì sibling[x] = NIL.
+
+=== Slide 17 ===
+*
+Bieåu dieãn heap nhò thöùc (tieáp)
+Ngoaøi ra moãi nuùt x coøn coù moät tröôøng sau
+degree[x]: baäc cuûa x (= soá caùc con cuûa x)
+Caùc goác cuûa caùc caây nhò thöùc trong moät heap nhò thöùc ñöôïc toå chöùc thaønh moät danh saùch lieân keát, goïi laø danh saùch caùc goác cuûa heap nhò thöùc.
+Khi duyeät danh saùch caùc goác cuûa moät heap nhò thöùc thì caùc baäc cuûa caùc goác theo thöù töï taêng daàn.
+Neáu x laø moät goác thì sibling[x] chæ ñeán goác keá ñeán trong danh saùch caùc goác.
+Ñeå truy caäp moät heap nhò thöùc H
+head[H]: con troû chæ ñeán goác ñaàu tieân trong danh saùch caùc goác cuûa H.
+head[H] = NIL neáu H khoâng coù phaàn töû naøo.
+
+=== Slide 18 ===
+*
+Taïo moät heap nhò thöùc
+Thuû tuïc ñeå taïo moät heap nhò thöùc môùi:
+MAKE-BINOMIAL-HEAP
+Tạo moät ñoái töôïng H vôùi head[H] = NIL.
+coù thôøi gian chaïy laø (1).
+
+=== Slide 19 ===
+*
+Tìm khoùa nhoû nhaát
+Thuû tuïc ñeå tìm khoùa nhoû nhaát trong moät heap nhò thöùc H coù n nuùt:
+BINOMIAL-HEAP-MINIMUM
+traû veà moät con troû ñeán nuùt coù khoùa nhoû nhaát.
+
+
+
+
+
+
+
+
+
+Thôøi gian chaïy cuûa thuû tuïc laø O(lg n) vì caàn kieåm tra nhieàu nhất laø lg n + 1 nuùt goác.
+BINOMIAL-HEAP-MINIMUM(H)
+1    y  NIL
+2    x  head[H]
+3    min  ;// 
+4    while x  NIL
+5           do if key[x] < min
+6                    then min  key[x]
+7                             y  x
+8                x  sibling[x]
+9    return y
+
+=== Slide 20 ===
+*
+Lieân keát hai caây nhò thöùc
+Thuû tuïc ñeå lieân keát hai caây nhò thöùc:
+BINOMIAL-LINK
+lieân keát caây nhò thöùc Bk - 1 coù goác taïi nuùt y vaøo caây nhò thöùc Bk - 1 coù goác taïi nuùt z ñeå taïo ra caây nhò thöùc Bk . Nuùt z trôû thành goác cuûa moät caây Bk .
+
+
+
+
+
+
+
+Thôøi gian chaïy cuûa thuû tuïc laø O(1).
+BINOMIAL-LINK(y, z)
+1    p[y]  z
+2    sibling[y]  child[z]
+3    child[z]  y
+4    degree[z]  degree[z] + 1
+
+=== Slide 21 ===
+*
+Hoøa nhaäp hai heap nhò thöùc
+Thuû tuïc ñeå hoøa nhaäp (merge) danh saùch caùc goác cuûa heap nhò thöùc H1 vaø danh saùch caùc goác cuûa heap nhò thöùc H2 :
+BINOMIAL-HEAP-MERGE(H1 , H2 )
+hoøa nhaäp caùc danh saùch caùc goác cuûa H1 vaø H2 thaønh moät danh saùch caùc goác duy nhaát maø thöù töï caùc baäc laø taêng daàn.
+neáu caùc danh saùch caùc goác cuûa H1 vaø H2 coù toång coäng laø m goác, thì thôøi gian chaïy cuûa thuû tuïc laø O(m).
+
+=== Slide 22 ===
+*
+Caùc tröôøng hôïp xaûy ra trong BINOMIAL-HEAP-UNION
+Bk
+Bt
+Bk
+Bt
+Bk
+Bk
+Bk
+Bk
+Bk
+Bk
+Bk
+Bk
+Bt
+key[x]  key[next-x]
+Bk + 1
+key[x] > key[next-x]
+Bk
+Bk
+Bt
+Bk + 1
+Bt
+Bt
+
+=== Slide 23 ===
+*
+Hôïp hai heap nhò thöùc
+Thuû tuïc ñeå hôïp hai heap nhò thöùc:
+BINOMIAL-HEAP-UNION
+hôïp nhaát hai heap nhò thöùc H1 vaø H2 vaø traû veà heap keát quaû.
+BINOMIAL-HEAP-UNION(H1 , H2)
+1	H  MAKE-BINOMIAL-HEAP()
+2	head[H]  BINOMIAL-HEAP-MERGE(H1 , H2)
+3	// Giải phóng H1 và H2
+4	if head[H] = NIL
+5	    then return H
+6	prev-x  NIL
+7	x  head[H]
+8	next-x  sibling[x]
+
+=== Slide 24 ===
+*
+Hôïp hai heap nhò thöùc
+(tieáp)
+9  while next-x  NIL
+10         do if (degree[x]  degree[next-x] hay
+                                 (sibling[next-x]  NIL
+                                  vaø degree[sibling[next-x]] = degree[x])
+11                 then prev-x  x						    Tröôøng hôïp 1 vaø 2
+12                          x  next-x							    Tröôøng hôïp 1 vaø 2
+13                 else if key[x]  key [next-x]
+14                             then sibling[x]  sibling[next-x]		    Tröôøng hôïp 3
+15                                      BINOMIAL-LINK(next-x, x)		    Tröôøng hôïp 3
+16                             else if prev-x = NIL				    Tröôøng hôïp 4
+17                                         then head[H]  next-x		    Tröôøng hôïp 4
+18                                         else sibling[prev-x]  next-x	    Tröôøng hôïp 4
+19                                     BINOMIAL-LINK(x, next-x)		    Tröôøng hôïp 4
+20                                     x  next-x					    Tröôøng hôïp 4
+21              next-x  sibling[x] 
+22  return H
+
+=== Slide 25 ===
+*
+Ví duï thöïc thi BINOMIAL-HEAP-UNION
+
+=== Slide 26 ===
+*
+Ví duï thöïc thi BINOMIAL-HEAP-UNION (tieáp)
+
+=== Slide 27 ===
+*
+Phaân tích BINOMIAL-HEAP-UNION
+Thôøi gian chaïy cuûa BINOMIAL-HEAP-UNION laø O(lg n), vôùi n laø soá nuùt toång coäng trong caùc heaps H1 vaø H2 . Ñoù laø vì
+Goïi n1 laø soá nuùt cuûa H1, vaø n2 laø soá nuùt cuûa H2 , ta coù n = n1 + n2 .
+Do ñoù H1 chöùa toái ña lg n1 + 1 nuùt goác, vaø H2 chöùa toái ña lg n2 + 1 nuùt goác. Vaäy BINOMIAL-HEAP-MERGE chaïy trong thôøi gian O(lg n).
+H chöùa toái ña lg n1 + lg n2 + 2 = O(lg n) nuùt ngay sau khi thöïc thi xong BINOMIAL-HEAP-MERGE. Do ñoù voøng laëp while laëp toái ña lg n1 + lg n2 + 2 laàn, moãi laàn laëp toán O(1) thôøi gian.
+
+=== Slide 28 ===
+*
+Thuû tuïc ñeå cheøn moät nuùt vaøo moät heap nhò thöùc:
+BINOMIAL-HEAP-INSERT
+cheøn moät nuùt x vaøo moät heap nhò thöùc H, giaû söû ñaõ daønh chỗ cho x vaø khoùa cuûa x, key[x], ñaõ ñöôïc ñieàn vaøo.
+
+
+
+
+
+
+
+
+
+Thôøi gian chaïy cuûa thuû tuïc laø O(lg n).
+Cheøn moät nuùt
+BINOMIAL-HEAP-INSERT(H, x)
+1    H’  MAKE-BINOMIAL-HEAP()
+2    p[x]  NIL
+3    child[x]  NIL
+4    sibling[x]  NIL
+5    degree[x]  0
+6    head[H’]  x
+7    H  BINOMIAL-HEAP-UNION(H, H’)
+
+=== Slide 29 ===
+*
+Taùch ra nuùt coù khoùa nhoû nhaát
+Thuû tuïc ñeå taùch ra nuùt coù khoùa nhoû nhaát khoûi heap nhò thöùc:
+BINOMIAL-HEAP-EXTRACT-MIN
+ñem nuùt coù khoùa nhoû nhaát khoûi heap nhò thöùc H vaø traû veà moät con troû chæ ñeán nuùt ñöôïc taùch ra.
+BINOMIAL-HEAP-EXTRACT-MIN(H)
+1     tìm trong danh saùch caùc goác cuûa H goác x coù khoùa nhoû nhaát,
+                 vaø ñem x ra khoûi danh saùch caùc goác cuûa H 
+2     H’  MAKE-BINOMIAL-HEAP()
+3     ñaûo ngöôïc thöù töï cuûa caùc con cuûa x trong danh saùch lieân
+                 keát cuûa chuùng, vaø gaùn vaøo head[H’] con troû chæ ñeán ñaàu
+                 cuûa danh saùch coù ñöôïc
+4     H  BINOMIAL-HEAP-UNION(H, H’)
+5     return x
+
+=== Slide 30 ===
+*
+Taùch ra nuùt coù khoùa nhoû nhaát
+(tieáp)
+Thôøi gian chaïy cuûa thuû tuïc laø O(lg n) vì neáu H coù n nuùt thì moãi doøng töø 1 ñeán 4 thöïc thi trong thôøi gian O(lg n).
+
+=== Slide 31 ===
+*
+Ví duï thöïc thi BINOMIAL-HEAP-EXTRACT-MIN
+
+=== Slide 32 ===
+*
+Giaûm khoùa
+Thuû tuïc ñeå giaûm khoùa cuûa moät nuùt trong moät heap nhò thöùc thaønh moät trò môùi:
+BINOMIAL-HEAP-DECREASE-KEY
+giaûm khoùa cuûa moät nuùt x trong moät heap nhò thöùc H thaønh moät trò môùi k.
+
+=== Slide 33 ===
+*
+Giaûm khoùa
+Tính chaát heap-ordered cuûa caây chöùa x phaûi ñöôïc duy trì!
+
+
+
+
+
+
+
+
+
+
+
+Thôøi gian chaïy cuûa thuû tuïc laø O(lg n): vì x coù ñoä saâu toái ña laø     lg n  neân voøng laëp while (doøng 6-10) laëp toái ña lg n laàn.
+BINOMIAL-HEAP-DECREASE-KEY(H, x, k)
+  1    if k > key[x]
+  2         then error “khoùa môùi lôùn hôn khoùa hieän thôøi”
+  3    key[x]  k
+  4    y  x
+  5    z  p[y]
+  6    while z  NIL vaø key[y] < key[z]
+  7            do đổi chỗ key[y]  key[z]
+  8                     Neáu y vaø z coù thoâng tin phuï thì cuõng đổi chỗ chuùng
+  9                 y  z
+10                 z  p[y]
+
+=== Slide 34 ===
+*
+Ví duï thöïc thi BINOMIAL-HEAP-DECREASE-KEY
+Tính chaát heap-ordered
+ñöôïc thoõa
+
+=== Slide 35 ===
+*
+Xoùa moät khoùa
+Thuû tuïc ñeå xoùa khoùa cuûa moät nuùt x:
+BINOMIAL-HEAP-DELETE 
+xoùa khoùa cuûa moät nuùt x khoûi heap nhò thöùc H.
+
+
+
+
+
+
+
+Thôøi gian chaïy cuûa thuû tuïc laø O(lg n).
+BINOMIAL-HEAP-DELETE(H, x)
+1    BINOMIAL-HEAP-DECREASE-KEY(H, x, )
+2    BINOMIAL-HEAP-EXTRACT-MIN(H)
+
+=== Slide 36 ===
+*
+Bài toán cây khung nhỏ nhất
+Cho G=(V,E) là đồ thị vô hướng liên thông với tập đỉnh V={1, 2,…, n} và tập cạnh E gồm m cạnh. Mỗi cạnh được gán một giá trị thực c(e) – độ dài của cạnh. 
+Bài toán đặt ra là tìm cây khung có độ dài nhỏ nhất.
+Thuật toán Prim: (phương pháp lân cận gần nhất). Xuất phát từ một đỉnh tùy ý s, y là một đỉnh lân cận gần nhất của s. Tiếp tục như thế với 2 đỉnh s và y ta lại tìm một đỉnh z lân cận gần nhất của 2 đỉnh này … Tiếp tục cho đến khi ta thu được n đỉnh.
+
+=== Slide 37 ===
+*
+Khai báo cấu trúc
+struct  BinomialEdge 
+		{ int u,v;  // đỉnh u, v
+		  int key;  //  {trọng số cạnh w(u,v)}	
+		  int degree; // số nút con
+		 struct BinomialEdge* child;  	
+		 struct BinomialEdge* sibling;	
+		 struct BinomialEdge* parent; 	
+		}
+// Danh sách các đống nhị thức
+     BinomialEdge* E [N];
+
+=== Slide 38 ===
+*
+Thuật toán chi tiết trên cấu trúc đống nhị thức
+MST-MERGEABLE-HEAP(G)
+1	T  
+2	For 	mỗi đỉnh vi V[G]	do
+3		Vi  {vi}
+4		Ei  Make-Binomial-Heap() 
+5	For 	(vi,v)  E[G] do
+                     Binomial-Heap-Insert((vi,v), Ei) 
+	
+7	While  có hơn một tập đỉnh Vi do
+8		chọn bất kỳ tập đỉnh Vi  
+9		(u,v)  Binomial-Heap-Extract-Min(Ei)
+10		với u  Vi và v  Vj   {tìm tập Vj}
+11		If i  j then
+12			T  T  {(u,v)}
+13			Vi  Vi  Vj, huỷ Vj
+14			Ei  Binomial-Heap-Union(Ei,Ej)
+
+=== Slide 39 ===
+Dijkstra, Prim
+*
+*
+( ik)=Cki
+Lemma: Bo de
+Thuật toán Kruskal: Ban đầu cho T=rỗng, tìm cạnh nhỏ nhất trong E ghép cạnh này vào T nếu không tạo ra chu trình. Đến khi trong T có n-1 cạnh thì T chính là cây khung tối thiểu.
+*
+O(|V| lg|V| + |E|)
+*

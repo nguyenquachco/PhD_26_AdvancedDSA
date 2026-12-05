@@ -1,0 +1,682 @@
+Click to edit Master title style
+Click to edit Master text styles
+Second level
+Third level
+Fourth level
+Fifth level
+*
+
+=== Slide 1 ===
+Prim’s Algorithm
+MST-Prim(G, w, r)
+    Q = V[G];
+    for each u  Q
+        key[u] = ;
+    key[r] = 0;
+    p[r] = NULL;
+    while (Q not empty)
+        u = ExtractMin(Q);
+        for each v  Adj[u]
+            if (v  Q and w(u,v) < key[v])
+                p[v] = u;
+                key[v] = w(u,v);
+14
+10
+3
+6
+4
+5
+2
+9
+15
+8
+Run on example graph
+
+=== Slide 2 ===
+Prim’s Algorithm
+MST-Prim(G, w, r)
+    Q = V[G];
+    for each u  Q
+        key[u] = ;
+    key[r] = 0;
+    p[r] = NULL;
+    while (Q not empty)
+        u = ExtractMin(Q);
+        for each v  Adj[u]
+            if (v  Q and w(u,v) < key[v])
+                p[v] = u;
+                key[v] = w(u,v);
+
+
+
+
+
+
+
+
+14
+10
+3
+6
+4
+5
+2
+9
+15
+8
+Run on example graph
+
+=== Slide 3 ===
+Prim’s Algorithm
+MST-Prim(G, w, r)
+    Q = V[G];
+    for each u  Q
+        key[u] = ;
+    key[r] = 0;
+    p[r] = NULL;
+    while (Q not empty)
+        u = ExtractMin(Q);
+        for each v  Adj[u]
+            if (v  Q and w(u,v) < key[v])
+                p[v] = u;
+                key[v] = w(u,v);
+
+
+
+0
+
+
+
+
+14
+10
+3
+6
+4
+5
+2
+9
+15
+8
+Pick a start vertex r
+r
+
+=== Slide 4 ===
+Prim’s Algorithm
+MST-Prim(G, w, r)
+    Q = V[G];
+    for each u  Q
+        key[u] = ;
+    key[r] = 0;
+    p[r] = NULL;
+    while (Q not empty)
+        u = ExtractMin(Q);
+        for each v  Adj[u]
+            if (v  Q and w(u,v) < key[v])
+                p[v] = u;
+                key[v] = w(u,v);
+
+
+
+0
+
+
+
+
+14
+10
+3
+6
+4
+5
+2
+9
+15
+8
+Black vertices have been removed from Q
+u
+
+=== Slide 5 ===
+Prim’s Algorithm
+MST-Prim(G, w, r)
+    Q = V[G];
+    for each u  Q
+        key[u] = ;
+    key[r] = 0;
+    p[r] = NULL;
+    while (Q not empty)
+        u = ExtractMin(Q);
+        for each v  Adj[u]
+            if (v  Q and w(u,v) < key[v])
+                p[v] = u;
+                key[v] = w(u,v);
+
+
+
+0
+
+
+3
+
+14
+10
+3
+6
+4
+5
+2
+9
+15
+8
+Black arrows indicate parent pointers
+u
+
+=== Slide 6 ===
+Prim’s Algorithm
+MST-Prim(G, w, r)
+    Q = V[G];
+    for each u  Q
+        key[u] = ;
+    key[r] = 0;
+    p[r] = NULL;
+    while (Q not empty)
+        u = ExtractMin(Q);
+        for each v  Adj[u]
+            if (v  Q and w(u,v) < key[v])
+                p[v] = u;
+                key[v] = w(u,v);
+14
+
+
+0
+
+
+3
+
+14
+10
+3
+6
+4
+5
+2
+9
+15
+8
+u
+
+=== Slide 7 ===
+Prim’s Algorithm
+MST-Prim(G, w, r)
+    Q = V[G];
+    for each u  Q
+        key[u] = ;
+    key[r] = 0;
+    p[r] = NULL;
+    while (Q not empty)
+        u = ExtractMin(Q);
+        for each v  Adj[u]
+            if (v  Q and w(u,v) < key[v])
+                p[v] = u;
+                key[v] = w(u,v);
+14
+
+
+0
+
+
+3
+
+14
+10
+3
+6
+4
+5
+2
+9
+15
+8
+u
+
+=== Slide 8 ===
+Prim’s Algorithm
+MST-Prim(G, w, r)
+    Q = V[G];
+    for each u  Q
+        key[u] = ;
+    key[r] = 0;
+    p[r] = NULL;
+    while (Q not empty)
+        u = ExtractMin(Q);
+        for each v  Adj[u]
+            if (v  Q and w(u,v) < key[v])
+                p[v] = u;
+                key[v] = w(u,v);
+14
+
+
+0
+8
+
+3
+
+14
+10
+3
+6
+4
+5
+2
+9
+15
+8
+u
+
+=== Slide 9 ===
+Prim’s Algorithm
+MST-Prim(G, w, r)
+    Q = V[G];
+    for each u  Q
+        key[u] = ;
+    key[r] = 0;
+    p[r] = NULL;
+    while (Q not empty)
+        u = ExtractMin(Q);
+        for each v  Adj[u]
+            if (v  Q and w(u,v) < key[v])
+                p[v] = u;
+                key[v] = w(u,v);
+10
+
+
+0
+8
+
+3
+
+14
+10
+3
+6
+4
+5
+2
+9
+15
+8
+u
+
+=== Slide 10 ===
+Prim’s Algorithm
+MST-Prim(G, w, r)
+    Q = V[G];
+    for each u  Q
+        key[u] = ;
+    key[r] = 0;
+    p[r] = NULL;
+    while (Q not empty)
+        u = ExtractMin(Q);
+        for each v  Adj[u]
+            if (v  Q and w(u,v) < key[v])
+                p[v] = u;
+                key[v] = w(u,v);
+10
+
+
+0
+8
+
+3
+
+14
+10
+3
+6
+4
+5
+2
+9
+15
+8
+u
+
+=== Slide 11 ===
+Prim’s Algorithm
+MST-Prim(G, w, r)
+    Q = V[G];
+    for each u  Q
+        key[u] = ;
+    key[r] = 0;
+    p[r] = NULL;
+    while (Q not empty)
+        u = ExtractMin(Q);
+        for each v  Adj[u]
+            if (v  Q and w(u,v) < key[v])
+                p[v] = u;
+                key[v] = w(u,v);
+10
+2
+
+0
+8
+
+3
+
+14
+10
+3
+6
+4
+5
+2
+9
+15
+8
+u
+
+=== Slide 12 ===
+Prim’s Algorithm
+MST-Prim(G, w, r)
+    Q = V[G];
+    for each u  Q
+        key[u] = ;
+    key[r] = 0;
+    p[r] = NULL;
+    while (Q not empty)
+        u = ExtractMin(Q);
+        for each v  Adj[u]
+            if (v  Q and w(u,v) < key[v])
+                p[v] = u;
+                key[v] = w(u,v);
+10
+2
+
+0
+8
+15
+3
+
+14
+10
+3
+6
+4
+5
+2
+9
+15
+8
+u
+
+=== Slide 13 ===
+Prim’s Algorithm
+MST-Prim(G, w, r)
+    Q = V[G];
+    for each u  Q
+        key[u] = ;
+    key[r] = 0;
+    p[r] = NULL;
+    while (Q not empty)
+        u = ExtractMin(Q);
+        for each v  Adj[u]
+            if (v  Q and w(u,v) < key[v])
+                p[v] = u;
+                key[v] = w(u,v);
+10
+2
+
+0
+8
+15
+3
+
+14
+10
+3
+6
+4
+5
+2
+9
+15
+8
+u
+
+=== Slide 14 ===
+Prim’s Algorithm
+MST-Prim(G, w, r)
+    Q = V[G];
+    for each u  Q
+        key[u] = ;
+    key[r] = 0;
+    p[r] = NULL;
+    while (Q not empty)
+        u = ExtractMin(Q);
+        for each v  Adj[u]
+            if (v  Q and w(u,v) < key[v])
+                p[v] = u;
+                key[v] = w(u,v);
+10
+2
+9
+0
+8
+15
+3
+
+14
+10
+3
+6
+4
+5
+2
+9
+15
+8
+u
+
+=== Slide 15 ===
+Prim’s Algorithm
+MST-Prim(G, w, r)
+    Q = V[G];
+    for each u  Q
+        key[u] = ;
+    key[r] = 0;
+    p[r] = NULL;
+    while (Q not empty)
+        u = ExtractMin(Q);
+        for each v  Adj[u]
+            if (v  Q and w(u,v) < key[v])
+                p[v] = u;
+                key[v] = w(u,v);
+10
+2
+9
+0
+8
+15
+3
+4
+14
+10
+3
+6
+4
+5
+2
+9
+15
+8
+u
+
+=== Slide 16 ===
+Prim’s Algorithm
+MST-Prim(G, w, r)
+    Q = V[G];
+    for each u  Q
+        key[u] = ;
+    key[r] = 0;
+    p[r] = NULL;
+    while (Q not empty)
+        u = ExtractMin(Q);
+        for each v  Adj[u]
+            if (v  Q and w(u,v) < key[v])
+                p[v] = u;
+                key[v] = w(u,v);
+5
+2
+9
+0
+8
+15
+3
+4
+14
+10
+3
+6
+4
+5
+2
+9
+15
+8
+u
+
+=== Slide 17 ===
+Prim’s Algorithm
+MST-Prim(G, w, r)
+    Q = V[G];
+    for each u  Q
+        key[u] = ;
+    key[r] = 0;
+    p[r] = NULL;
+    while (Q not empty)
+        u = ExtractMin(Q);
+        for each v  Adj[u]
+            if (v  Q and w(u,v) < key[v])
+                p[v] = u;
+                key[v] = w(u,v);
+5
+2
+9
+0
+8
+15
+3
+4
+14
+10
+3
+6
+4
+5
+2
+9
+15
+8
+u
+
+=== Slide 18 ===
+Prim’s Algorithm
+MST-Prim(G, w, r)
+    Q = V[G];
+    for each u  Q
+        key[u] = ;
+    key[r] = 0;
+    p[r] = NULL;
+    while (Q not empty)
+        u = ExtractMin(Q);
+        for each v  Adj[u]
+            if (v  Q and w(u,v) < key[v])
+                p[v] = u;
+                key[v] = w(u,v);
+5
+2
+9
+0
+8
+15
+3
+4
+14
+10
+3
+6
+4
+5
+2
+9
+15
+8
+u
+
+=== Slide 19 ===
+Prim’s Algorithm
+MST-Prim(G, w, r)
+    Q = V[G];
+    for each u  Q
+        key[u] = ;
+    key[r] = 0;
+    p[r] = NULL;
+    while (Q not empty)
+        u = ExtractMin(Q);
+        for each v  Adj[u]
+            if (v  Q and w(u,v) < key[v])
+                p[v] = u;
+                key[v] = w(u,v);
+5
+2
+9
+0
+8
+15
+3
+4
+14
+10
+3
+6
+4
+5
+2
+9
+15
+8
+u
+
+=== Slide 20 ===
+Prim’s Algorithm
+MST-Prim(G, w, r)
+    Q = V[G];
+    for each u  Q
+        key[u] = ;
+    key[r] = 0;
+    p[r] = NULL;
+    while (Q not empty)
+        u = ExtractMin(Q);
+        for each v  Adj[u]
+            if (v  Q and w(u,v) < key[v])
+                p[v] = u;
+                key[v] = w(u,v);
+5
+2
+9
+0
+8
+15
+3
+4
+14
+10
+3
+6
+4
+5
+2
+9
+15
+8
+u

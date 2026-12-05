@@ -1,0 +1,18 @@
+\addvspace {10\p@ }
+\contentsline {figure}{\numberline {1.1}{\ignorespaces Minh họa các bước chính của thuật toán Dijkstra trên đồ thị 6 đỉnh từ Bài giảng 12}}{6}{figure.caption.10}%
+\contentsline {figure}{\numberline {1.2}{\ignorespaces Minh họa thao tác \code {Sift-Up} (\code {Decrease-Key}) và \code {Sift-Down} (\code {Extract-Min}) trên Binary Min-Heap kèm đồng bộ mảng \code {pos[]}}}{7}{figure.caption.11}%
+\contentsline {figure}{\numberline {1.3}{\ignorespaces Minh họa thủ tục \code {CONSOLIDATE} và \code {FIB-HEAP-LINK} hợp nhất 4 cây bậc $0$ thành 1 cây bậc $2$}}{10}{figure.caption.13}%
+\contentsline {figure}{\numberline {1.4}{\ignorespaces Minh họa cơ chế \code {CUT}, đánh dấu nút đen \code {mark=TRUE} và cắt dây chuyền \code {CASCADING-CUT} trên Fibonacci Heap}}{11}{figure.caption.14}%
+\contentsline {figure}{\numberline {1.5}{\ignorespaces So sánh bố cục bộ nhớ của \code {FibNode} (48B + header) và \code {FibNodePool} (32B liên tục)}}{12}{figure.caption.16}%
+\addvspace {10\p@ }
+\contentsline {figure}{\numberline {2.1}{\ignorespaces Kiến trúc hai tầng tách biệt lõi thuật toán C11 và giao diện Python Tkinter}}{13}{figure.caption.17}%
+\contentsline {figure}{\numberline {2.2}{\ignorespaces Giao diện Tab 1 đang mô phỏng Bước 6 trên đồ thị 6 đỉnh từ Bài giảng 12: đồng bộ Đồ thị, Binary Min-Heap (cây + mảng \code {pos[]}) và Fibonacci Heap (hiển thị nút tô đen \code {mark=TRUE} và $\Phi (H)=4$)}}{23}{figure.caption.20}%
+\contentsline {figure}{\numberline {2.3}{\ignorespaces Giao diện Tab 2 sau khi chạy Benchmark trên đồ thị thưa \code {sparse_road} ($V = 3.000$, $E = 11.836$): cửa sổ Console chi tiết bên trái và 3 biểu đồ cột so sánh bên phải}}{23}{figure.caption.21}%
+\addvspace {10\p@ }
+\contentsline {figure}{\numberline {3.1}{\ignorespaces Ảnh giao diện Tab 1 trên Preset 4 (10 đỉnh): minh họa trực quan thao tác \code {CUT} làm nút cha chuyển sang màu đen (\code {mark=TRUE}, $m(H)=1$, $\Phi (H)=5$) trước khi xảy ra \code {CASCADING-CUT}}}{25}{figure.caption.24}%
+\contentsline {figure}{\numberline {3.2}{\ignorespaces So sánh thời gian chạy thực tế (ms) của ba cấu trúc Heap trên cả bốn họ đồ thị theo quy mô $V$}}{27}{figure.caption.25}%
+\contentsline {figure}{\numberline {3.3}{\ignorespaces So sánh dung lượng bộ nhớ đỉnh tiêu thụ (a) và sự bùng nổ số phép \code {Decrease-Key} giữa đồ thị dày ngẫu nhiên và đồ thị dày bất lợi (b)}}{28}{figure.caption.26}%
+\contentsline {figure}{\numberline {3.4}{\ignorespaces Giao diện Tab 2 trên kịch bản đồ thị dày ép giảm khóa \code {dense_adversarial} ($V = 2.000$, $E = 1.999.000$ với đúng $1.999.000$ lệnh \code {Decrease-Key})}}{29}{figure.caption.27}%
+\contentsline {figure}{\numberline {3.5}{\ignorespaces So sánh tổng số thao tác cơ bản (so sánh khóa + hoán đổi/liên kết + \code {Consolidate} + \code {Cut}) theo quy mô $V$}}{29}{figure.caption.28}%
+\addvspace {10\p@ }
+\addvspace {10\p@ }

@@ -1,0 +1,113 @@
+% !TeX program = xelatex
+% Báo cáo bài tập lớn môn Cấu trúc dữ liệu và thuật toán nâng cao.
+% Biên dịch bằng XeLaTeX (chạy 2 lần hoặc dùng latexmk -xelatex main.tex).
+\documentclass[12pt,a4paper,twoside]{report}
+
+\usepackage{fontspec}
+\setmainfont{texgyretermes}[Extension=.otf, UprightFont=*-regular, BoldFont=*-bold, ItalicFont=*-italic, BoldItalicFont=*-bolditalic]
+\setmonofont{texgyrecursor}[Extension=.otf, UprightFont=*-regular, BoldFont=*-bold, ItalicFont=*-italic, BoldItalicFont=*-bolditalic, Scale=0.82, UprightFeatures={FakeBold=1.15}]
+\usepackage[inner=3cm,outer=2cm,top=2.5cm,bottom=2.5cm]{geometry}
+\raggedbottom
+\usepackage{setspace}
+\onehalfspacing
+\usepackage{indentfirst}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{array,booktabs,longtable,tabularx,multirow}
+\usepackage{caption}
+\usepackage{float}
+\usepackage{enumitem}
+\setlist{nosep, leftmargin=1.2cm}
+\usepackage{fancyvrb}
+\usepackage{fvextra}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,fit,backgrounds,decorations.pathreplacing}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.17}
+\usepackage[hidelinks]{hyperref}
+
+\renewcommand{\contentsname}{MỤC LỤC}
+\renewcommand{\listfigurename}{DANH MỤC HÌNH}
+\renewcommand{\listtablename}{DANH MỤC BẢNG}
+\renewcommand{\chaptername}{CHƯƠNG}
+\renewcommand{\appendixname}{PHỤ LỤC}
+\renewcommand{\figurename}{Hình}
+\renewcommand{\tablename}{Bảng}
+\renewcommand{\bibname}{TÀI LIỆU THAM KHẢO}
+
+\NewDocumentCommand{\code}{m}{\texttt{\detokenize{#1}}}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\DefineVerbatimEnvironment{lenh}{Verbatim}{fontsize=\footnotesize, frame=single, breaklines=true, breakanywhere=true}
+\newcommand{\tepma}[1]{\VerbatimInput[fontsize=\scriptsize, frame=single, numbers=left, xleftmargin=8mm, breaklines=true, breakanywhere=true, tabsize=4]{#1}}
+\emergencystretch=3em
+
+\begin{document}
+
+\begin{titlepage}
+\begin{tikzpicture}[remember picture, overlay]
+  \draw[line width=2.2pt]
+    ([xshift=2cm, yshift=-1.5cm]current page.north west) rectangle
+    ([xshift=-1cm, yshift=1.5cm]current page.south east);
+  \draw[line width=0.7pt]
+    ([xshift=2.15cm, yshift=-1.65cm]current page.north west) rectangle
+    ([xshift=-1.15cm, yshift=1.65cm]current page.south east);
+\end{tikzpicture}%
+\centering
+{\bfseries HỌC VIỆN KỸ THUẬT QUÂN SỰ\\ VIỆN CÔNG NGHỆ THÔNG TIN VÀ TRUYỀN THÔNG\par}
+\vspace{0.9cm}
+\includegraphics[width=3.6cm]{images/logo.png}\par
+\vspace{1.0cm}
+{\Large\bfseries BÁO CÁO BÀI TẬP LỚN\par}
+{\large Học phần: Cấu trúc dữ liệu và thuật toán nâng cao\par}
+\vspace{1.0cm}
+{\large Đề tài:\par}
+\vspace{0.25cm}
+{\LARGE\bfseries SO SÁNH HIỆU QUẢ CỦA BINARY HEAP VÀ FIBONACCI HEAP TRONG BÀI TOÁN TÌM ĐƯỜNG ĐI NGẮN NHẤT VỚI CÁC MẬT ĐỘ CẠNH KHÁC NHAU\par}
+\vspace{1.4cm}
+\begin{tabular}{ll}
+Nhóm thực hiện: & \textbf{Nhóm 12} -- Lớp Cao học K38A \\
+Thành viên: & Nguyễn Ngọc Tân \\
+            & Lê Đình Quang \\
+            & Huỳnh Đăng Linh \\
+            & Nguyễn Quách Cơ (Nghiên cứu sinh) \\
+Giảng viên hướng dẫn: & TS. Nguyễn Mạnh Hùng \\
+\end{tabular}
+\vfill
+{\bfseries HÀ NỘI, 2026\par}
+\end{titlepage}
+
+\null\thispagestyle{empty}\newpage
+
+\pagenumbering{roman}
+\tableofcontents
+\listoffigures
+\listoftables
+
+\chapter*{DANH MỤC TỪ VIẾT TẮT}
+\addcontentsline{toc}{chapter}{DANH MỤC TỪ VIẾT TẮT}
+\noindent\begin{tabularx}{\textwidth}{lY}
+\toprule
+Từ viết tắt & Ý nghĩa \\
+\midrule
+SSSP & Single-Source Shortest Path -- bài toán tìm đường đi ngắn nhất từ một đỉnh nguồn \\
+PQ & Priority Queue -- hàng đợi ưu tiên \\
+CLRS & Cormen, Leiserson, Rivest, Stein -- giáo trình \emph{Introduction to Algorithms} \\
+CLI & Command-Line Interface -- giao diện dòng lệnh \\
+JSON & JavaScript Object Notation -- định dạng dữ liệu trao đổi cấu trúc nhẹ \\
+CPU Cache & Bộ nhớ đệm tốc độ cao (L1/L2/L3) nằm trong bộ xử lý trung tâm \\
+\bottomrule
+\end{tabularx}
+
+\clearpage
+{\pagestyle{empty}\cleardoublepage}
+\pagenumbering{arabic}
+\input{chapters/mo_dau}
+\input{chapters/chuong1}
+\input{chapters/chuong2}
+\input{chapters/chuong3}
+\input{chapters/ket_luan}
+\input{chapters/tai_lieu}
+\input{chapters/phu_luc}
+\end{document}

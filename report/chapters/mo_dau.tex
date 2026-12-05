@@ -1,0 +1,48 @@
+\chapter*{MỞ ĐẦU}
+\addcontentsline{toc}{chapter}{MỞ ĐẦU}
+\markboth{MỞ ĐẦU}{MỞ ĐẦU}
+
+\section*{1. Tính cấp thiết và bối cảnh thực tế của đề tài}
+\addcontentsline{toc}{section}{1. Tính cấp thiết và bối cảnh thực tế của đề tài}
+Trong khoa học máy tính và kỹ thuật phần mềm hiện đại, việc lựa chọn cấu trúc dữ liệu phù hợp đóng vai trò quyết định đến hiệu năng thực tế của hệ thống. Một nguyên lý kinh điển của thiết kế thuật toán là sự \emph{đánh đổi} (\emph{trade-off}): không tồn tại một cấu trúc dữ liệu duy nhất vừa đạt độ phức tạp tiệm cận nhỏ nhất cho mọi phép toán, vừa tốn ít bộ nhớ nhất, vừa đơn giản khi cài đặt và thân thiện nhất với kiến trúc bộ nhớ đệm CPU (\emph{CPU cache}). Chẳng hạn, nhiều cấu trúc dữ liệu nâng cao đạt cận tiệm cận Big-O rất đẹp về mặt toán học nhưng lại mang hằng số ẩn lớn, cần nhiều con trỏ rời rạc và phát sinh nhiều lỗi trượt bộ nhớ đệm (\emph{cache miss}) trên phần cứng thực tế. Do đó, việc phân tích lý thuyết song song với cài đặt thực nghiệm có kiểm soát là yêu cầu bắt buộc để ứng dụng đúng cấu trúc dữ liệu vào từng lớp bài toán cụ thể.
+
+Bài toán tìm đường đi ngắn nhất từ một đỉnh nguồn (\emph{Single-Source Shortest Path} -- SSSP) là một trong những bài toán nền tảng có ứng dụng rộng rãi nhất trong đời sống và công nghiệp: hệ thống dẫn đường giao thông đường bộ, định tuyến gói tin trong mạng máy tính, lập kế hoạch vận tải hậu cần, điều phối mạng lưới điện và dẫn đường cho phương tiện tự hành (UAV/robot). Khi trọng số cạnh không âm, thuật toán \textbf{Dijkstra} \cite{dijkstra1959} là lời giải chuẩn mực. Tuy nhiên, hiệu quả thực thi của Dijkstra phụ thuộc rất mạnh vào cấu trúc hàng đợi ưu tiên (\emph{Priority Queue}) dùng để quản lý các đỉnh chưa tối ưu, thực hiện lặp đi lặp lại các phép toán chèn (\code{Insert}), rút phần tử nhỏ nhất (\code{Extract-Min}) và giảm khóa (\code{Decrease-Key}).
+
+Xét hai tình huống thực tế tiêu biểu có mật độ kết nối đối lập nhau:
+\begin{itemize}
+\item \textbf{Đồ thị thưa ($E = O(V)$):} Mạng lưới đường giao thông ở nông thôn, ngoại ô hoặc đường liên tỉnh, nơi mỗi nút giao thông trung bình chỉ nối với $3$ đến $4$ nút lân cận. Trong trường hợp này, số cạnh $E$ xấp xỉ tuyến tính theo số đỉnh $V$, số lần cập nhật nhãn khoảng cách không lớn, nên tốc độ truy cập mảng và dung lượng bộ nhớ nhỏ gọn mang tính quyết định.
+\item \textbf{Đồ thị dày ($E = \Theta(V^2)$):} Mạng giao thông đô thị đa phương thức phức tạp (kết hợp đường bộ, tàu điện ngầm, xe buýt nhanh và tuyến bay thẳng UAV), ma trận chi phí truyền thông toàn phần hoặc các đồ thị phụ thuộc dày đặc. Khi số cạnh tăng theo bình phương số đỉnh, phép toán \code{Decrease-Key} có thể được kích hoạt rất nhiều lần so với \code{Extract-Min}.
+\end{itemize}
+
+Về mặt lý thuyết tiệm cận, \textbf{Binary Min-Heap} có cấu trúc mảng đơn giản, tiết kiệm bộ nhớ nhưng các phép toán \code{Insert}, \code{Extract-Min} và \code{Decrease-Key} đều tốn $O(\log V)$, đưa thuật toán Dijkstra về độ phức tạp $O((V + E)\log V)$. Trong khi đó, \textbf{Fibonacci Heap} \cite{fredman1987} chấp nhận cấu trúc cây và con trỏ phức tạp hơn để đạt chi phí khấu hao $O(1)$ cho cả \code{Insert} và \code{Decrease-Key}, giúp rút gọn độ phức tạp lý thuyết của Dijkstra xuống $O(V\log V + E)$. Câu hỏi thực tiễn đặt ra là: \emph{trên phần cứng máy tính 64-bit hiện nay, ngưỡng mật độ cạnh và đặc trưng phân bố trọng số nào khiến Fibonacci Heap thực sự vượt qua Binary Heap? Và liệu cải tiến lưu trữ Fibonacci Heap bằng mảng chỉ số liên tục có khắc phục được điểm yếu về bộ nhớ và CPU cache hay không?} Bài tập lớn này được thực hiện nhằm trả lời thấu đáo các câu hỏi đó bằng cả chứng minh lý thuyết lẫn thực nghiệm định lượng.
+
+\section*{2. Mục tiêu, yêu cầu và sản phẩm đầu ra}
+\addcontentsline{toc}{section}{2. Mục tiêu, yêu cầu và sản phẩm đầu ra}
+Bảng \ref{tab:muctieu} tổng hợp các yêu cầu cốt lõi của đề tài và sản phẩm tương ứng được xây dựng trong dự án.
+
+\begin{table}[htbp]
+\centering
+\caption{Các mục tiêu kiểm chứng được và sản phẩm đầu ra của bài tập lớn}\label{tab:muctieu}
+\begin{tabularx}{\textwidth}{L{1.1cm}Y L{4.6cm}}
+\toprule
+Mã & Yêu cầu trọng tâm & Sản phẩm bàn giao \\
+\midrule
+M1 & Cài đặt độc lập Binary Min-Heap chuẩn bằng C11 (có mảng ánh xạ \code{pos[]} đảm bảo giảm khóa $O(\log V)$) & \code{include/binary_heap.h}, \code{src/binary_heap.c} \\
+M2 & Cài đặt độc lập Fibonacci Heap chuẩn CLRS dùng con trỏ 64-bit (48 byte/nút) đầy đủ \code{Consolidate}, \code{Cut}, \code{Cascading-Cut} & \code{include/fib_heap.h}, \code{src/fib_heap.c} \\
+M3 & Nghiên cứu cải tiến Fibonacci Heap dùng mảng chỉ số liên tục 32 byte/nút giảm 1/3 struct và tăng hiệu quả CPU cache & \code{include/fib_heap_pool.h}, \code{src/fib_heap_pool.c} \\
+M4 & Cài đặt thuật toán Dijkstra thuần cho cả 3 cấu trúc Heap kèm kiểm chứng khớp 100\% kết quả đường đi ngắn nhất & \code{include/dijkstra.h}, \code{src/dijkstra.c} \\
+M5 & Xây dựng bộ sinh 4 họ đồ thị (thưa, trung bình, dày ngẫu nhiên, dày ép giảm khóa) và đo thống kê đa chiều & \code{src/graph.c}, \code{src/metrics.c}, \code{src/main.c} \\
+M6 & Giao diện trực quan gọn nhẹ dễ giải thích gồm Tab mô phỏng từng bước (Đồ thị + 2 Heap) và Tab Benchmark Console & \code{ui/app.py}, \code{ui/visualizer.py}, \code{ui/presets.py} \\
+M7 & Đánh giá thực nghiệm trên quy mô lớn ($V$ tới $3.000$, $E$ tới $4{,}5$ triệu cạnh), giải thích nguyên nhân và khuyến nghị & \code{results/benchmark_suite.csv}, Báo cáo LaTeX (\code{report/}) \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section*{3. Phạm vi và bố cục báo cáo}
+\addcontentsline{toc}{section}{3. Phạm vi và bố cục báo cáo}
+Phạm vi nghiên cứu tập trung vào bài toán đường đi ngắn nhất một nguồn trên đồ thị có trọng số không âm (vô hướng và có hướng) chạy đơn luồng trên máy tính cá nhân Windows 64-bit. Ngoài phần Mở đầu, Kết luận, Tài liệu tham khảo và Phụ lục, nội dung chính của báo cáo gồm ba chương:
+\begin{itemize}
+\item \textbf{Chương 1 -- Cơ sở lý thuyết và giải pháp thuật toán:} Trình bày chặt chẽ bài toán SSSP, thuật toán Dijkstra, cấu trúc và từng phép toán của Binary Heap và Fibonacci Heap kèm sơ đồ minh họa từng bước, phân tích độ phức tạp hai mức và đề xuất cải tiến bộ nhớ 32 byte.
+\item \textbf{Chương 2 -- Thiết kế và cài đặt chương trình:} Trình bày kiến trúc tách rời lõi C11 và giao diện Python \code{tkinter}, chi tiết bốn bộ sinh đồ thị, giải thích từng dòng các đoạn mã nguồn C quan trọng nhất và mô tả chi tiết các thành phần giao diện đồ họa.
+\item \textbf{Chương 3 -- Thực nghiệm, kết quả và bình luận:} Trình bày kết quả kiểm chứng trên dữ liệu nhỏ, bảng số liệu và biểu đồ so sánh trên dữ liệu trung bình và lớn, lý giải nguyên nhân sâu xa của từng hiện tượng thực nghiệm và đưa ra khuyến nghị vận dụng thực tế.
+\end{itemize}

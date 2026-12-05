@@ -1,0 +1,15 @@
+\contentsline {table}{\numberline {1}{\ignorespaces Các mục tiêu kiểm chứng được và sản phẩm đầu ra của bài tập lớn}}{2}{table.caption.8}%
+\addvspace {10\p@ }
+\contentsline {table}{\numberline {1.1}{\ignorespaces Đối chiếu độ phức tạp thời gian các phép toán hàng đợi ưu tiên (theo Bài giảng 11)}}{9}{table.caption.12}%
+\contentsline {table}{\numberline {1.2}{\ignorespaces So sánh độ phức tạp lý thuyết và chi phí phần cứng thực tế trên kiến trúc 64-bit}}{11}{table.caption.15}%
+\addvspace {10\p@ }
+\contentsline {table}{\numberline {2.1}{\ignorespaces Cấu trúc các tệp mã nguồn và nhiệm vụ chính trong dự án}}{14}{table.caption.18}%
+\contentsline {table}{\numberline {2.2}{\ignorespaces Hợp đồng dòng lệnh CLI của chương trình lõi C \code {bin/dijkstra_engine.exe}}}{22}{table.caption.19}%
+\addvspace {10\p@ }
+\contentsline {table}{\numberline {3.1}{\ignorespaces Cấu hình môi trường phần cứng và phần mềm thực nghiệm}}{24}{table.caption.22}%
+\contentsline {table}{\numberline {3.2}{\ignorespaces Bảng vết các mốc rút đỉnh trên đồ thị 6 đỉnh Bài giảng 12}}{25}{table.caption.23}%
+\contentsline {table}{\numberline {3.3}{\ignorespaces Bảng số liệu thực nghiệm đầy đủ trên 4 họ đồ thị ($V = 200 \dots 3.000$)}}{26}{table.3.3}%
+\contentsline {table}{\numberline {3.4}{\ignorespaces Ước lượng hệ số hằng ẩn thực nghiệm $C$ trong ký pháp Big-O tại $V = 1.000$ và $V = 3.000$}}{28}{table.caption.29}%
+\contentsline {table}{\numberline {3.5}{\ignorespaces Bảng khuyến nghị lựa chọn cấu trúc dữ liệu hàng đợi ưu tiên cho Dijkstra}}{31}{table.caption.30}%
+\addvspace {10\p@ }
+\addvspace {10\p@ }
