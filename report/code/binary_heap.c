@@ -1,150 +1,174 @@
+/* ======================================================================================
+ * binary_heap.c — Cài đặt Binary Heap (xem mô tả cấu trúc trong binary_heap.h).
+ *
+ * Tính chất heap (min-heap): khóa của mỗi nút <= khóa của các con nó.
+ * Hệ quả: phần tử nhỏ nhất luôn nằm ở gốc a[0].
+ *
+ * Mọi thay đổi cấu trúc chỉ dùng MỘT thao tác nguyên tử là "đổi chỗ" (swap_items); hai hàm
+ * sift_up / sift_down lặp lại phép đổi chỗ này để khôi phục tính chất heap.
+ *
+ * Bộ đếm (OpStats): n_compare đếm mỗi lần so sánh hai khóa, n_move đếm mỗi lần đổi chỗ.
+ * ====================================================================================== */
 #include "binary_heap.h"
+
 #include <stdlib.h>
 
-// Hoán đổi hai phần tử tại chỉ số i và j trong mảng data[], đồng thời cập nhật pos[]
-static inline void bin_swap(BinaryHeap *h, int i, int j, HeapMetrics *m) {
-    BinHeapNode tmp = h->data[i];       // Lưu tạm phần tử ở vị trí i
-    h->data[i] = h->data[j];            // Đưa phần tử j về vị trí i
-    h->data[j] = tmp;                   // Đưa phần tử tạm (cũ ở i) về vị trí j
+/* --------------------------------------------------------------------------------------
+ * Hàm nội bộ
+ * -------------------------------------------------------------------------------------- */
 
-    h->pos[h->data[i].vertex] = i;      // Cập nhật vị trí mới cho đỉnh vừa chuyển tới ô i
-    h->pos[h->data[j].vertex] = j;      // Cập nhật vị trí mới cho đỉnh vừa chuyển tới ô j
-
-    if (m) m->swaps_or_links++;         // Tăng bộ đếm số lần hoán đổi phục vụ đo hiệu năng
+/* Đổi chỗ hai phần tử ở ô i và ô j, đồng thời cập nhật pos[] của cả hai đỉnh.
+ * TẠI SAO phải cập nhật pos: pos[v] phải LUÔN đúng, nếu không decrease-key sẽ tìm sai chỗ. */
+static void swap_items(BinaryHeap *h, int32_t i, int32_t j) {
+    BHItem tmp = h->a[i];
+    h->a[i] = h->a[j];
+    h->a[j] = tmp;
+    h->pos[h->a[i].v] = i;
+    h->pos[h->a[j].v] = j;
+    h->st->n_move++;
+    if (g_trace)
+        trace_event("{\"ev\":\"swap\",\"a\":%d,\"b\":%d}", h->a[i].v, h->a[j].v);
 }
 
-// Vun đống ngược lên trên (Sift-Up / Bubble-Up): khôi phục tính chất Min-Heap khi khóa giảm - O(log V)
-static void bin_sift_up(BinaryHeap *h, int idx, HeapMetrics *m) {
-    while (idx > 0) {                               // Lặp khi nút hiện tại chưa leo tới gốc (chỉ số 0)
-        int parent = (idx - 1) >> 1;                // Tính chỉ số nút cha: (idx - 1) / 2
-        if (m) m->key_comparisons++;                // Ghi nhận 1 phép so sánh khóa
-        if (h->data[idx].key < h->data[parent].key) {
-            bin_swap(h, idx, parent, m);            // Nút con nhỏ hơn nút cha -> đổi chỗ lên trên
-            idx = parent;                           // Tiếp tục kiểm tra ở vị trí cha mới
+/* sift_up: đẩy phần tử ở ô i đi LÊN cho tới khi thỏa tính chất heap.
+ *
+ * Dùng khi khóa a[i] vừa bị GIẢM (sau insert hoặc decrease-key). Khi đó chỉ có thể xảy ra
+ * vi phạm với CHA của i.
+ * TẠI SAO các con của i không bị vi phạm: khóa của chúng vốn >= khóa CŨ của i, mà khóa cũ
+ * >= khóa MỚI của i, nên chúng vẫn >= khóa mới.
+ * Mỗi vòng lặp đi lên 1 tầng; cây có floor(log2 n) tầng nên tối đa floor(log2 n) vòng => O(log n). */
+static void sift_up(BinaryHeap *h, int32_t i) {
+    while (i > 0) {
+        int32_t parent = (i - 1) / 2;
+        h->st->n_compare++;
+        if (h->a[i].key < h->a[parent].key) {   /* con nhỏ hơn cha: sai thứ tự */
+            swap_items(h, i, parent);           /* đổi chỗ rồi tiếp tục kiểm tra với cha mới */
+            i = parent;
         } else {
-            break;                                  // Đã thỏa thứ tự Min-Heap -> dừng sớm
+            break;                              /* đã đúng thứ tự: dừng */
         }
     }
 }
 
-// Vun đống xuôi xuống dưới (Sift-Down / Heapify): khôi phục Min-Heap sau khi rút gốc - O(log V)
-static void bin_sift_down(BinaryHeap *h, int idx, HeapMetrics *m) {
-    while (1) {
-        int left = (idx << 1) + 1;                  // Chỉ số con trái: 2 * idx + 1
-        int right = left + 1;                       // Chỉ số con phải: 2 * idx + 2
-        int smallest = idx;                         // Giả sử nút hiện tại có khóa nhỏ nhất
+/* sift_down: đẩy phần tử ở ô i đi XUỐNG cho tới khi thỏa tính chất heap.
+ *
+ * Dùng khi khóa a[i] có thể LỚN hơn các con (sau extract-min, phần tử cuối được đưa lên gốc).
+ * Mỗi bước: chọn con có khóa NHỎ HƠN trong hai con; nếu nó nhỏ hơn a[i] thì đổi chỗ.
+ * TẠI SAO phải chọn con nhỏ hơn: sau khi đổi chỗ, con đó trở thành cha của người con kia;
+ * muốn tính chất heap đúng thì cha phải <= cả hai con, tức phải là con nhỏ hơn. */
+static void sift_down(BinaryHeap *h, int32_t i) {
+    for (;;) {
+        int32_t left = 2 * i + 1, right = left + 1;
+        if (left >= h->size) break;             /* i là lá (không có con): dừng */
 
-        if (left < h->size) {                       // Kiểm tra nếu có con trái
-            if (m) m->key_comparisons++;            // Ghi nhận 1 phép so sánh khóa
-            if (h->data[left].key < h->data[smallest].key) {
-                smallest = left;                    // Con trái nhỏ hơn -> cập nhật ứng viên nhỏ nhất
-            }
+        int32_t c = left;                       /* c = con nhỏ hơn */
+        if (right < h->size) {
+            h->st->n_compare++;
+            if (h->a[right].key < h->a[left].key) c = right;
         }
-        if (right < h->size) {                      // Kiểm tra nếu có con phải
-            if (m) m->key_comparisons++;            // Ghi nhận 1 phép so sánh khóa
-            if (h->data[right].key < h->data[smallest].key) {
-                smallest = right;                   // Con phải nhỏ hơn -> cập nhật ứng viên nhỏ nhất
-            }
-        }
-        if (smallest != idx) {                      // Nếu một trong hai con nhỏ hơn nút cha
-            bin_swap(h, idx, smallest, m);          // Đổi chỗ nút hiện tại với con nhỏ hơn
-            idx = smallest;                         // Tiếp tục đẩy xuống tầng tiếp theo
+        h->st->n_compare++;
+        if (h->a[c].key < h->a[i].key) {        /* con nhỏ hơn cha: sai thứ tự */
+            swap_items(h, i, c);
+            i = c;
         } else {
-            break;                                  // Nút hiện tại đã nhỏ hơn cả hai con -> dừng
+            break;
         }
     }
 }
 
-// Khởi tạo Binary Min-Heap rỗng với sức chứa capacity (bằng V)
-BinaryHeap *bin_heap_create(int capacity, HeapMetrics *m) {
-    BinaryHeap *h = (BinaryHeap *)malloc(sizeof(BinaryHeap));
-    if (!h) return NULL;
+/* --------------------------------------------------------------------------------------
+ * Các hàm công khai
+ * -------------------------------------------------------------------------------------- */
 
-    h->data = (BinHeapNode *)malloc((size_t)capacity * sizeof(BinHeapNode));
-    h->pos = (int *)malloc((size_t)capacity * sizeof(int));
-    if (!h->data || !h->pos) {
-        bin_heap_free(h);
-        return NULL;
-    }
-
-    h->size = 0;                                    // Ban đầu Heap chưa có phần tử nào
-    h->capacity = capacity;                         // Lưu sức chứa tối đa
-    for (int i = 0; i < capacity; i++) {
-        h->pos[i] = -1;                             // Đánh dấu mọi đỉnh đều chưa nằm trong Heap
-    }
-
-    if (m) {
-        // Mỗi đỉnh chiếm 1 ô BinHeapNode (16B) + 1 ô int trong pos[] (4B) = 20 byte
-        m->bytes_per_node = sizeof(BinHeapNode) + sizeof(int);
-        size_t total_mem = sizeof(BinaryHeap)
-                         + (size_t)capacity * sizeof(BinHeapNode)
-                         + (size_t)capacity * sizeof(int);
-        if (total_mem > m->peak_memory_bytes) {
-            m->peak_memory_bytes = total_mem;
-        }
-    }
-    return h;
+void bh_init(BinaryHeap *h, int32_t n, OpStats *st) {
+    h->cap = n;
+    h->size = 0;
+    h->st = st;
+    h->a = xmalloc((size_t)(n > 0 ? n : 1) * sizeof(BHItem), "binary heap: mang a[]");
+    h->pos = xmalloc((size_t)(n > 0 ? n : 1) * sizeof(int32_t), "binary heap: mang pos[]");
+    for (int32_t v = 0; v < n; v++) h->pos[v] = -1;      /* chưa đỉnh nào ở trong heap */
+    stats_alloc(st, (size_t)n * (sizeof(BHItem) + sizeof(int32_t)));
 }
 
-// Giải phóng toàn bộ bộ nhớ cấp phát cho Binary Heap
-void bin_heap_free(BinaryHeap *h) {
-    if (!h) return;
-    free(h->data);
+void bh_free(BinaryHeap *h) {
+    stats_free(h->st, (size_t)h->cap * (sizeof(BHItem) + sizeof(int32_t)));
+    free(h->a);
     free(h->pos);
-    free(h);
+    h->a = NULL;
+    h->pos = NULL;
 }
 
-// Kiểm tra Heap có rỗng hay không
-int bin_heap_is_empty(const BinaryHeap *h) {
-    return (!h || h->size == 0);
+int bh_empty(const BinaryHeap *h) {
+    return h->size == 0;
 }
 
-// Kiểm tra đỉnh vertex có đang nằm trong Heap hay không nhờ mảng pos[] trong O(1)
-int bin_heap_contains(const BinaryHeap *h, int vertex) {
-    if (!h || vertex < 0 || vertex >= h->capacity) return 0;
-    return h->pos[vertex] != -1;
-}
-
-// Chèn đỉnh mới (vertex, key) vào cuối mảng rồi gọi Sift-Up - O(log V)
-void bin_heap_insert(BinaryHeap *h, int vertex, double key, HeapMetrics *m) {
-    if (!h || h->size >= h->capacity) return;       // Tránh tràn mảng nếu vượt sức chứa
-    if (m) m->inserts++;                            // Đếm 1 lần gọi Insert
-
-    int idx = h->size++;                            // Lấy vị trí cuối mảng và tăng kích thước lên 1
-    h->data[idx].vertex = vertex;                   // Gán chỉ số đỉnh tại ô cuối
-    h->data[idx].key = key;                         // Gán khóa khoảng cách ban đầu
-    h->pos[vertex] = idx;                           // Ghi nhận vị trí hiện tại của đỉnh trong mảng
-
-    bin_sift_up(h, idx, m);                         // Vun ngược lên để giữ đúng tính chất Min-Heap
-}
-
-// Rút và trả về nút có khóa nhỏ nhất tại gốc (data[0]) - O(log V)
-BinHeapNode bin_heap_extract_min(BinaryHeap *h, HeapMetrics *m) {
-    BinHeapNode res = {-1, DIST_INF};
-    if (!h || h->size == 0) return res;             // Trả về rỗng nếu Heap không còn phần tử
-    if (m) m->extract_mins++;                       // Đếm 1 lần gọi Extract-Min
-
-    res = h->data[0];                               // Lưu lại nút nhỏ nhất ở gốc để trả về
-    h->pos[res.vertex] = -1;                        // Đánh dấu đỉnh gốc đã rời khỏi Heap
-
-    h->size--;                                      // Giảm kích thước Heap đi 1
-    if (h->size > 0) {                              // Nếu Heap vẫn còn phần tử
-        h->data[0] = h->data[h->size];              // Đưa phần tử lá cuối cùng lên thay thế gốc
-        h->pos[h->data[0].vertex] = 0;              // Cập nhật lại vị trí mới (= 0) cho phần tử đó
-        if (m) m->swaps_or_links++;                 // Tính 1 thao tác di chuyển phần tử
-        bin_sift_down(h, 0, m);                     // Vun xuôi xuống để khôi phục thứ tự Min-Heap
+/* insert: đặt phần tử mới ở CUỐI mảng (ô trống kế tiếp, vẫn giữ cây "gần đầy đủ") rồi sift_up. */
+void bh_insert(BinaryHeap *h, int32_t v, dist_t key) {
+    if (h->size >= h->cap || h->pos[v] != -1) {
+        emit("ERROR", "bh_insert: heap day hoac dinh %d da co trong heap", v);
+        exit(3);
     }
-    return res;
+    h->st->n_insert++;
+    int32_t i = h->size++;                  /* Bước 1: đặt ở ô cuối */
+    h->a[i].key = key;
+    h->a[i].v = v;
+    h->pos[v] = i;
+    sift_up(h, i);                          /* Bước 2: đẩy lên đúng chỗ */
 }
 
-// Giảm khóa của đỉnh vertex xuống giá trị mới new_key - O(log V)
-void bin_heap_decrease_key(BinaryHeap *h, int vertex, double new_key, HeapMetrics *m) {
-    if (!h || vertex < 0 || vertex >= h->capacity) return;
-    int idx = h->pos[vertex];                       // Tra cứu vị trí của đỉnh trong O(1) qua pos[]
-    if (idx < 0 || idx >= h->size) return;          // Bỏ qua nếu đỉnh không nằm trong Heap
-    if (new_key >= h->data[idx].key) return;        // Chỉ giảm khi khóa mới thực sự nhỏ hơn
+/* extract-min: lấy gốc ra; để không tạo "lỗ hổng", lấy phần tử CUỐI đặt vào gốc rồi sift_down.
+ * TẠI SAO lấy phần tử cuối: bỏ nó đi không làm hỏng hình dạng cây gần đầy đủ. */
+int32_t bh_extract_min(BinaryHeap *h, dist_t *key_out) {
+    if (h->size == 0) {
+        emit("ERROR", "bh_extract_min: heap rong");
+        exit(3);
+    }
+    h->st->n_extract++;
+    BHItem top = h->a[0];                   /* Bước 1: nhớ phần tử nhỏ nhất (gốc) */
+    h->pos[top.v] = -1;                     /* nó không còn ở trong heap */
+    h->size--;
+    if (h->size > 0) {                      /* Bước 2: đưa phần tử cuối lên gốc */
+        h->a[0] = h->a[h->size];
+        h->pos[h->a[0].v] = 0;
+        sift_down(h, 0);                    /* Bước 3: đẩy xuống đúng chỗ (nếu size == 1 thì không cần) */
+    }
+    if (key_out) *key_out = top.key;
+    return top.v;
+}
 
-    if (m) m->decrease_keys++;                      // Đếm 1 lần gọi Decrease-Key thực sự
-    h->data[idx].key = new_key;                     // Cập nhật khóa mới tại chỗ
-    bin_sift_up(h, idx, m);                         // Vun ngược lên trên vì khóa vừa giảm
+/* decrease-key: giảm khóa rồi sift_up từ vị trí hiện tại của v (tra bằng pos[v]). */
+void bh_decrease_key(BinaryHeap *h, int32_t v, dist_t new_key) {
+    int32_t i = h->pos[v];
+    if (i < 0 || new_key > h->a[i].key) {
+        emit("ERROR", "bh_decrease_key: dinh %d khong o trong heap hoac khoa moi lon hon khoa cu", v);
+        exit(3);
+    }
+    h->st->n_decrease++;
+    h->a[i].key = new_key;
+    sift_up(h, i);                          /* chỉ cần đi lên: xem giải thích ở sift_up */
+}
+
+/* --------------------------------------------------------------------------------------
+ * Kiểm tra và ghi vết
+ * -------------------------------------------------------------------------------------- */
+
+int bh_check(const BinaryHeap *h) {
+    for (int32_t i = 1; i < h->size; i++)               /* tính chất heap: cha <= con */
+        if (h->a[(i - 1) / 2].key > h->a[i].key) return 1;
+    for (int32_t i = 0; i < h->size; i++)               /* pos[] trỏ đúng ô */
+        if (h->pos[h->a[i].v] != i) return 2;
+    int32_t in_heap = 0;
+    for (int32_t v = 0; v < h->cap; v++)                /* không có đỉnh "ma" trong pos[] */
+        if (h->pos[v] != -1) {
+            in_heap++;
+            if (h->pos[v] < 0 || h->pos[v] >= h->size || h->a[h->pos[v]].v != v) return 3;
+        }
+    return in_heap == h->size ? 0 : 4;
+}
+
+void bh_snapshot_json(const BinaryHeap *h, FILE *f) {
+    fprintf(f, "{\"type\":\"binary\",\"items\":[");
+    for (int32_t i = 0; i < h->size; i++)
+        fprintf(f, "%s[%d,%lld]", i ? "," : "", h->a[i].v, (long long)h->a[i].key);
+    fprintf(f, "]}");
 }

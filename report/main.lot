@@ -1,15 +1,28 @@
-\contentsline {table}{\numberline {1}{\ignorespaces Các mục tiêu kiểm chứng được và sản phẩm đầu ra của bài tập lớn}}{2}{table.caption.8}%
 \addvspace {10\p@ }
-\contentsline {table}{\numberline {1.1}{\ignorespaces Đối chiếu độ phức tạp thời gian các phép toán hàng đợi ưu tiên (theo Bài giảng 11)}}{9}{table.caption.12}%
-\contentsline {table}{\numberline {1.2}{\ignorespaces So sánh độ phức tạp lý thuyết và chi phí phần cứng thực tế trên kiến trúc 64-bit}}{11}{table.caption.15}%
+\contentsline {table}{\numberline {1.1}{\ignorespaces Các mức mật độ của đồ thị ngẫu nhiên ($N=50\,000$).}}{5}{table.caption.10}%
+\contentsline {table}{\numberline {1.2}{\ignorespaces Các bộ dữ liệu thực sau khi chuẩn hóa. Trọng số là $0{,}1$ m với mạng đường bộ và km với OpenFlights; cột cuối là dung lượng tệp (MB).}}{6}{table.caption.14}%
 \addvspace {10\p@ }
-\contentsline {table}{\numberline {2.1}{\ignorespaces Cấu trúc các tệp mã nguồn và nhiệm vụ chính trong dự án}}{14}{table.caption.18}%
-\contentsline {table}{\numberline {2.2}{\ignorespaces Hợp đồng dòng lệnh CLI của chương trình lõi C \code {bin/dijkstra_engine.exe}}}{22}{table.caption.19}%
+\contentsline {table}{\numberline {2.1}{\ignorespaces Dijkstra trên đồ thị giáo trình, nguồn là đỉnh 1. Khoảng cách tạm thời $d$ của các đỉnh $(1,2,3,4,5,6)$ sau khi chốt đỉnh ở cột đầu và nới lỏng các cạnh của nó.}}{11}{table.caption.18}%
+\contentsline {table}{\numberline {2.2}{\ignorespaces Chi phí các thao tác hàng đợi ưu tiên và độ phức tạp tổng của Dijkstra.}}{12}{table.caption.20}%
+\contentsline {table}{\numberline {2.3}{\ignorespaces Bố cục một nút Fibonacci Heap: bản con trỏ (48 byte) và bản chỉ số 32-bit (32 byte). Số trong ngoặc là độ dài trường tính bằng byte.}}{25}{table.caption.36}%
+\contentsline {table}{\numberline {2.4}{\ignorespaces Bộ nhớ heap theo thiết kế ($n$: số đỉnh; $L$: số nút đang có trong heap tại một thời điểm).}}{25}{table.caption.37}%
 \addvspace {10\p@ }
-\contentsline {table}{\numberline {3.1}{\ignorespaces Cấu hình môi trường phần cứng và phần mềm thực nghiệm}}{24}{table.caption.22}%
-\contentsline {table}{\numberline {3.2}{\ignorespaces Bảng vết các mốc rút đỉnh trên đồ thị 6 đỉnh Bài giảng 12}}{25}{table.caption.23}%
-\contentsline {table}{\numberline {3.3}{\ignorespaces Bảng số liệu thực nghiệm đầy đủ trên 4 họ đồ thị ($V = 200 \dots 3.000$)}}{26}{table.3.3}%
-\contentsline {table}{\numberline {3.4}{\ignorespaces Ước lượng hệ số hằng ẩn thực nghiệm $C$ trong ký pháp Big-O tại $V = 1.000$ và $V = 3.000$}}{28}{table.caption.29}%
-\contentsline {table}{\numberline {3.5}{\ignorespaces Bảng khuyến nghị lựa chọn cấu trúc dữ liệu hàng đợi ưu tiên cho Dijkstra}}{31}{table.caption.30}%
+\contentsline {table}{\numberline {3.1}{\ignorespaces Các tệp mã nguồn chính và nhiệm vụ.}}{27}{table.caption.42}%
+\addvspace {10\p@ }
+\contentsline {table}{\numberline {4.1}{\ignorespaces Các nhóm thực nghiệm (mỗi cấu hình 100 lần $\times $ 3 heap).}}{33}{table.caption.61}%
+\contentsline {table}{\numberline {4.2}{\ignorespaces Số lần thao tác trên các đồ thị nhỏ (nguồn là đỉnh đầu tiên). BH: Binary Heap; FH: Fibonacci Heap; FHP: bản chỉ số 32-bit.}}{34}{table.caption.63}%
+\contentsline {table}{\numberline {4.3}{\ignorespaces Thời gian chạy Dijkstra (ms, trung bình $\pm $ CI95 trên 100 nguồn ngẫu nhiên) trên dữ liệu thực.}}{35}{table.caption.64}%
+\contentsline {table}{\numberline {4.4}{\ignorespaces Quét mật độ với $N=50\,000$ đỉnh: thời gian (ms, trung bình $\pm $ CI95), tỉ lệ cạnh gây giảm khóa đo được và dự báo.}}{36}{table.caption.67}%
+\contentsline {table}{\numberline {4.5}{\ignorespaces Đồ thị đối kháng đầy đủ: thời gian (ms), số lần giảm khóa (luôn bằng $m-(n-1)$) và số phép toán cơ bản trung bình của BH và FH.}}{36}{table.caption.68}%
+\contentsline {table}{\numberline {4.6}{\ignorespaces Bộ nhớ đỉnh của heap trên dữ liệu thực (không tính đồ thị CSR).}}{37}{table.caption.70}%
+\contentsline {table}{\numberline {4.7}{\ignorespaces Hồi quy tuyến tính thời gian theo mô hình lý thuyết, $T=a\,f(n,m)+b$ ($f=(n+m)\log _2n$ cho BH, $f=m+n\log _2n$ cho FH và FHP). $a$ tính bằng ns trên một đơn vị mô hình, $b$ bằng ms.}}{38}{table.caption.72}%
+\contentsline {table}{\numberline {4.8}{\ignorespaces Khuyến nghị chọn hàng đợi ưu tiên cho Dijkstra.}}{40}{table.caption.73}%
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\contentsline {table}{\numberline {B.1}{\ignorespaces Đồ thị ngẫu nhiên thưa, số đỉnh tăng dần (E2): thời gian (ms) và hằng số $C_{\mathrm {ops}}$ của từng heap.}}{46}{table.caption.82}%
+\contentsline {table}{\numberline {B.2}{\ignorespaces Quét mật độ với $N=200\,000$ đỉnh (E3): thời gian (ms), tỉ lệ cạnh gây giảm khóa đo được và dự báo.}}{46}{table.caption.83}%
+\contentsline {table}{\numberline {B.3}{\ignorespaces Đồ thị đối kháng dạng dải $n=100\,000$ (E5): thời gian (ms) và số lần giảm khóa.}}{46}{table.caption.84}%
+\contentsline {table}{\numberline {B.4}{\ignorespaces Số lần từng thao tác (trung bình trên 100 lần chạy) ở một số cấu hình tiêu biểu.}}{47}{table.caption.85}%
+\contentsline {table}{\numberline {B.5}{\ignorespaces Số phần tử được xử lý ở từng bước làm sạch dữ liệu thực (xem Mục~\ref {sec:du-lieu-thuc}). B1: đỉnh tọa độ hỏng; B2: khuyên; B3a: cung trùng hoặc ngược chiều đã gộp; B3b: cạnh chỉ có một chiều; B4: trọng số sửa; B5a: số thành phần liên thông trước khi lọc; B5b: số đỉnh bị loại.}}{47}{table.caption.86}%
 \addvspace {10\p@ }
 \addvspace {10\p@ }

@@ -1,0 +1,64 @@
+{
+  "dataset": "USA-road-d.CAL",
+  "description": "Mạng đường bộ California and Nevada (TIGER/Line)",
+  "source": "9th DIMACS Implementation Challenge - Shortest Paths",
+  "urls": [
+    "https://web.archive.org/web/2019id_/http://www.dis.uniroma1.it/challenge9/data/USA-road-d/USA-road-d.CAL.gr.gz",
+    "https://web.archive.org/web/2019id_/http://www.dis.uniroma1.it/challenge9/data/USA-road-d/USA-road-d.CAL.co.gz"
+  ],
+  "published_nodes": 1890815,
+  "published_arcs": 4657742,
+  "weight_unit": "0,1 m (độ dài đoạn đường)",
+  "vertex_name": "số hiệu đỉnh gốc trong bộ DIMACS (đánh số từ 1)",
+  "cleaning": {
+    "input_vertices": 1890815,
+    "input_arcs": 4657742,
+    "B1_vertices_bad_coord": 0,
+    "B1_arcs_touching_bad_vertex": 0,
+    "B2_self_loops_removed": 0,
+    "B3_parallel_or_reverse_arcs_merged": 2342520,
+    "B3_edges_only_one_direction": 0,
+    "B3_edges_asymmetric_weight": 0,
+    "B4_weight_nonpositive_fixed": 0,
+    "B4_weight_shorter_than_straight_line_fixed": 0,
+    "edges_after_merge": 2315222,
+    "B5_components": 1,
+    "B5_component_sizes_top5": [
+      1890815
+    ],
+    "B5_vertices_removed": 0,
+    "B5_edges_removed": 0,
+    "output_vertices": 1890815,
+    "output_edges": 2315222
+  },
+  "stats": {
+    "n": 1890815,
+    "m": 2315222,
+    "avg_degree": 2.4489,
+    "density": 1.29516407062594e-06,
+    "degree_min": 1,
+    "degree_max": 7,
+    "degree_histogram": {
+      "1": 373947,
+      "2-3": 1293595,
+      "4-7": 223273
+    },
+    "weight_min": 1,
+    "weight_max": 215354,
+    "weight_mean": 2696.603,
+    "weight_median": 1278,
+    "weight_p99": 20949,
+    "bbox_lon": [
+      -124.406566,
+      -114.00007
+    ],
+    "bbox_lat": [
+      32.50005,
+      41.999924
+    ]
+  },
+  "output_file": "road-CAL_1890815.txt",
+  "output_mb": 114.7,
+  "format": "dòng 1: n m; m dòng: u v d (từ 0, u<v); n dòng: i name lon lat",
+  "processing_seconds": 46.1
+}

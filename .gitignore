@@ -1,0 +1,24 @@
+.venv/
+__pycache__/
+# Dữ liệu lớn (GitHub giới hạn 100 MB/file). GIỮ các file resources/*.info.json để commit.
+resources/**/*.mtx
+resources/raw/
+resources/road-*.txt
+resources/sample_report/
+# File tạm LaTeX
+report/*.aux
+report/*.log
+report/*.toc
+report/*.out
+report/*.lof
+report/*.lot
+report/*.fls
+report/*.fdb_latexmk
+report/*.xdv
+build/
+dist/
+*.spec
+*.part
+
+results/gui/
+results/*_quick*

@@ -1,0 +1,205 @@
+LOG Bat dau: tag=E5_band_k300 type=band runs=100 heaps=bh,fh,fhp seed=2026 regen=0
+LOG Dang sinh do thi band ...
+LOG Da sinh xong: n=100000 m=29954850 (0.1 s)
+GRAPH {"n":100000,"m":29954850,"avg_deg":599.0970,"density":0.00599103,"deg_min":300,"deg_max":600,"deg_median":600,"w_min":1,"w_max":2000000030000000,"w_mean":998178353348289.500,"components":1,"largest_comp":100000,"dup_removed":0,"graph_mb":686.38,"load_ms":129.5,"proc_peak_mb":691.4,"deg_hist":[0,0,0,0,0,0,0,0,0,424,99576],"deg_hist_labels":["0","1","2-3","4-7","8-15","16-31","32-63","64-127","128-255","256-511","512-1023"],"w_hist":[3044580,2990030,2990030,2990030,2990030,2990030,2990030,2990030,2990030,2990030]}
+PROGRESS 1 100
+LOG [run 1/100] BH 542.8ms | FH 438.4ms | FHP 368.5ms | con ~2m14s
+PROGRESS 2 100
+LOG [run 2/100] BH 541.6ms | FH 425.3ms | FHP 378.5ms | con ~2m12s
+PROGRESS 3 100
+LOG [run 3/100] BH 643.9ms | FH 564.3ms | FHP 425.4ms | con ~2m20s
+PROGRESS 4 100
+LOG [run 4/100] BH 624.1ms | FH 396.8ms | FHP 427.6ms | con ~2m19s
+PROGRESS 5 100
+LOG [run 5/100] BH 690.8ms | FH 423.8ms | FHP 440.7ms | con ~2m19s
+PROGRESS 6 100
+LOG [run 6/100] BH 686.8ms | FH 533.8ms | FHP 512.7ms | con ~2m22s
+PROGRESS 7 100
+LOG [run 7/100] BH 698.8ms | FH 441.0ms | FHP 478.9ms | con ~2m22s
+PROGRESS 8 100
+LOG [run 8/100] BH 702.6ms | FH 384.9ms | FHP 457.9ms | con ~2m21s
+PROGRESS 9 100
+LOG [run 9/100] BH 669.4ms | FH 601.3ms | FHP 452.7ms | con ~2m21s
+PROGRESS 10 100
+LOG [run 10/100] BH 664.6ms | FH 473.1ms | FHP 486.6ms | con ~2m20s
+PROGRESS 11 100
+LOG [run 11/100] BH 655.5ms | FH 399.1ms | FHP 470.4ms | con ~2m18s
+PROGRESS 12 100
+LOG [run 12/100] BH 630.3ms | FH 518.1ms | FHP 447.2ms | con ~2m17s
+PROGRESS 13 100
+LOG [run 13/100] BH 658.1ms | FH 360.2ms | FHP 420.9ms | con ~2m15s
+PROGRESS 14 100
+LOG [run 14/100] BH 636.9ms | FH 384.1ms | FHP 445.8ms | con ~2m13s
+PROGRESS 15 100
+LOG [run 15/100] BH 642.9ms | FH 578.2ms | FHP 441.1ms | con ~2m12s
+PROGRESS 16 100
+LOG [run 16/100] BH 637.0ms | FH 484.3ms | FHP 464.7ms | con ~2m11s
+PROGRESS 17 100
+LOG [run 17/100] BH 649.5ms | FH 425.3ms | FHP 433.1ms | con ~2m09s
+PROGRESS 18 100
+LOG [run 18/100] BH 647.2ms | FH 479.9ms | FHP 494.4ms | con ~2m08s
+PROGRESS 19 100
+LOG [run 19/100] BH 634.0ms | FH 395.8ms | FHP 502.3ms | con ~2m06s
+PROGRESS 20 100
+LOG [run 20/100] BH 663.8ms | FH 383.1ms | FHP 448.1ms | con ~2m04s
+PROGRESS 21 100
+LOG [run 21/100] BH 672.6ms | FH 542.6ms | FHP 439.4ms | con ~2m03s
+PROGRESS 22 100
+LOG [run 22/100] BH 643.5ms | FH 422.5ms | FHP 478.8ms | con ~2m01s
+PROGRESS 23 100
+LOG [run 23/100] BH 641.8ms | FH 421.4ms | FHP 482.1ms | con ~2m00s
+PROGRESS 24 100
+LOG [run 24/100] BH 621.5ms | FH 570.6ms | FHP 513.6ms | con ~1m59s
+PROGRESS 25 100
+LOG [run 25/100] BH 664.4ms | FH 434.9ms | FHP 472.1ms | con ~1m57s
+PROGRESS 26 100
+LOG [run 26/100] BH 668.6ms | FH 427.5ms | FHP 426.4ms | con ~1m55s
+PROGRESS 27 100
+LOG [run 27/100] BH 673.7ms | FH 550.4ms | FHP 457.1ms | con ~1m54s
+PROGRESS 28 100
+LOG [run 28/100] BH 623.3ms | FH 414.8ms | FHP 477.8ms | con ~1m53s
+PROGRESS 29 100
+LOG [run 29/100] BH 642.3ms | FH 398.2ms | FHP 429.5ms | con ~1m51s
+PROGRESS 30 100
+LOG [run 30/100] BH 678.8ms | FH 563.3ms | FHP 449.9ms | con ~1m50s
+PROGRESS 31 100
+LOG [run 31/100] BH 655.1ms | FH 394.7ms | FHP 457.3ms | con ~1m48s
+PROGRESS 32 100
+LOG [run 32/100] BH 630.4ms | FH 420.4ms | FHP 467.5ms | con ~1m46s
+PROGRESS 33 100
+LOG [run 33/100] BH 616.9ms | FH 507.1ms | FHP 450.9ms | con ~1m45s
+PROGRESS 34 100
+LOG [run 34/100] BH 668.4ms | FH 406.9ms | FHP 500.1ms | con ~1m43s
+PROGRESS 35 100
+LOG [run 35/100] BH 648.7ms | FH 418.6ms | FHP 450.1ms | con ~1m41s
+PROGRESS 36 100
+LOG [run 36/100] BH 684.2ms | FH 507.6ms | FHP 452.2ms | con ~1m40s
+PROGRESS 37 100
+LOG [run 37/100] BH 662.8ms | FH 435.1ms | FHP 423.7ms | con ~1m38s
+PROGRESS 38 100
+LOG [run 38/100] BH 642.7ms | FH 409.9ms | FHP 449.2ms | con ~1m37s
+PROGRESS 39 100
+LOG [run 39/100] BH 655.7ms | FH 501.2ms | FHP 437.4ms | con ~1m35s
+PROGRESS 40 100
+LOG [run 40/100] BH 646.4ms | FH 387.6ms | FHP 501.7ms | con ~1m34s
+PROGRESS 41 100
+LOG [run 41/100] BH 632.0ms | FH 416.8ms | FHP 496.1ms | con ~1m32s
+PROGRESS 42 100
+LOG [run 42/100] BH 649.4ms | FH 498.1ms | FHP 443.2ms | con ~1m31s
+PROGRESS 43 100
+LOG [run 43/100] BH 674.0ms | FH 431.6ms | FHP 433.0ms | con ~1m29s
+PROGRESS 44 100
+LOG [run 44/100] BH 649.5ms | FH 420.4ms | FHP 449.2ms | con ~1m27s
+PROGRESS 45 100
+LOG [run 45/100] BH 648.5ms | FH 555.9ms | FHP 455.6ms | con ~1m26s
+PROGRESS 46 100
+LOG [run 46/100] BH 658.8ms | FH 388.9ms | FHP 489.9ms | con ~1m24s
+PROGRESS 47 100
+LOG [run 47/100] BH 621.1ms | FH 387.5ms | FHP 500.2ms | con ~1m23s
+PROGRESS 48 100
+LOG [run 48/100] BH 640.1ms | FH 558.1ms | FHP 494.5ms | con ~1m21s
+PROGRESS 49 100
+LOG [run 49/100] BH 645.1ms | FH 428.3ms | FHP 430.8ms | con ~1m20s
+PROGRESS 50 100
+LOG [run 50/100] BH 649.1ms | FH 389.8ms | FHP 495.2ms | con ~1m18s
+PROGRESS 51 100
+LOG [run 51/100] BH 649.4ms | FH 494.1ms | FHP 415.2ms | con ~1m17s
+PROGRESS 52 100
+LOG [run 52/100] BH 685.6ms | FH 381.1ms | FHP 479.4ms | con ~1m15s
+PROGRESS 53 100
+LOG [run 53/100] BH 657.2ms | FH 383.1ms | FHP 439.7ms | con ~1m13s
+PROGRESS 54 100
+LOG [run 54/100] BH 692.7ms | FH 505.5ms | FHP 442.0ms | con ~1m12s
+PROGRESS 55 100
+LOG [run 55/100] BH 636.8ms | FH 417.6ms | FHP 466.3ms | con ~1m10s
+PROGRESS 56 100
+LOG [run 56/100] BH 647.3ms | FH 445.3ms | FHP 432.1ms | con ~1m09s
+PROGRESS 57 100
+LOG [run 57/100] BH 621.1ms | FH 533.6ms | FHP 432.6ms | con ~1m07s
+PROGRESS 58 100
+LOG [run 58/100] BH 664.1ms | FH 426.5ms | FHP 440.8ms | con ~1m06s
+PROGRESS 59 100
+LOG [run 59/100] BH 626.5ms | FH 376.0ms | FHP 448.3ms | con ~1m04s
+PROGRESS 60 100
+LOG [run 60/100] BH 672.4ms | FH 560.9ms | FHP 434.7ms | con ~1m02s
+PROGRESS 61 100
+LOG [run 61/100] BH 646.0ms | FH 367.6ms | FHP 459.1ms | con ~1m01s
+PROGRESS 62 100
+LOG [run 62/100] BH 659.3ms | FH 402.8ms | FHP 435.9ms | con ~59s
+PROGRESS 63 100
+LOG [run 63/100] BH 678.0ms | FH 510.9ms | FHP 412.8ms | con ~58s
+PROGRESS 64 100
+LOG [run 64/100] BH 610.2ms | FH 376.3ms | FHP 479.1ms | con ~56s
+PROGRESS 65 100
+LOG [run 65/100] BH 645.6ms | FH 413.4ms | FHP 479.1ms | con ~54s
+PROGRESS 66 100
+LOG [run 66/100] BH 656.2ms | FH 504.0ms | FHP 488.5ms | con ~53s
+PROGRESS 67 100
+LOG [run 67/100] BH 651.7ms | FH 420.4ms | FHP 493.6ms | con ~51s
+PROGRESS 68 100
+LOG [run 68/100] BH 684.0ms | FH 442.7ms | FHP 474.5ms | con ~50s
+PROGRESS 69 100
+LOG [run 69/100] BH 668.2ms | FH 529.6ms | FHP 439.1ms | con ~48s
+PROGRESS 70 100
+LOG [run 70/100] BH 681.6ms | FH 411.3ms | FHP 425.6ms | con ~47s
+PROGRESS 71 100
+LOG [run 71/100] BH 653.2ms | FH 454.6ms | FHP 531.4ms | con ~45s
+PROGRESS 72 100
+LOG [run 72/100] BH 700.6ms | FH 567.7ms | FHP 480.5ms | con ~44s
+PROGRESS 73 100
+LOG [run 73/100] BH 699.3ms | FH 457.3ms | FHP 483.1ms | con ~42s
+PROGRESS 74 100
+LOG [run 74/100] BH 696.3ms | FH 485.1ms | FHP 499.5ms | con ~41s
+PROGRESS 75 100
+LOG [run 75/100] BH 684.5ms | FH 609.7ms | FHP 489.7ms | con ~39s
+PROGRESS 76 100
+LOG [run 76/100] BH 730.3ms | FH 459.0ms | FHP 487.4ms | con ~38s
+PROGRESS 77 100
+LOG [run 77/100] BH 700.3ms | FH 461.6ms | FHP 586.0ms | con ~36s
+PROGRESS 78 100
+LOG [run 78/100] BH 656.3ms | FH 580.5ms | FHP 432.4ms | con ~35s
+PROGRESS 79 100
+LOG [run 79/100] BH 632.9ms | FH 399.1ms | FHP 500.5ms | con ~33s
+PROGRESS 80 100
+LOG [run 80/100] BH 676.9ms | FH 424.9ms | FHP 441.7ms | con ~31s
+PROGRESS 81 100
+LOG [run 81/100] BH 670.0ms | FH 505.6ms | FHP 440.7ms | con ~30s
+PROGRESS 82 100
+LOG [run 82/100] BH 622.3ms | FH 471.4ms | FHP 445.1ms | con ~28s
+PROGRESS 83 100
+LOG [run 83/100] BH 675.2ms | FH 477.3ms | FHP 481.6ms | con ~27s
+PROGRESS 84 100
+LOG [run 84/100] BH 626.4ms | FH 579.1ms | FHP 451.8ms | con ~25s
+PROGRESS 85 100
+LOG [run 85/100] BH 661.9ms | FH 448.1ms | FHP 472.1ms | con ~24s
+PROGRESS 86 100
+LOG [run 86/100] BH 676.1ms | FH 404.7ms | FHP 477.3ms | con ~22s
+PROGRESS 87 100
+LOG [run 87/100] BH 658.7ms | FH 536.0ms | FHP 529.7ms | con ~20s
+PROGRESS 88 100
+LOG [run 88/100] BH 751.4ms | FH 470.0ms | FHP 523.3ms | con ~19s
+PROGRESS 89 100
+LOG [run 89/100] BH 653.2ms | FH 450.3ms | FHP 462.0ms | con ~17s
+PROGRESS 90 100
+LOG [run 90/100] BH 635.3ms | FH 551.8ms | FHP 410.9ms | con ~16s
+PROGRESS 91 100
+LOG [run 91/100] BH 649.2ms | FH 384.6ms | FHP 458.5ms | con ~14s
+PROGRESS 92 100
+LOG [run 92/100] BH 673.0ms | FH 381.0ms | FHP 443.6ms | con ~13s
+PROGRESS 93 100
+LOG [run 93/100] BH 624.9ms | FH 516.2ms | FHP 488.4ms | con ~11s
+PROGRESS 94 100
+LOG [run 94/100] BH 654.5ms | FH 382.7ms | FHP 454.5ms | con ~9s
+PROGRESS 95 100
+LOG [run 95/100] BH 657.8ms | FH 401.8ms | FHP 459.6ms | con ~8s
+PROGRESS 96 100
+LOG [run 96/100] BH 605.3ms | FH 510.6ms | FHP 433.2ms | con ~6s
+PROGRESS 97 100
+LOG [run 97/100] BH 618.9ms | FH 439.6ms | FHP 468.9ms | con ~5s
+PROGRESS 98 100
+LOG [run 98/100] BH 639.2ms | FH 399.8ms | FHP 456.3ms | con ~3s
+PROGRESS 99 100
+LOG [run 99/100] BH 641.8ms | FH 535.4ms | FHP 475.2ms | con ~2s
+PROGRESS 100 100
+LOG [run 100/100] BH 653.4ms | FH 417.9ms | FHP 428.6ms | con ~0s
+DONE bench E5_band_k300 xong 100 lan chay trong 157.4 s -> E:\QuachDaiHiep\PhD\Study\2026-2027\AdvancedDSA\FinalProject\results\raw\E5_band_k300.csv

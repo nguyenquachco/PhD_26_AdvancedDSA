@@ -1,0 +1,207 @@
+\chapter{THỰC NGHIỆM, KẾT QUẢ VÀ BÌNH LUẬN}
+\label{ch:thucnghiem}
+
+Chương này trình bày cách đo, kết quả trên các đồ thị nhỏ để kiểm chứng tính đúng đắn, kết quả so sánh trên nhiều loại đồ thị lớn, lý giải nguyên nhân và khuyến nghị sử dụng. Mọi con số được lấy từ tệp \code{results/summary.csv} (tổng hợp từ \code{results/raw/*.csv}); bản phân tích đầy đủ nằm ở \code{results/NHAN_XET.md}.
+
+\pgfplotsset{
+  hbase/.style={width=\linewidth,height=5.2cm,grid=major,grid style={gray!25},tick label style={font=\scriptsize},label style={font=\footnotesize},
+    legend style={font=\scriptsize,at={(0.02,0.98)},anchor=north west},legend cell align=left},
+  sBH/.style={color=mauBH,mark=*,mark size=1.3pt,thick},
+  sFH/.style={color=mauFH,mark=square*,mark size=1.3pt,thick},
+  sFHP/.style={color=mauFHP,mark=triangle*,mark size=1.5pt,thick}}
+\newcommand{\bathreeplots}[2]{%
+  \addplot[sBH,error bars/.cd,y dir=both,y explicit] table[x=#2,y=bh,y error=bh_ci]{plot/#1.dat};
+  \addplot[sFH,error bars/.cd,y dir=both,y explicit] table[x=#2,y=fh,y error=fh_ci]{plot/#1.dat};
+  \addplot[sFHP,error bars/.cd,y dir=both,y explicit] table[x=#2,y=fhp,y error=fhp_ci]{plot/#1.dat};}
+
+\section{Môi trường và phương pháp đo}
+\paragraph{Môi trường.} Máy tính xách tay Intel Core i7-12700H (20 luồng), 15,7 GB RAM, Windows 11; trình biên dịch gcc 15.2.0 với cờ \code{-O2 -std=c11 -static}; Python 3.14 cho các công cụ. Toàn bộ thực nghiệm chạy một tiến trình, một luồng, trong một đợt kéo dài khoảng 3 giờ 15 phút ngày 06/12/2026, trong lúc máy cắm sạc và không chạy ứng dụng nặng khác.
+
+\paragraph{Cấu hình thực nghiệm.} Có 35 cấu hình (Bảng~\ref{tab:cau-hinh}); \emph{mỗi cấu hình chạy 100 lần} cho cả ba heap (tổng 10\,500 dòng kết quả thô). Với đồ thị ngẫu nhiên, đồ thị được \emph{sinh lại ở mỗi lần chạy} với hạt giống khác nhau và đỉnh nguồn ngẫu nhiên; với dữ liệu thực, mỗi lần chạy dùng một đỉnh nguồn ngẫu nhiên; với đồ thị đối kháng (tất định) 100 lần chạy chỉ để lấy trung bình thời gian, còn các bộ đếm thao tác giống hệt nhau giữa các lần. Trong mỗi lần chạy, ba heap chạy trên \emph{cùng đồ thị và cùng nguồn} theo thứ tự xoay vòng, và kết quả khoảng cách phải trùng nhau (không lần nào lệch trong 3\,500 lần chạy).
+\begin{table}[H]
+\centering
+\caption{Các nhóm thực nghiệm (mỗi cấu hình 100 lần $\times$ 3 heap).}
+\label{tab:cau-hinh}
+\small
+\begin{tabular}{llrl}
+\toprule
+Nhóm & Nội dung & Số cấu hình & Phạm vi \\
+\midrule
+E2 & ngẫu nhiên thưa, số đỉnh tăng dần & 6 & $n=5\cdot10^4\ldots2\cdot10^6$, bậc TB 4 \\
+E3 & ngẫu nhiên, quét mật độ & 11 & $N=5\cdot10^4$ và $2\cdot10^5$; bậc TB 4 đến 4\,000; $m\le10^8$ \\
+E4 & đối kháng đầy đủ & 5 & $n=10^3\ldots14\,000$ ($m\le9{,}8\cdot10^7$) \\
+E5 & đối kháng dạng dải & 4 & $n=10^5$, $k=10\ldots1\,000$ ($m\le10^8$) \\
+E6 & dữ liệu thực & 9 & 3\,188 đến 23\,947\,347 đỉnh \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Đại lượng và thống kê.} Báo cáo thời gian trung bình kèm khoảng tin cậy 95\% (CI95); mức tăng tốc so với Binary Heap tính theo \emph{từng cặp} lần chạy (cùng đồ thị, cùng nguồn). Số phép toán cơ bản $\mathit{ops}$, hằng số $C$ và hồi quy $T\approx a\,f(n,m)+b$ được định nghĩa ở Mục~\ref{sec:thuc-te}. CI95 lớn nhất trong toàn bộ thực nghiệm khoảng $4\%$ giá trị trung bình, nên các khác biệt lớn hơn 10\% dưới đây là đáng tin cậy.
+
+\section{Hoạt động của phần mềm trên các bộ dữ liệu nhỏ}\label{sec:kq-nho}
+Với sáu đồ thị nhỏ (6 đến 12 đỉnh), cả ba heap đều cho đúng cùng mảng khoảng cách (và trùng với Dijkstra $O(n^2)$ trong bộ kiểm thử). Trên ví dụ giáo trình, kết quả là $d=(0,3,2,8,10,13)$ và thứ tự chốt đỉnh là $1,3,2,4,5,6$, đúng như trong bài giảng. Bảng~\ref{tab:small} cho thấy cách làm việc khác nhau của hai cấu trúc: Binary Heap thực hiện \emph{đổi chỗ}, Fibonacci Heap thực hiện \emph{ghép cây}, \emph{cắt} và \emph{cắt dây chuyền}. Chỉ đồ thị 12 đỉnh được chọn riêng có cắt dây chuyền (cột cascade bằng 1); trên ví dụ giáo trình chỉ có đúng một lần ghép cây, trên đồ thị đối kháng 8 đỉnh mọi cạnh dư (21 trong 28 cạnh) đều thành giảm khóa. Hình~\ref{fig:fh-decrease} và Hình~\ref{fig:gui-tab1} minh họa từng bước.
+\begin{table}[H]
+\centering
+\caption{Số lần thao tác trên các đồ thị nhỏ (nguồn là đỉnh đầu tiên). BH: Binary Heap; FH: Fibonacci Heap; FHP: bản chỉ số 32-bit.}
+\label{tab:small}
+\scriptsize
+\resizebox{\textwidth}{!}{\input{tables/tab_small}}
+\end{table}
+
+\section{Kết quả so sánh trên đồ thị lớn}
+
+\subsection{Đường bộ thật và đồ thị thưa}
+Bảng~\ref{tab:e6} cho kết quả trên chín bộ dữ liệu thực. \textbf{Binary Heap nhanh hơn Fibonacci Heap ở cả chín bộ}, từ 1,9 đến 2,9 lần (OpenFlights 2,4 lần). Điều đáng chú ý là Fibonacci Heap thực hiện \emph{ít phép toán hơn} (ít hơn khoảng 1,2 lần trên đường bộ) nhưng vẫn chậm hơn nhiều. Chênh lệch có xu hướng \emph{thu hẹp khi đồ thị lớn hơn} (từ 2,9 ở New York xuống 1,9 -- 2,2 ở miền Trung và toàn nước Mỹ); trên đồ thị ngẫu nhiên thưa cũng vậy (Hình~\ref{fig:e2e6}a: tỉ lệ FH/BH giảm từ 2,35 ở $n=5\cdot10^4$ xuống 1,64 ở $n=2\cdot10^6$).
+\begin{table}[H]
+\centering
+\caption{Thời gian chạy Dijkstra (ms, trung bình $\pm$ CI95 trên 100 nguồn ngẫu nhiên) trên dữ liệu thực.}
+\label{tab:e6}
+\scriptsize
+\resizebox{\textwidth}{!}{\input{tables/tab_E6}}
+\end{table}
+\begin{figure}[H]
+\centering
+\begin{minipage}{0.49\textwidth}
+\begin{tikzpicture}\begin{loglogaxis}[hbase,xlabel={Số đỉnh $n$ (đồ thị ngẫu nhiên thưa, bậc 4)},ylabel={Thời gian (ms)}]
+\bathreeplots{E2_time}{n}\legend{BH,FH,FHP}\end{loglogaxis}\end{tikzpicture}\\ {\small (a) Ngẫu nhiên thưa (E2)}
+\end{minipage}\hfill
+\begin{minipage}{0.49\textwidth}
+\begin{tikzpicture}\begin{loglogaxis}[hbase,xlabel={Số đỉnh $n$ (đường bộ thật và OpenFlights)},ylabel={Thời gian (ms)}]
+\bathreeplots{E6_time}{n}\end{loglogaxis}\end{tikzpicture}\\ {\small (b) Dữ liệu thực (E6)}
+\end{minipage}
+\caption{Thời gian Dijkstra trên đồ thị thưa theo số đỉnh (trục log-log, thanh sai số là CI95). Binary Heap (xanh dương) nhanh nhất ở mọi quy mô; hai biến thể Fibonacci Heap (cam, xanh lá) gần như trùng nhau.}
+\label{fig:e2e6}
+\end{figure}
+
+\subsection{Mật độ tăng dần}
+Hình~\ref{fig:e3} và Bảng~\ref{tab:e3} cho kết quả khi bậc trung bình tăng từ 4 lên 4\,000. Khi tăng mật độ, \emph{tỉ lệ cạnh gây giảm khóa giảm rất nhanh}: từ 26\% ở $d=4$ xuống 0,28\% ở $d=4\,000$ (Hình~\ref{fig:e3}b), bám sát giá trị dự báo $n\ln(m/n)/m$ của Mục~\ref{sec:noshita} (đo/dự báo từ 0,75 đến 1,02 trên đồ thị ngẫu nhiên). Vì vậy việc duyệt cạnh chiếm phần lớn thời gian và hai heap tiến sát nhau: tỉ lệ FH/BH giảm từ 2,38 xuống 1,03 ở $N=5\cdot10^4$ ($m\approx10^8$ cạnh), và từ 2,16 xuống 1,20 ở $N=2\cdot10^5$ ($d=1\,000$). \textbf{Không có điểm giao}: Fibonacci Heap không vượt Binary Heap ở bất kỳ mật độ ngẫu nhiên nào trong phạm vi khảo sát (tối đa $10^8$ cạnh). Dự đoán ở Mục~\ref{sec:noshita} đã đúng: ngay cả đồ thị dày, nếu ngẫu nhiên thì Fibonacci Heap không phát huy được lợi thế.
+\begin{figure}[H]
+\centering
+\begin{minipage}{0.49\textwidth}
+\begin{tikzpicture}\begin{semilogxaxis}[hbase,xmode=log,xlabel={Bậc trung bình $d=2m/n$},ylabel={Thời gian FH / thời gian BH},ymin=0.9,ymax=2.6,legend style={font=\scriptsize,at={(0.98,0.98)},anchor=north east}]
+\addplot[sFH] table[x=d,y expr=\thisrow{fh}/\thisrow{bh}]{plot/E3_N50k_time.dat};
+\addplot[sFHP] table[x=d,y expr=\thisrow{fhp}/\thisrow{bh}]{plot/E3_N50k_time.dat};
+\addplot[sFH,dashed,mark=o] table[x=d,y expr=\thisrow{fh}/\thisrow{bh}]{plot/E3_N200k_time.dat};
+\addplot[sFHP,dashed,mark=o] table[x=d,y expr=\thisrow{fhp}/\thisrow{bh}]{plot/E3_N200k_time.dat};
+\addplot[dotted,black,thick,forget plot] coordinates {(3,1)(5000,1)};
+\legend{FH ($N{=}5\cdot10^4$),FHP ($N{=}5\cdot10^4$),FH ($N{=}2\cdot10^5$),FHP ($N{=}2\cdot10^5$)}
+\end{semilogxaxis}\end{tikzpicture}\\ {\small (a) Tỉ lệ thời gian so với Binary Heap (đường chấm: bằng nhau)}
+\end{minipage}\hfill
+\begin{minipage}{0.49\textwidth}
+\begin{tikzpicture}\begin{loglogaxis}[hbase,xlabel={Bậc trung bình $d=2m/n$},ylabel={Số giảm khóa / $m$ (\%)},legend style={font=\scriptsize,at={(0.02,0.02)},anchor=south west}]
+\addplot[sBH] table[x=d,y expr=100*\thisrow{dec_ratio}]{plot/E3_N50k_dec.dat};
+\addplot[sFH,dashed] table[x=d,y expr=100*\thisrow{dec_theory}]{plot/E3_N50k_dec.dat};
+\addplot[sFHP,mark=o] table[x=d,y expr=100*\thisrow{dec_ratio}]{plot/E3_N200k_dec.dat};
+\legend{đo ($N{=}5\cdot10^4$),dự báo $n\ln(m/n)/m$,đo ($N{=}2\cdot10^5$)}
+\end{loglogaxis}\end{tikzpicture}\\ {\small (b) Tỉ lệ cạnh gây giảm khóa: đo và dự báo}
+\end{minipage}
+\caption{Ảnh hưởng của mật độ trên đồ thị ngẫu nhiên. Hai heap tiến sát nhau khi đồ thị dày hơn vì chỉ rất ít cạnh thực sự làm giảm khóa.}
+\label{fig:e3}
+\end{figure}
+\begin{table}[H]
+\centering
+\caption{Quét mật độ với $N=50\,000$ đỉnh: thời gian (ms, trung bình $\pm$ CI95), tỉ lệ cạnh gây giảm khóa đo được và dự báo.}
+\label{tab:e3}
+\scriptsize
+\resizebox{\textwidth}{!}{\input{tables/tab_E3_N50k}}
+\end{table}
+
+\subsection{Đồ thị đối kháng}
+Đồ thị đối kháng ép số lần giảm khóa đạt đúng giá trị lớn nhất $m-(n-1)$ (2\,700 trên 2\,700 dòng kết quả khớp công thức), và đây là nơi lý thuyết trở thành thực tế (Bảng~\ref{tab:e4}, Hình~\ref{fig:e45}). Trên đồ thị đầy đủ, \textbf{Fibonacci Heap nhanh hơn Binary Heap khoảng 1,6 đến 1,8 lần} (bản chỉ số 32-bit: 1,6 đến 1,95 lần), và số phép toán của nó chỉ bằng $1/1{,}7$ đến $1/2{,}4$ của Binary Heap; cả hai khoảng cách đều mở rộng khi $n$ tăng, đúng với lý thuyết ($\Theta(m)$ so với $\Theta(m\log n)$ cho phần giảm khóa). Với dạng dải, điểm giao nằm giữa $k=10$ (BH nhanh gấp 2,2 lần, vì đồ thị rất thưa, bậc 20) và $k=100$ (FH nhanh hơn BH 1,26 lần, bậc 200); từ $k=300$ trở đi FH nhanh hơn khoảng 1,4 đến 1,45 lần.
+\begin{table}[H]
+\centering
+\caption{Đồ thị đối kháng đầy đủ: thời gian (ms), số lần giảm khóa (luôn bằng $m-(n-1)$) và số phép toán cơ bản trung bình của BH và FH.}
+\label{tab:e4}
+\scriptsize
+\resizebox{\textwidth}{!}{\input{tables/tab_E4}}
+\end{table}
+\begin{figure}[H]
+\centering
+\begin{minipage}{0.49\textwidth}
+\begin{tikzpicture}\begin{loglogaxis}[hbase,xlabel={Số đỉnh $n$ (đồ thị đầy đủ)},ylabel={Thời gian (ms)}]
+\bathreeplots{E4_time}{n}\legend{BH,FH,FHP}\end{loglogaxis}\end{tikzpicture}\\ {\small (a) Đối kháng đầy đủ (E4)}
+\end{minipage}\hfill
+\begin{minipage}{0.49\textwidth}
+\begin{tikzpicture}\begin{loglogaxis}[hbase,xlabel={Độ rộng dải $k$ ($n=10^5$)},ylabel={Thời gian (ms)}]
+\bathreeplots{E5_time}{k}\end{loglogaxis}\end{tikzpicture}\\ {\small (b) Đối kháng dạng dải (E5)}
+\end{minipage}
+\caption{Thời gian trên đồ thị đối kháng. Fibonacci Heap thắng khi đủ dày; điểm giao của dạng dải nằm giữa $k=10$ và $k=100$.}
+\label{fig:e45}
+\end{figure}
+
+\subsection{Bộ nhớ}
+Bảng~\ref{tab:mem} cho bộ nhớ của riêng heap (không tính đồ thị). Binary Heap luôn dùng đúng \textbf{20,0 byte/đỉnh} và FHP luôn \textbf{36,0 byte/đỉnh}, khớp thiết kế. Fibonacci Heap bản con trỏ \emph{không có giá trị cố định}: nó chỉ tốn $16n+48L$ ($L$ là số nút đang sống). Trên đường bộ chỉ khoảng 16 byte/đỉnh vì heap của Dijkstra chỉ chứa các đỉnh ``biên'' (cỡ vài nghìn nút đồng thời, chẳng hạn khoảng 4\,300 trên 23,9 triệu đỉnh ở toàn nước Mỹ), \emph{ít hơn} cả Binary Heap; ngược lại trên đồ thị dày hoặc đối kháng gần như mọi đỉnh nằm trong heap cùng lúc nên nó lên tới 64 byte/đỉnh, gần gấp đôi FHP. Do FHP luôn dành chỗ cho $n$ nút, bộ nhớ của nó \emph{lớn hơn FH 2,25 lần trên đường bộ} nhưng nhỏ hơn 44\% trên đồ thị dày. Với dữ liệu lớn nhất (toàn nước Mỹ), heap chỉ tốn 457 MiB (BH), 366 MiB (FH), 822 MiB (FHP), so với 843 MiB của đồ thị CSR.
+\begin{table}[H]
+\centering
+\caption{Bộ nhớ đỉnh của heap trên dữ liệu thực (không tính đồ thị CSR).}
+\label{tab:mem}
+\scriptsize
+\resizebox{\textwidth}{!}{\input{tables/tab_mem}}
+\end{table}
+
+\subsection{So sánh hai biến thể Fibonacci Heap}
+Việc thu nhỏ nút từ 48 xuống 32 byte và bỏ \code{malloc} cho từng nút có tác dụng \emph{không đồng đều}. FHP nhanh hơn FH khoảng 3\% đến 22\% khi đồ thị lớn hoặc dày: 9,5\%, 10,6\%, 12,3\% ở $n=5\cdot10^5$, $10^6$, $2\cdot10^6$ (đồ thị thưa ngẫu nhiên); 7\% đến 12\% ở $N=2\cdot10^5$ với bậc từ 16 trở lên; khoảng 5\% đến 8\% trên đồ thị đối kháng lớn. Nhưng FHP lại \emph{chậm hơn FH 2\% đến 8\%} trên tám bộ đường bộ, và hai bản ngang nhau (chênh trong khoảng $\pm4\%$) trên đồ thị nhỏ. Lý do: bản con trỏ chỉ chạm vào các nút \emph{đang sống} (một phần nhỏ của đồ thị), còn FHP khai thác bộ nhớ liên tục nên chỉ có lợi khi số nút được truy cập đủ nhiều để lợi thế về bộ nhớ đệm vượt qua chi phí của việc làm việc trên mảng $n$ nút lớn.
+
+\subsection{Hằng số ẩn và độ phức tạp thực tế}
+Trên nhóm E2 ($n$ tăng 40 lần), số phép toán chia cho mô hình lý thuyết \emph{gần như không đổi} (Hình~\ref{fig:c}a): $C_{\mathrm{ops}}$ của Binary Heap từ 0,859 lên 0,909 (+5,8\%), của Fibonacci Heap từ 1,757 lên 1,851 (+5,3\%). Điều này xác nhận $O((n+m)\log n)$ và $O(m+n\log n)$ về \emph{số phép toán}, với hằng số ẩn khoảng 0,9 và 1,8 phép toán cho mỗi đơn vị của mô hình. Nhưng \emph{thời gian} chia cho mô hình thì \emph{tăng} theo $n$ (Hình~\ref{fig:c}b): Binary Heap từ 3,4 lên 9,5 ns (gấp 2,8), Fibonacci Heap từ 21 lên 43 ns (gấp 2,0). Nói cách khác, mỗi phép toán ngày càng đắt hơn khi đồ thị lớn, vì dữ liệu không còn nằm trong bộ nhớ đệm. Hồi quy tuyến tính $T=a\,f(n,m)+b$ (Bảng~\ref{tab:hoi-quy}) cho $a\approx9{,}7$ ns (BH) so với 43,4 ns (FH) và 38,0 ns (FHP) trên đồ thị ngẫu nhiên thưa; trên đường bộ thật $a\approx3{,}6$, $15{,}8$ và $17{,}1$ ns. Hệ số chặn $b$ đều \emph{âm} (từ $-45$ đến $-80$ ms): đó không phải chi phí chuẩn bị âm, mà là hệ quả của việc dùng một đường thẳng để khớp một quan hệ thực ra cong lên, nên $b$ không nên được hiểu là ``overhead''. Chi phí chuẩn bị thực sự (cấp phát, khởi tạo mảng) nhỏ so với thời gian chạy ở mọi quy mô khảo sát.
+\begin{figure}[H]
+\centering
+\begin{minipage}{0.49\textwidth}
+\begin{tikzpicture}\begin{semilogxaxis}[hbase,xlabel={Số đỉnh $n$},ylabel={$C_{\mathrm{ops}}$},ymin=0,ymax=2.2,legend style={font=\scriptsize,at={(0.5,0.62)},anchor=north}]
+\addplot[sBH] table[x=n,y=bh_cops]{plot/E2_C.dat};
+\addplot[sFH] table[x=n,y=fh_cops]{plot/E2_C.dat};
+\legend{BH,FH (= FHP)}
+\end{semilogxaxis}\end{tikzpicture}\\ {\small (a) Số phép toán / mô hình lý thuyết}
+\end{minipage}\hfill
+\begin{minipage}{0.49\textwidth}
+\begin{tikzpicture}\begin{semilogxaxis}[hbase,xlabel={Số đỉnh $n$},ylabel={$C_{\mathrm{time}}$ (ns/đơn vị)},ymin=0,legend style={font=\scriptsize,at={(0.02,0.98)},anchor=north west}]
+\addplot[sBH] table[x=n,y=bh_ctime]{plot/E2_C.dat};
+\addplot[sFH] table[x=n,y=fh_ctime]{plot/E2_C.dat};
+\addplot[sFHP] table[x=n,y=fhp_ctime]{plot/E2_C.dat};
+\legend{BH,FH,FHP}
+\end{semilogxaxis}\end{tikzpicture}\\ {\small (b) Thời gian / mô hình lý thuyết}
+\end{minipage}
+\caption{Hằng số ẩn trên đồ thị ngẫu nhiên thưa. Số phép toán theo đúng mô hình lý thuyết (đường gần ngang), nhưng thời gian mỗi đơn vị tăng theo $n$ do hiệu ứng bộ nhớ đệm.}
+\label{fig:c}
+\end{figure}
+\begin{table}[H]
+\centering
+\caption{Hồi quy tuyến tính thời gian theo mô hình lý thuyết, $T=a\,f(n,m)+b$ ($f=(n+m)\log_2n$ cho BH, $f=m+n\log_2n$ cho FH và FHP). $a$ tính bằng ns trên một đơn vị mô hình, $b$ bằng ms.}
+\label{tab:hoi-quy}
+\small
+\input{tables/tab_regression}
+\end{table}
+
+\section{Lý giải nguyên nhân}
+\begin{enumerate}
+  \item \textbf{Đồ thị thưa: số lần giảm khóa thực tế rất nhỏ và hằng số của Fibonacci Heap lớn.} Trên đường bộ, chỉ 6--9\% số cạnh gây giảm khóa (và theo mô hình ngẫu nhiên cũng chỉ cỡ $n\ln(m/n)$), nên ưu thế $O(1)$ của giảm khóa gần như không dùng tới, trong khi chi phí lấy min của Fibonacci Heap (gom cây, nhảy con trỏ) vẫn phải trả đầy đủ. Nó thực hiện ít phép toán hơn khoảng 20\%, nhưng mỗi phép toán là một lần đi theo con trỏ tới các nút rải rác nên đắt hơn nhiều so với một phép so sánh trên mảng liên tục của Binary Heap.
+  \item \textbf{Đồ thị ngẫu nhiên dày: duyệt cạnh chi phối.} Thời gian chủ yếu dành cho việc đọc $m$ cạnh (như nhau cho mọi heap). Phần việc của hàng đợi nhỏ so với phần đó (giảm khóa chỉ 0,28\% số cạnh ở $d=4\,000$), nên hai heap gần ngang nhau.
+  \item \textbf{Đồ thị đối kháng: đúng điều kiện của lý thuyết.} Mọi cạnh dư gây một giảm khóa; Binary Heap phải đẩy phần tử lên nhiều tầng mỗi lần ($\Theta(\log n)$ trường hợp xấu), Fibonacci Heap chỉ cắt một nút ra khỏi cây ($O(1)$). Số phép toán của Binary Heap tăng nhanh hơn ($\Theta(m\log n)$ so với $\Theta(m)$), nên khoảng cách mở rộng theo $n$ (tỉ lệ số phép toán từ 1,7 lên 2,4).
+  \item \textbf{Hiệu ứng bộ nhớ đệm.} Thời gian mỗi phép toán tăng 2 đến 2,8 lần khi $n$ tăng 40 lần; chênh lệch giữa hai heap trên đồ thị thưa thu hẹp khi $n$ lớn vì cả hai bị giới hạn bởi bộ nhớ.
+  \item \textbf{Bộ nhớ của Fibonacci Heap phụ thuộc đường chạy.} Nó chỉ tốn cho các nút sống; vì Dijkstra trên đường bộ chỉ giữ một ``biên'' nhỏ trong heap nên nó rẻ hơn các cấu trúc dành sẵn chỗ cho $n$ đỉnh (BH, FHP), nhưng với đồ thị dày hoặc đối kháng thì ngược lại.
+\end{enumerate}
+
+Các kết luận trên phù hợp với tinh thần của các khảo sát thực nghiệm về Dijkstra trước đây \cite{cgr96,chen07}: các hàng đợi ưu tiên đơn giản thường cạnh tranh được với Fibonacci Heap trên đồ thị thực tế, còn lợi thế của Fibonacci Heap chỉ hiện ra khi số lần giảm khóa thực sự lớn.
+
+\section{Khuyến nghị sử dụng}
+\begin{table}[H]
+\centering
+\caption{Khuyến nghị chọn hàng đợi ưu tiên cho Dijkstra.}
+\label{tab:khuyen-nghi}
+\small
+\begin{tabularx}{\textwidth}{L{4.0cm}L{3.3cm}Y}
+\toprule
+Tình huống & Nên dùng & Lý do (theo số đo) \\
+\midrule
+Mạng đường bộ, đồ thị thưa (bậc TB dưới khoảng 20), mọi quy mô & \textbf{Binary Heap} & nhanh hơn 1,6 đến 2,9 lần; dùng 20 byte/đỉnh; cài đặt đơn giản nhất \\
+Đồ thị ngẫu nhiên rất dày (bậc TB từ khoảng 1\,000 trở lên) & Binary Heap (chênh lệch nhỏ, chọn loại nào cũng được) & hai heap chỉ chênh 3\% đến 20\% vì việc duyệt cạnh chi phối; Binary Heap vẫn không chậm hơn \\
+Đồ thị có rất nhiều cạnh gây giảm khóa (trọng số có cấu trúc đặc biệt như đồ thị đối kháng hoặc dạng dải, bậc TB từ khoảng 200 trở lên) & \textbf{Fibonacci Heap} (ưu tiên bản chỉ số 32-bit) & nhanh hơn 1,3 đến 1,95 lần, số phép toán ít hơn tới hơn hai lần; chỉ nên chọn khi biết trước (hoặc đã đo) dữ liệu có đặc điểm này \\
+Bộ nhớ hạn chế, đồ thị thưa rất lớn & Fibonacci Heap bản con trỏ hoặc Binary Heap & FH chỉ tốn cho các nút ``biên'' (16 byte/đỉnh); FHP luôn tốn 36 byte/đỉnh \\
+Cần bảo đảm độ trễ tối đa cho từng thao tác & Binary Heap & chi phí Fibonacci Heap chỉ đúng \emph{khấu hao}, một lần lấy min có thể rất đắt \\
+\bottomrule
+\end{tabularx}
+\end{table}
+Với mạng giao thông thực tế (rất thưa), lựa chọn thực dụng rõ ràng là Binary Heap: đơn giản, nhanh và gọn. Fibonacci Heap chỉ đáng dùng khi có bằng chứng (hoặc đo đạc) rằng khối lượng giảm khóa thật sự áp đảo.
+
+\section{Hạn chế}
+Kết quả đo trên \emph{một máy, một trình biên dịch và một đợt chạy}; tỉ lệ thời gian có thể khác trên bộ xử lý khác (đặc biệt là kích thước bộ nhớ đệm). Trong lúc chạy, các tiến trình nền của hệ điều hành và phần mềm diệt virus vẫn hoạt động, làm tăng độ lệch chuẩn ở các cấu hình ngắn (CI95 vẫn dưới 4\%). Các bộ đếm thao tác luôn bật nên thời gian đo chứa cả chi phí này (như nhau cho ba heap). Cả hai Fibonacci Heap được cài đặt thẳng theo sách giáo khoa; các cải tiến thực tế (như dùng heap ``lỏng'' hay heap ghép đôi) không nằm trong phạm vi so sánh. Đồ thị thực có 100 nguồn ngẫu nhiên mỗi bộ, đồ thị dày thực tế rất khó có sẵn nên nhóm đồ thị dày chỉ gồm dữ liệu tự tạo. Cuối cùng, dữ liệu DIMACS có một số lỗi đã được cảnh báo (đứt đoạn trên đường cao tốc, cầu) nên các đường đi tìm được có thể khác thực tế, dù không ảnh hưởng đến việc so sánh hai cấu trúc trên cùng đồ thị.

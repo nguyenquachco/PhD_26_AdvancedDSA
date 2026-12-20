@@ -1,0 +1,65 @@
+{
+  "dataset": "USA-road-d.USA",
+  "description": "Mạng đường bộ Full USA (TIGER/Line)",
+  "source": "9th DIMACS Implementation Challenge - Shortest Paths",
+  "urls": [
+    "https://web.archive.org/web/2019id_/http://www.dis.uniroma1.it/challenge9/data/USA-road-d/USA-road-d.USA.gr.gz",
+    "https://web.archive.org/web/2019id_/http://www.dis.uniroma1.it/challenge9/data/USA-road-d/USA-road-d.USA.co.gz"
+  ],
+  "published_nodes": 23947347,
+  "published_arcs": 58333344,
+  "weight_unit": "0,1 m (độ dài đoạn đường)",
+  "vertex_name": "số hiệu đỉnh gốc trong bộ DIMACS (đánh số từ 1)",
+  "cleaning": {
+    "input_vertices": 23947347,
+    "input_arcs": 58333344,
+    "B1_vertices_bad_coord": 0,
+    "B1_arcs_touching_bad_vertex": 0,
+    "B2_self_loops_removed": 0,
+    "B3_parallel_or_reverse_arcs_merged": 29479032,
+    "B3_edges_only_one_direction": 0,
+    "B3_edges_asymmetric_weight": 0,
+    "B4_weight_nonpositive_fixed": 0,
+    "B4_weight_shorter_than_straight_line_fixed": 0,
+    "edges_after_merge": 28854312,
+    "B5_components": 1,
+    "B5_component_sizes_top5": [
+      23947347
+    ],
+    "B5_vertices_removed": 0,
+    "B5_edges_removed": 0,
+    "output_vertices": 23947347,
+    "output_edges": 28854312
+  },
+  "stats": {
+    "n": 23947347,
+    "m": 28854312,
+    "avg_degree": 2.4098,
+    "density": 1.0062964088455931e-07,
+    "degree_min": 1,
+    "degree_max": 9,
+    "degree_histogram": {
+      "1": 4762005,
+      "2-3": 16580507,
+      "4-7": 2604813,
+      "8-15": 22
+    },
+    "weight_min": 1,
+    "weight_max": 368855,
+    "weight_mean": 2949.124,
+    "weight_median": 1447,
+    "weight_p99": 18633,
+    "bbox_lon": [
+      -124.722781,
+      -66.950759
+    ],
+    "bbox_lat": [
+      24.881929,
+      49.002487
+    ]
+  },
+  "output_file": "road-USA_23947347.txt",
+  "output_mb": 1546.4,
+  "format": "dòng 1: n m; m dòng: u v d (từ 0, u<v); n dòng: i name lon lat",
+  "processing_seconds": 525.4
+}

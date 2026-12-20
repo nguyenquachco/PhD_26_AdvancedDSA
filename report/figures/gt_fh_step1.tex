@@ -1,0 +1,26 @@
+% Sinh tự động bởi tools/trace_to_tikz.py — không sửa tay
+\begin{tikzpicture}[x=1cm,y=1cm]
+  \coordinate (c0) at (0.00,1.80);
+  \coordinate (c1) at (1.48,2.45);
+  \coordinate (c2) at (1.48,1.15);
+  \coordinate (c3) at (4.34,2.45);
+  \coordinate (c4) at (4.34,1.15);
+  \coordinate (c5) at (6.00,1.80);
+  \draw[canh] (c0) -- (c1) node[midway,fill=white,inner sep=0.5pt,font=\tiny]{5};
+  \draw[canh] (c0) -- (c2) node[midway,fill=white,inner sep=0.5pt,font=\tiny]{2};
+  \draw[canh] (c1) -- (c2) node[midway,fill=white,inner sep=0.5pt,font=\tiny]{1};
+  \draw[canh] (c1) -- (c3) node[midway,fill=white,inner sep=0.5pt,font=\tiny]{5};
+  \draw[canh] (c2) -- (c3) node[midway,fill=white,inner sep=0.5pt,font=\tiny]{9};
+  \draw[canh] (c2) -- (c4) node[midway,fill=white,inner sep=0.5pt,font=\tiny]{11};
+  \draw[canh] (c3) -- (c4) node[midway,fill=white,inner sep=0.5pt,font=\tiny]{2};
+  \draw[canh] (c3) -- (c5) node[midway,fill=white,inner sep=0.5pt,font=\tiny]{8};
+  \draw[canh] (c4) -- (c5) node[midway,fill=white,inner sep=0.5pt,font=\tiny]{3};
+  \node[dinhheap,label={[nhan,text=blue!50!black]above right:$d{=}0$}] at (c0) {1};
+  \node[dinh,label={[nhan,text=blue!50!black]above right:$d{=}\infty$}] at (c1) {2};
+  \node[dinh,label={[nhan,text=blue!50!black]above right:$d{=}\infty$}] at (c2) {3};
+  \node[dinh,label={[nhan,text=blue!50!black]above right:$d{=}\infty$}] at (c3) {4};
+  \node[dinh,label={[nhan,text=blue!50!black]above right:$d{=}\infty$}] at (c4) {5};
+  \node[dinh,label={[nhan,text=blue!50!black]above right:$d{=}\infty$}] at (c5) {6};
+  \node[hmin,label={[nhan]right:0}] at (8.07,3.10) {1};
+  \draw[->,thick] (8.07,3.85) -- (8.07,3.42) node[pos=0,above,font=\scriptsize]{min};
+\end{tikzpicture}

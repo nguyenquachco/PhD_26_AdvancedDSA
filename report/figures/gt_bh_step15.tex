@@ -1,0 +1,27 @@
+% Sinh tự động bởi tools/trace_to_tikz.py — không sửa tay
+\begin{tikzpicture}[x=1cm,y=1cm]
+  \coordinate (c0) at (0.00,1.80);
+  \coordinate (c1) at (1.48,2.45);
+  \coordinate (c2) at (1.48,1.15);
+  \coordinate (c3) at (4.34,2.45);
+  \coordinate (c4) at (4.34,1.15);
+  \coordinate (c5) at (6.00,1.80);
+  \draw[canh] (c0) -- (c1) node[midway,fill=white,inner sep=0.5pt,font=\tiny]{5};
+  \draw[canhcay] (c0) -- (c2) node[midway,fill=white,inner sep=0.5pt,font=\tiny]{2};
+  \draw[canhcay] (c1) -- (c2) node[midway,fill=white,inner sep=0.5pt,font=\tiny]{1};
+  \draw[canhcay] (c1) -- (c3) node[midway,fill=white,inner sep=0.5pt,font=\tiny]{5};
+  \draw[canh] (c2) -- (c3) node[midway,fill=white,inner sep=0.5pt,font=\tiny]{9};
+  \draw[canh] (c2) -- (c4) node[midway,fill=white,inner sep=0.5pt,font=\tiny]{11};
+  \draw[canhcay] (c3) -- (c4) node[midway,fill=white,inner sep=0.5pt,font=\tiny]{2};
+  \draw[canh] (c3) -- (c5) node[midway,fill=white,inner sep=0.5pt,font=\tiny]{8};
+  \draw[canhxet] (c4) -- (c5) node[midway,fill=white,inner sep=0.5pt,font=\tiny]{3};
+  \node[dinhchot,label={[nhan,text=blue!50!black]above right:$d{=}0$}] at (c0) {1};
+  \node[dinhchot,label={[nhan,text=blue!50!black]above right:$d{=}3$}] at (c1) {2};
+  \node[dinhchot,label={[nhan,text=blue!50!black]above right:$d{=}2$}] at (c2) {3};
+  \node[dinhchot,label={[nhan,text=blue!50!black]above right:$d{=}8$}] at (c3) {4};
+  \node[dinhchot,label={[nhan,text=blue!50!black]above right:$d{=}10$}] at (c4) {5};
+  \node[dinhheap,label={[nhan,text=blue!50!black]above right:$d{=}13$}] at (c5) {6};
+  \node[hnut,label={[nhan]right:13}] at (8.60,3.40) {6};
+  \node[harr] at (7.60,2.35) {6:13};
+  \node[font=\tiny,anchor=east] at (7.05,2.35) {mảng};
+\end{tikzpicture}

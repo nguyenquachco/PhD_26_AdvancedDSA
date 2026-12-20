@@ -1,0 +1,270 @@
+% Chương 2 (tiếp): Fibonacci Heap, so sánh lý thuyết, độ phức tạp thực tế, biến thể chỉ số 32-bit.
+% Các hình heap sinh tự động từ trace của chương trình C bằng tools/trace_to_tikz.py --no-graph.
+
+\section{Fibonacci Heap (đống Fibonacci)}\label{sec:fh}
+
+\subsection{Trực giác: ``lười'' để nhanh}
+Binary Heap luôn giữ trật tự hoàn hảo: sau mỗi thao tác, mọi nút đều đúng chỗ. Việc giữ trật tự đó tốn $O(\log n)$ cho mỗi lần giảm khóa. Fibonacci Heap \cite{ft87} (trình bày chi tiết trong \cite{clrs}, Chương 19) chọn chiến lược ngược lại: \emph{lười}. Giống như để thư từ chất đống trong hộp và chỉ dọn khi cần lấy ra lá thư quan trọng nhất, nó trì hoãn mọi việc dọn dẹp:
+\begin{itemize}
+  \item \textsc{Insert} chỉ ném phần tử mới vào ``hộp'' (một cây một nút) trong $O(1)$;
+  \item \textsc{DecreaseKey} chỉ ``cắt'' nút ra khỏi cây của nó và ném vào hộp, trong $O(1)$;
+  \item chỉ khi \textsc{ExtractMin} thì mới dọn dẹp: gom các cây cùng cỡ lại thành cây lớn hơn, để hộp không bao giờ có quá nhiều cây.
+\end{itemize}
+Chi phí dọn dẹp được ``chia đều'' cho các thao tác rẻ trước đó (phân tích khấu hao ở Mục~\ref{sec:khau-hao}).
+
+\subsection{Cấu trúc}
+Fibonacci Heap là một \emph{rừng} các cây thỏa tính chất min-heap (khóa của cha $\le$ khóa của con; mỗi cây có thể có bao nhiêu con tùy ý). Các thành phần:
+\begin{itemize}
+  \item \textbf{Danh sách gốc:} các gốc của các cây nối thành một danh sách vòng hai chiều, chèn hoặc gỡ một gốc mất $O(1)$.
+  \item \textbf{Con trỏ \code{min}} trỏ vào gốc có khóa nhỏ nhất; đó cũng là phần tử nhỏ nhất của cả heap.
+  \item Mỗi nút lưu: khóa, con trỏ \code{parent} (cha), \code{child} (\emph{một} con bất kỳ), \code{left}/\code{right} (anh em trong danh sách vòng của các con), \code{degree} (số con) và \code{mark} (nút này đã mất một con kể từ lần cuối nó trở thành con của nút khác chưa).
+\end{itemize}
+\begin{figure}[H]
+\centering
+\scalebox{0.95}{\input{figures/cascH_step15.tex}}
+\caption{Một Fibonacci Heap gồm hai cây (danh sách gốc: $5$ và $11$), lấy từ một lần chạy thật trên đồ thị nhỏ 12 đỉnh. Mỗi nút ghi tên đỉnh, con số bên cạnh là khóa; viền đôi là nút \code{min}; nút xám là nút đã bị đánh dấu (chưa có nút nào trong hình này).}
+\label{fig:fh-vi-du}
+\end{figure}
+
+\subsection{Các thao tác}
+\begin{algorithm}[!t]
+\caption{Thêm, lấy nhỏ nhất và gom cây của Fibonacci Heap}
+\label{alg:fh}
+\begin{algorithmic}[1]
+\Procedure{Insert}{$v,k$}
+  \State tạo nút $x$ ($\mathit{key}=k$, $\mathit{degree}=0$, $\mathit{mark}=0$, không cha, không con);\ thêm $x$ vào danh sách gốc
+  \State \textbf{nếu} $k<\mathit{min}.\mathit{key}$ \textbf{thì} $\mathit{min}\gets x$
+\EndProcedure
+\Procedure{ExtractMin}{}
+  \State $z\gets\mathit{min}$
+  \State chuyển \emph{mọi con} của $z$ lên danh sách gốc (đặt cha $=$ rỗng, xóa dấu \emph{mark})
+  \State gỡ $z$ khỏi danh sách gốc
+  \If{danh sách gốc còn nút} \State \Call{Consolidate}{} \EndIf
+  \State \Return $z$
+\EndProcedure
+\Procedure{Consolidate}{}
+  \State chép danh sách gốc ra một mảng tạm;\ khởi tạo bảng $A[0..D]$ rỗng
+  \For{mỗi gốc $x$ trong mảng tạm}
+    \State $d\gets x.\mathit{degree}$
+    \While{$A[d]$ khác rỗng}
+      \State $y\gets A[d]$;\ \textbf{nếu} $y.\mathit{key}<x.\mathit{key}$ \textbf{thì} đổi vai $x,y$
+      \State \Call{Link}{$y,x$} \Comment{$y$ trở thành con của $x$; $x.\mathit{degree}\gets d+1$}
+      \State $A[d]\gets$ rỗng;\ $d\gets d+1$
+    \EndWhile
+    \State $A[d]\gets x$
+  \EndFor
+  \State dựng lại danh sách gốc từ các phần tử còn lại của $A$ và tìm lại $\mathit{min}$
+\EndProcedure
+\end{algorithmic}
+\end{algorithm}
+
+\paragraph{Chèn.} Tạo cây một nút, thêm vào danh sách gốc, cập nhật \code{min} nếu cần. Không so sánh hay ghép gì khác: $O(1)$ trong trường hợp xấu nhất.
+
+\paragraph{Lấy min và gom cây (consolidate).} Phần tử nhỏ nhất là gốc \code{min}, nên ta lấy nó ra, cho \emph{tất cả con} của nó lên danh sách gốc, rồi \emph{gom cây}: hai cây có \emph{cùng số con} (cùng bậc) thì ghép lại, gốc có khóa lớn hơn trở thành con của gốc có khóa nhỏ hơn, được một cây có bậc tăng thêm $1$. Lặp cho đến khi không còn hai cây cùng bậc. Cài đặt dùng bảng $A[d]$ lưu cây bậc $d$ đã gặp. Hai lưu ý cài đặt quan trọng: (1) phải \emph{chép danh sách gốc ra mảng tạm} trước khi gom, vì việc ghép làm thay đổi danh sách gốc đang duyệt; (2) bảng $A$ chỉ cần kích thước bằng bậc tối đa $D(n)=O(\log n)$ (Bổ đề~\ref{lem:bac}). Sau khi gom, danh sách gốc có tối đa $D(n)+1$ cây. Hình~\ref{fig:fh-consolidate} minh họa trên ví dụ giáo trình.
+\begin{figure}[H]
+\centering
+\begin{minipage}{0.46\textwidth}\centering\scalebox{0.95}{\input{figures/gtH_fh_step8.tex}}\\[2pt]{\small (a) Trước: ba cây một nút, \code{min} là nút $2$ (khóa $3$).}\end{minipage}\hfill
+\begin{minipage}{0.46\textwidth}\centering\scalebox{0.95}{\input{figures/gtH_fh_step9.tex}}\\[2pt]{\small (b) Sau \textsc{ExtractMin}: bỏ nút $2$; hai gốc $4$ và $5$ cùng bậc 0 nên ghép: $5$ làm con của $4$ (khóa nhỏ hơn).}\end{minipage}
+\caption{Lấy phần tử nhỏ nhất và gom cây trong ví dụ giáo trình (lần $\textsc{ExtractMin}$ thứ ba). Đây là lần duy nhất trong ví dụ có phép ghép cây.}
+\label{fig:fh-consolidate}
+\end{figure}
+
+\paragraph{Giảm khóa.} Sau khi giảm khóa của $x$ có ba khả năng:
+\begin{enumerate}
+  \item $x$ là gốc hoặc vẫn không nhỏ hơn khóa của cha: chỉ cần cập nhật \code{min}, tốn $O(1)$.
+  \item $x$ nhỏ hơn khóa của cha $y$: \emph{cắt} $x$ (cùng cây con của nó) khỏi $y$ và đưa lên danh sách gốc. Nút $y$ vừa \emph{mất một con}; nếu $y$ chưa bị đánh dấu thì ta đánh dấu nó.
+  \item Nếu $y$ \emph{đã bị đánh dấu} (đã mất một con từ trước), nó sắp mất con thứ hai: cắt luôn $y$ khỏi cha, và xét tiếp cha của $y$ theo cùng quy tắc. Đây là \emph{cắt dây chuyền} (cascading cut).
+\end{enumerate}
+\begin{algorithm}[!t]
+\caption{Giảm khóa, cắt và cắt dây chuyền của Fibonacci Heap}
+\label{alg:fh-dec}
+\begin{algorithmic}[1]
+\Procedure{DecreaseKey}{$x,k$}
+  \State $x.\mathit{key}\gets k$;\ $y\gets x.\mathit{parent}$
+  \If{$y\neq$ rỗng \textbf{và} $x.\mathit{key}<y.\mathit{key}$}
+    \State \Call{Cut}{$x,y$};\ \Call{CascadingCut}{$y$}
+  \EndIf
+  \State \textbf{nếu} $x.\mathit{key}<\mathit{min}.\mathit{key}$ \textbf{thì} $\mathit{min}\gets x$
+\EndProcedure
+\Procedure{Cut}{$x,y$} \Comment{cắt $x$ khỏi cha $y$}
+  \State gỡ $x$ khỏi danh sách con của $y$;\ $y.\mathit{degree}\gets y.\mathit{degree}-1$
+  \State thêm $x$ vào danh sách gốc;\ $x.\mathit{parent}\gets$ rỗng;\ $x.\mathit{mark}\gets0$
+\EndProcedure
+\Procedure{CascadingCut}{$y$}
+  \While{$y.\mathit{parent}\neq$ rỗng}
+    \If{$y.\mathit{mark}=0$} \State $y.\mathit{mark}\gets1$;\ \textbf{dừng}
+    \Else \State $z\gets y.\mathit{parent}$;\ \Call{Cut}{$y,z$};\ $y\gets z$
+    \EndIf
+  \EndWhile
+\EndProcedure
+\end{algorithmic}
+\end{algorithm}
+
+\emph{Vì sao cần dấu \code{mark}:} nếu cho phép một nút mất nhiều con tùy ý thì cây có thể trở thành ``cái cột'' rất cao nhưng ít nút, và bậc không còn bị chặn bởi $O(\log n)$. Quy tắc ``mỗi nút chỉ được mất tối đa một con trước khi bị cắt'' giữ cho cây bậc $k$ luôn có đủ nhiều nút (Bổ đề~\ref{lem:bac}). Hình~\ref{fig:fh-decrease} cho một chuỗi thao tác thật có cắt và cắt dây chuyền.
+\begin{figure}[!t]
+\centering
+\begin{minipage}{0.48\textwidth}\centering\scalebox{0.9}{\input{figures/cascH_step15.tex}}\\[2pt]{\small (a) Trước khi giảm khóa.}\end{minipage}\hfill
+\begin{minipage}{0.48\textwidth}\centering\scalebox{0.9}{\input{figures/cascH_step16.tex}}\\[2pt]{\small (b) Nút $12$ giảm khóa $13\to6$: nhỏ hơn cha $2$ nên bị cắt lên danh sách gốc; $2$ mất một con nên bị đánh dấu (nút xám).}\end{minipage}\\[8pt]
+\begin{minipage}{0.48\textwidth}\centering\scalebox{0.9}{\input{figures/cascH_step17.tex}}\\[2pt]{\small (c) Sau một lần lấy min (nút $12$) và gom cây: nút $2$ vẫn mang dấu.}\end{minipage}\hfill
+\begin{minipage}{0.48\textwidth}\centering\scalebox{0.9}{\input{figures/cascH_step18.tex}}\\[2pt]{\small (d) Nút $8$ giảm khóa $16\to7$ và bị cắt khỏi $2$. Vì $2$ đã bị đánh dấu nên \emph{cũng bị cắt} khỏi cha $5$ (cắt dây chuyền), thành gốc và mất dấu.}\end{minipage}
+\caption{Giảm khóa với cắt và cắt dây chuyền, trích từ một lần chạy thật trên đồ thị nhỏ 12 đỉnh.}
+\label{fig:fh-decrease}
+\end{figure}
+
+\subsection{Phân tích khấu hao}\label{sec:khau-hao}
+Một thao tác \textsc{ExtractMin} có thể rất tốn kém (phải gom nhiều cây) nhưng những thao tác rẻ trước đó đã ``tích lũy tiền'' để trả. Phương pháp \emph{thế năng} (potential method) làm chặt ý tưởng đó. Ta định nghĩa \emph{hàm thế năng}
+\[
+\Phi(H)=t(H)+2\,m(H),
+\]
+trong đó $t(H)$ là số cây trong danh sách gốc và $m(H)$ là số nút đang bị đánh dấu. Có thể hiểu: \emph{mỗi gốc giữ 1 đồng, mỗi nút bị đánh dấu giữ 2 đồng} để trả cho việc dọn dẹp sau này. \emph{Chi phí khấu hao} của một thao tác là chi phí thực cộng độ tăng thế năng:
+\[
+\hat c = c+\Phi(H_{\text{sau}})-\Phi(H_{\text{trước}}).
+\]
+Vì $\Phi\ge0$ và heap rỗng có $\Phi=0$, tổng chi phí khấu hao của cả một chuỗi thao tác luôn là một cận trên của tổng chi phí thực. Ký hiệu $D(n)$ là bậc lớn nhất của một nút trong heap $n$ phần tử. Ta tạm thừa nhận $D(n)=O(\log n)$ và chứng minh ở Bổ đề~\ref{lem:bac}.
+
+\begin{dinhly}[Chi phí khấu hao của Fibonacci Heap]\label{thm:fh}
+\textsc{Insert} và \textsc{DecreaseKey} có chi phí khấu hao $O(1)$; \textsc{ExtractMin} có chi phí khấu hao $O(D(n))=O(\log n)$.
+\end{dinhly}
+\begin{proof}
+\ytuong{xét từng thao tác: đo chi phí thực và độ thay đổi $\Phi$; các thao tác ``lười'' làm $\Phi$ tăng ít, còn lần gom cây lớn thì làm $\Phi$ giảm đủ nhiều để bù.}
+\emph{\textsc{Insert}.} Chi phí thực $O(1)$; thêm một gốc nên $t$ tăng $1$, $m$ không đổi, $\Delta\Phi=1$. Vậy $\hat c=O(1)+1=O(1)$.
+
+\emph{\textsc{DecreaseKey}.} Giả sử thao tác thực hiện $c$ lần cắt (một lần \textsc{Cut} đầu tiên và $c-1$ lần cắt dây chuyền). Chi phí thực là $O(c)$. Mỗi lần cắt thêm một gốc, nên $t$ tăng $c$. Mỗi lần cắt dây chuyền gỡ dấu của một nút ($c-1$ nút mất dấu); cuối chuỗi có thể có đúng một nút mới bị đánh dấu. Vậy $m$ thay đổi không quá $-(c-1)+1=2-c$. Suy ra
+\[
+\Delta\Phi\le c+2(2-c)=4-c,\qquad \hat c=O(c)+4-c=O(1),
+\]
+vì ta chọn đơn vị thế năng đủ lớn để phần $-c$ bù được hằng số ẩn trong $O(c)$.
+
+\emph{\textsc{ExtractMin}.} Gọi $t$ là số gốc trước thao tác. Việc chuyển các con của \code{min} lên danh sách gốc tốn $O(D(n))$ (nút có tối đa $D(n)$ con) và làm số gốc tối đa $t+D(n)-1$. Phép gom cây duyệt tất cả các gốc đó và mỗi phép ghép làm giảm số gốc đi 1, nên chi phí thực là $O(D(n)+t)$. Sau gom cây mỗi bậc có tối đa một gốc, nên $t_{\text{sau}}\le D(n)+1$; số nút bị đánh dấu không tăng (các con được đưa lên danh sách gốc đã mất dấu). Do đó $\Delta\Phi\le D(n)+1-t$ và
+\[
+\hat c=O(D(n)+t)+D(n)+1-t=O(D(n)),
+\]
+cũng nhờ chọn đơn vị thế năng đủ lớn để $-t$ bù được hằng số ẩn trong $O(t)$.
+\end{proof}
+
+Còn lại là chứng minh $D(n)=O(\log n)$. Ký hiệu $F_k$ là dãy Fibonacci ($F_0=0$, $F_1=1$, $F_{k+2}=F_{k+1}+F_k$) và $\varphi=(1+\sqrt5)/2\approx1{,}618$.
+\begin{bode}\label{lem:fib}
+(a) $F_{k+2}=1+\sum_{i=0}^{k}F_i$ với mọi $k\ge0$. (b) $F_{k+2}\ge\varphi^{k}$ với mọi $k\ge0$.
+\end{bode}
+\begin{proof}
+(a) Quy nạp: $k=0$: $F_2=1=1+F_0$. Nếu đúng với $k$ thì $F_{k+3}=F_{k+2}+F_{k+1}=1+\sum_{i=0}^{k}F_i+F_{k+1}=1+\sum_{i=0}^{k+1}F_i$.
+(b) $k=0$: $F_2=1=\varphi^0$; $k=1$: $F_3=2\ge\varphi$. Nếu đúng với $k$ và $k+1$ thì $F_{k+4}=F_{k+3}+F_{k+2}\ge\varphi^{k+1}+\varphi^{k}=\varphi^{k}(\varphi+1)=\varphi^{k+2}$ vì $\varphi^2=\varphi+1$.
+\end{proof}
+\begin{bode}[Bậc của các con]\label{lem:con}
+Gọi $y_1,y_2,\dots,y_k$ là các con của nút $x$, xếp theo thứ tự thời điểm chúng trở thành con của $x$. Khi đó $y_1$ có bậc $\ge0$ và $y_i$ có bậc $\ge i-2$ với $i\ge2$.
+\end{bode}
+\begin{proof}
+\ytuong{khi $y_i$ được ghép vào $x$, hai nút có cùng bậc; sau đó $y_i$ chỉ được phép mất tối đa một con.}
+Phép ghép chỉ xảy ra giữa hai nút \emph{cùng bậc}. Khi $y_i$ được ghép vào $x$, $x$ đã có ít nhất $y_1,\dots,y_{i-1}$ làm con, nên bậc của $x$ (và do đó bậc của $y_i$ lúc ấy) là $\ge i-1$. Từ đó đến nay $y_i$ chỉ mất tối đa \emph{một} con: nếu mất con thứ hai thì quy tắc cắt dây chuyền đã cắt $y_i$ khỏi $x$. Vậy bậc hiện tại của $y_i$ là $\ge i-2$.
+\end{proof}
+\begin{bode}[Cỡ cây theo bậc]\label{lem:bac}
+Một nút bậc $k$ có ít nhất $F_{k+2}\ge\varphi^k$ nút trong cây con của nó (kể cả chính nó). Do đó $D(n)\le\lfloor\log_\varphi n\rfloor\approx1{,}44\log_2n$.
+\end{bode}
+\begin{proof}
+\ytuong{quy nạp theo kích thước cây con: các con của một nút đều có cây con nhỏ hơn, và Bổ đề~\ref{lem:con} cho biết bậc của chúng.}
+Gọi $\mathrm{size}(x)$ là số nút của cây con gốc $x$. Ta chứng minh bằng quy nạp mạnh theo $\mathrm{size}(x)$ rằng $\mathrm{size}(x)\ge F_{k+2}$ nếu $x$ có bậc $k$. Nếu $k=0$ thì $\mathrm{size}(x)\ge1=F_2$; nếu $k=1$ thì $\mathrm{size}(x)\ge2=F_3$. Với $k\ge2$, gọi $y_1,\dots,y_k$ là các con của $x$. Cây con của mỗi $y_i$ nhỏ hơn cây con của $x$ nên giả thiết quy nạp áp dụng được: nếu $y_i$ có bậc $d_i$ thì $\mathrm{size}(y_i)\ge F_{d_i+2}$. Theo Bổ đề~\ref{lem:con}, $d_i\ge i-2$ với $i\ge2$, và dãy Fibonacci không giảm, nên $\mathrm{size}(y_i)\ge F_{i}$ với $i\ge2$; còn $\mathrm{size}(y_1)\ge1$. Do đó
+\[
+\mathrm{size}(x)\ge 1+1+\sum_{i=2}^{k}F_i = 1+\sum_{i=0}^{k}F_i=F_{k+2},
+\]
+trong đó đẳng thức thứ hai dùng $F_0+F_1=1$ và đẳng thức cuối là Bổ đề~\ref{lem:fib}(a). Vì cây có $n$ nút nên một nút bậc $k$ thỏa $n\ge F_{k+2}\ge\varphi^{k}$ (Bổ đề~\ref{lem:fib}(b)), tức $k\le\log_\varphi n$.
+\end{proof}
+
+\begin{hequa}[Dijkstra với Fibonacci Heap]\label{cor:dijkstra-fh}
+Dijkstra dùng Fibonacci Heap chạy trong thời gian $O(m+n\log n)$.
+\end{hequa}
+\begin{proof}
+Theo Mệnh đề~\ref{prop:so-thao-tac}, có $n$ lần \textsc{Insert} ($O(1)$ mỗi lần), $n$ lần \textsc{ExtractMin} ($O(\log n)$ mỗi lần) và tối đa $m-(n-1)$ lần \textsc{DecreaseKey} ($O(1)$ mỗi lần), theo Định lý~\ref{thm:fh}. Tổng chi phí khấu hao là $O(n+n\log n+m)$; cộng $O(m)$ duyệt cạnh ta được $O(m+n\log n)$. Vì $\Phi\ge0$ và $\Phi=0$ lúc đầu nên đây cũng là cận trên của tổng chi phí thực.
+\end{proof}
+
+\subsection{Ưu điểm và nhược điểm}
+\begin{itemize}
+  \item \textbf{Ưu:} \textsc{DecreaseKey} khấu hao $O(1)$, nên với đồ thị dày mà nhiều cạnh làm giảm khóa thì tổng chi phí tiệm cận thấp hơn (Hệ quả~\ref{cor:dijkstra-fh}).
+  \item \textbf{Nhược:} cấu trúc phức tạp hơn nhiều (bốn con trỏ, hai trường phụ, ba thủ tục cắt ghép), dễ lỗi; mỗi nút lớn hơn (48 byte so với 16 byte của Binary Heap); các nút rải rác trong bộ nhớ nên khai thác bộ nhớ đệm kém; chi phí là \emph{khấu hao} (một thao tác riêng lẻ có thể rất đắt), không phù hợp khi cần bảo đảm độ trễ tối đa cho từng thao tác.
+\end{itemize}
+
+\section{So sánh lý thuyết và vì sao cần đồ thị đối kháng}
+Bảng~\ref{tab:pq-ly-thuyet} cho thấy, về lý thuyết, Fibonacci Heap không bao giờ tệ hơn Binary Heap và tốt hơn khi $m\gg n\log n$ (khi đó $O(m+n\log n)=O(m)$ còn $O((n+m)\log n)=O(m\log n)$). Nhưng chi phí \emph{thực} phụ thuộc vào \emph{số lần giảm khóa thực sự xảy ra}, không phải cận trên $m-(n-1)$.
+
+\subsection{Đồ thị ngẫu nhiên ít giảm khóa}\label{sec:noshita}
+Noshita \cite{noshita85} chứng minh (và Cherkassky, Goldberg, Radzik \cite{cgr96} nhắc lại) rằng với đồ thị có trọng số cạnh ngẫu nhiên, số lần \textsc{DecreaseKey} \emph{kỳ vọng} chỉ cỡ $n\ln(m/n)$, nhỏ hơn rất nhiều so với $m$ khi đồ thị dày. Trực giác: một đỉnh $v$ có bậc $d$ nhận $d$ đề xuất khoảng cách từ các hàng xóm; đề xuất nào đến sau mới đáng kể chỉ khi nó nhỏ hơn mọi đề xuất trước, và với $d$ đề xuất ngẫu nhiên thì số lần ``phá kỷ lục'' chỉ cỡ $\ln d$.
+
+Hệ quả cho dự đoán: với đồ thị ngẫu nhiên dày, chi phí Dijkstra bị chi phối bởi việc duyệt $m$ cạnh ($O(m)$, như nhau cho mọi loại hàng đợi), còn phần chi phí hàng đợi là $O\bigl((n+k)\log n\bigr)$ với $k\approx n\ln(m/n)$ lần giảm khóa, tức nhỏ so với $m$. Nghĩa là \textbf{trên đồ thị ngẫu nhiên dày, hai heap sẽ cho thời gian gần nhau}, bất chấp chênh lệch về lý thuyết. Chương~\ref{ch:thucnghiem} kiểm chứng dự đoán này bằng cách so $n_{\text{decrease}}/m$ đo được với $n\ln(m/n)/m$.
+
+\subsection{Đồ thị đối kháng}\label{sec:adv}
+Muốn thấy lợi thế lý thuyết của Fibonacci Heap, cần một đồ thị mà số lần giảm khóa thực sự đạt cận trên $m-(n-1)$. Đồ thị ở Mục~\ref{sec:du-lieu-adv} làm đúng điều đó.
+
+\begin{menhde}[Đồ thị đối kháng]\label{prop:adv}
+Trên đồ thị đầy đủ $n\ge4$ đỉnh với trọng số ở Mục~\ref{sec:du-lieu-adv}, xuất phát từ đỉnh $1$, Dijkstra chốt các đỉnh theo đúng thứ tự $1,2,\dots,n$ với $d(j)=j-1$; có đúng $n-1$ lần \textsc{Insert} (toàn bộ xảy ra khi chốt đỉnh $1$) và \emph{mọi} lần nới lỏng còn lại đều là \textsc{DecreaseKey}, tổng cộng đúng $m-(n-1)=\binom{n}{2}-(n-1)$ lần.
+\end{menhde}
+\begin{proof}[Ý tưởng chứng minh]
+Chi tiết đại số được lược bỏ; có ba điểm mấu chốt.
+\begin{enumerate}
+  \item \textbf{Đường đi ngắn nhất luôn là $1\!-\!2\!-\!\cdots\!-\!n$.} Các cạnh dọc đường có trọng số $1$, còn mọi cạnh khác có trọng số hơn $2n^2$, lớn hơn độ dài cả đường ($n-1$). Vì vậy $\delta(1,j)=j-1$ và các đỉnh được chốt đúng thứ tự $1,2,\dots,n$.
+  \item \textbf{Mỗi lần chốt một đỉnh mới, mọi cạnh tới đỉnh chưa chốt đều phải điều chỉnh.} Thành phần chính $2(n+1-i)\,n^2$ của trọng số giảm $2n^2$ mỗi khi $i$ tăng $1$, lớn hơn mọi phần phụ (nhỏ hơn $n^2$). Do đó đề xuất khoảng cách tới $j$ qua đỉnh $i$ luôn nhỏ hơn đề xuất qua đỉnh $i-1$: sau lần chèn đầu tiên khi chốt đỉnh $1$, mọi lần nới lỏng đều thành công và là \textsc{DecreaseKey}, tổng $m-(n-1)$.
+  \item \textbf{Sự điều chỉnh đảo lộn thứ tự cha--con trong heap.} Phần phụ có hai dạng (theo $i$ lẻ hay chẵn) làm thứ tự tương đối của các khóa bị đảo ngược giữa hai bước liên tiếp, nên nút vừa giảm khóa thường nhỏ hơn cha của nó nhiều tầng liên tiếp. Trong Binary Heap nút phải đi lên nhiều tầng ($O(\log n)$), nên chi phí đắt; Fibonacci Heap chỉ cắt nút ra khỏi cha, tốn $O(1)$ khấu hao.
+\end{enumerate}
+\end{proof}
+Biến thể dạng dải (chỉ giữ cạnh $\{i,j\}$ với $j-i\le k$) cũng đạt đúng $m-(n-1)$ lần giảm khóa theo lập luận tương tự, nên cho phép dùng $n$ lớn (đến $10^5$) mà vẫn giữ $m\le10^8$.
+
+Như vậy đồ thị đối kháng là \emph{trường hợp thuận lợi nhất cho Fibonacci Heap về mặt lý thuyết}: mọi cạnh dư đều gây một giảm khóa, mỗi lần tốn $O(\log n)$ với Binary Heap nhưng $O(1)$ khấu hao với Fibonacci Heap. Nếu lợi thế vẫn không hiện ra về thời gian thực tế, thì hằng số ẩn và hiệu ứng bộ nhớ đệm (Mục~\ref{sec:thuc-te}) là nguyên nhân.
+
+\section{Độ phức tạp thực tế}\label{sec:thuc-te}
+Big-O bỏ qua hằng số nhân và chi phí chuẩn bị. Ở mức \emph{thực tế}, ta đo hai đại lượng cho mỗi cấu hình đồ thị:
+\begin{itemize}
+  \item \textbf{Số phép toán cơ bản} bên trong heap: $\mathit{ops}=n_{\text{so sánh}}+n_{\text{đổi chỗ}}+n_{\text{link}}+n_{\text{cut}}+n_{\text{cascade}}$ (so sánh hai khóa, đổi chỗ trong Binary Heap, ghép cây, cắt cây, cắt dây chuyền trong Fibonacci Heap).
+  \item \textbf{Hằng số $C$}: tỉ số giữa số đo thực và mô hình lý thuyết, $C_{\text{ops}}=\mathit{ops}/\bigl((n+m)\log_2n\bigr)$ với Binary Heap và $\mathit{ops}/(m+n\log_2n)$ với Fibonacci Heap, và tương tự $C_{\text{time}}$ (nano-giây trên một ``đơn vị lý thuyết''). Nếu thuật toán đúng như Big-O thì $C$ gần như không đổi khi $n$ tăng; giá trị của nó chính là ``hằng số ẩn'' trong ký hiệu $O(\cdot)$.
+  \item \textbf{Hồi quy tuyến tính} thời gian theo mô hình, $T\approx a\cdot f(n,m)+b$: hệ số $a$ là hằng số nhân, $b$ là chi phí chuẩn bị cố định (khởi tạo, cấp phát).
+\end{itemize}
+Có ba lý do khiến chi phí thực tế của hai cấu trúc có thể khác xa dự đoán tiệm cận:
+\begin{enumerate}
+  \item \textbf{Hằng số ẩn.} Một thao tác $O(1)$ khấu hao của Fibonacci Heap vẫn gồm nhiều lần đọc/ghi con trỏ; một lần \textsc{SiftUp} của Binary Heap chỉ là vài phép so sánh và đổi chỗ trên mảng.
+  \item \textbf{Bộ nhớ đệm (cache).} CPU đọc bộ nhớ theo dòng 64 byte. Mảng của Binary Heap nằm liền nhau (4 phần tử 16 byte trên một dòng), còn các nút Fibonacci Heap (48 byte, cấp phát riêng) rải rác nên mỗi lần đi theo con trỏ dễ gây một lần ``trượt cache'' đắt gấp hàng chục lần một phép tính.
+  \item \textbf{Chi phí chuẩn bị.} Fibonacci Heap phải cấp phát từng nút và các mảng phụ; với đồ thị nhỏ, chi phí này chiếm phần đáng kể so với lợi ích tiệm cận.
+\end{enumerate}
+Vì vậy, dự đoán ban đầu (cần kiểm chứng ở Chương~\ref{ch:thucnghiem}) là: Binary Heap nhanh hơn trên đồ thị thưa (như đường bộ) nhờ hằng số nhỏ; hai heap gần nhau trên đồ thị ngẫu nhiên dày (ít giảm khóa); Fibonacci Heap nhanh hơn chỉ khi đồ thị ép được rất nhiều giảm khóa và đủ lớn (đồ thị đối kháng).
+
+\section{Cải tiến: Fibonacci Heap dùng chỉ số 32-bit (FHP)}\label{sec:fhp}
+Fibonacci Heap kinh điển cấp phát mỗi nút bằng một lần \code{malloc} và dùng bốn con trỏ 64 bit. Ý tưởng cải tiến: vì mỗi đỉnh của đồ thị có \emph{nhiều nhất một nút}, ta cấp phát \emph{một mảng $n$ nút liên tục} ngay từ đầu, nút của đỉnh $v$ nằm ở ô $v$, và thay các con trỏ bằng \emph{chỉ số 32 bit} vào mảng. Thuật toán giữ nguyên hoàn toàn; chỉ khác cách lưu. Hệ quả:
+\begin{itemize}
+  \item \textbf{Nút nhỏ hơn:} 48 byte $\to$ 32 byte (giảm $1/3$), theo bố cục ở Bảng~\ref{tab:bo-cuc-nut}; hai nút vừa một dòng cache.
+  \item \textbf{Không gọi \code{malloc}/\code{free} cho từng nút}, nên bớt cả thời gian lẫn chi phí quản lý của bộ cấp phát (thường khoảng 16 byte mỗi nút, không tính vào con số 48).
+  \item \textbf{Không cần trường \code{vertex} và mảng \code{node_of}:} chỉ số nút chính là số hiệu đỉnh.
+  \item \textbf{Nhược điểm:} phải dành chỗ cho $n$ nút ngay cả khi heap lúc nào cũng nhỏ. Với đồ thị đường bộ, ``biên'' của Dijkstra chỉ gồm một phần nhỏ số đỉnh, nên bản dùng con trỏ (chỉ cấp phát nút đang sống) có thể dùng ít bộ nhớ đỉnh hơn bản chỉ số; điều này sẽ được đo ở Chương~\ref{ch:thucnghiem} thay vì kết luận trước.
+\end{itemize}
+\begin{table}[H]
+\centering
+\caption{Bố cục một nút Fibonacci Heap: bản con trỏ (48 byte) và bản chỉ số 32-bit (32 byte). Số trong ngoặc là độ dài trường tính bằng byte.}
+\label{tab:bo-cuc-nut}
+\small
+\begin{tabular}{lcc}
+\toprule
+Trường & Bản con trỏ (FH) & Bản chỉ số (FHP) \\
+\midrule
+\code{key} (khóa) & 8 & 8 \\
+\code{parent}, \code{child}, \code{left}, \code{right} & $4\times8=32$ (con trỏ) & $4\times4=16$ (chỉ số) \\
+\code{vertex} (đỉnh) & 4 & -- \\
+\code{degree}, \code{mark} & $1+1$ & $1+1$ \\
+Đệm để căn lề 8 byte & 2 & 6 \\
+\midrule
+\textbf{Tổng} & \textbf{48} & \textbf{32} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Bảng~\ref{tab:bo-nho-ly-thuyet} tóm tắt bộ nhớ heap theo lý thuyết (không tính bộ nhớ của chính đồ thị). Chương trình kiểm thử đã đo chính xác: Binary Heap 20,0 byte/đỉnh và FHP 36,0 byte/đỉnh, khớp bảng. Với FH, bộ nhớ phụ thuộc vào số nút \emph{đang sống} cùng lúc.
+\begin{table}[H]
+\centering
+\caption{Bộ nhớ heap theo thiết kế ($n$: số đỉnh; $L$: số nút đang có trong heap tại một thời điểm).}
+\label{tab:bo-nho-ly-thuyet}
+\small
+\begin{tabular}{lll}
+\toprule
+Cấu trúc & Cố định theo $n$ & Theo số nút đang sống \\
+\midrule
+Binary Heap & $16n$ (mảng heap) $+\,4n$ (\code{pos}) $=20n$ & -- \\
+FH (con trỏ) & $8n$ (\code{node_of}) $+\,8n$ (mảng tạm) $=16n$ & $48L$ (+ chi phí \code{malloc}) \\
+FHP (chỉ số) & $32n$ (mảng nút) $+\,4n$ (mảng tạm) $=36n$ & -- \\
+\bottomrule
+\end{tabular}
+\end{table}
+

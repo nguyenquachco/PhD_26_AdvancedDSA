@@ -1,409 +1,144 @@
-\chapter{THIẾT KẾ VÀ CÀI ĐẶT CHƯƠNG TRÌNH}
+\chapter{ĐỒ THỊ, THUẬT TOÁN DIJKSTRA VÀ CÁC HÀNG ĐỢI ƯU TIÊN}
+\label{ch:ctdl}
 
-\section{Lựa chọn nền tảng, ngôn ngữ và kiến trúc hai tầng}
-Để đáp ứng đồng thời hai yêu cầu cốt lõi của bài tập lớn là \emph{(i) đo hiệu năng sát phần cứng nhất bằng ngôn ngữ C} và \emph{(ii) xây dựng giao diện trực quan đơn giản, không cần thư viện phức tạp và giải thích được từng dòng mã}, hệ thống được xây dựng trên nền tảng \textbf{Windows 64-bit bản địa (Native Windows)} theo kiến trúc phân tách hai tầng (Hình \ref{fig:arch}):
+Chương này cung cấp nền tảng lý thuyết. Trước hết là các khái niệm về đồ thị, cách lưu đồ thị trong bộ nhớ và thuật toán Dijkstra, qua đó thấy chi phí của Dijkstra nằm ở hàng đợi ưu tiên. Sau đó là hai cấu trúc hàng đợi ưu tiên được so sánh, \emph{Binary Heap} và \emph{Fibonacci Heap}, theo thứ tự: trực giác, định nghĩa, các thao tác có hình minh họa từng bước, và phân tích độ phức tạp có chứng minh. Cuối cùng ta so sánh hai cấu trúc ở mức lý thuyết lẫn thực tế, và giải thích vì sao cần đồ thị ``đối kháng'' để kiểm tra lợi thế của Fibonacci Heap.
 
-\begin{figure}[htbp]
-\centering
-\begin{tikzpicture}[font=\scriptsize,
-  box/.style={draw, rounded corners, align=center, minimum width=3.8cm, minimum height=1.25cm, fill=blue!6},
-  core/.style={box, fill=orange!14}, ui/.style={box, fill=green!10}, arr/.style={-{Latex}, thick}]
-\node[ui] (tab1) at (0, 1.5) {\textbf{Tab 1: Mô phỏng từng bước}\\Python \code{tkinter.Canvas}\\Đồ thị + 2 Heap + Nút tua bước};
-\node[ui] (tab2) at (0, -1.5) {\textbf{Tab 2: Benchmark Console}\\Python \code{ScrolledText}\\+ Biểu đồ cột trực quan};
-\node[core] (cli) at (5.6, 0) {\textbf{Lõi C11 Độc lập}\\ \code{bin/dijkstra_engine.exe}\\Chế độ: \code{bench} / \code{suite} / \code{trace}};
-\node[box] (heaps) at (10.6, 1.5) {\textbf{Cấu trúc dữ liệu C}\\ \code{binary_heap.c}\\ \code{fib_heap.c} (48B)\\ \code{fib_heap_pool.c} (32B)};
-\node[box] (graph) at (10.6, -1.5) {\textbf{Đồ thị \& Đo lường}\\ \code{graph.c} (4 họ đồ thị)\\ \code{dijkstra.c}, \code{metrics.c}\\ \code{tracer.c} (JSON)};
-\draw[arr, <->] (tab1) -- node[above, sloped] {\code{trace.json}} (cli);
-\draw[arr, <->] (tab2) -- node[below, sloped] {\code{stdout / CSV}} (cli);
-\draw[arr] (cli) -- (heaps);
-\draw[arr] (cli) -- (graph);
-\end{tikzpicture}
-\caption{Kiến trúc hai tầng tách biệt lõi thuật toán C11 và giao diện Python Tkinter}\label{fig:arch}
-\end{figure}
+\input{chapters/chuong2_dijkstra}
 
-Lý do lựa chọn kiến trúc này thay vì nhúng DLL qua \code{ctypes} hay lập trình giao diện web/C thuần:
+\section{Hàng đợi ưu tiên}
+Một \emph{hàng đợi ưu tiên} (priority queue) lưu một tập các phần tử, mỗi phần tử có một \emph{khóa} (độ ưu tiên), và cho phép nhanh chóng lấy ra phần tử có khóa nhỏ nhất. Trong Dijkstra, phần tử là đỉnh còn khóa là khoảng cách tạm thời tới nguồn. Ba thao tác cần thiết:
 \begin{itemize}
-\item \textbf{Tính độc lập tuyệt đối của phần C:} Toàn bộ cấu trúc dữ liệu và thuật toán nằm trong các tệp \code{.h}/\code{.c} riêng biệt, biên dịch tối ưu \code{-O2 -std=c11} thành tệp \code{bin/dijkstra_engine.exe}. Người chấm có thể chạy kiểm chứng trực tiếp tệp C trên cửa sổ dòng lệnh mà không cần mở giao diện.
-\item \textbf{Đo thời gian chính xác không nhiễu giao diện:} Chế độ \code{bench} và \code{suite} chạy vòng lặp Dijkstra thuần túy bằng bộ đếm phần cứng \code{QueryPerformanceCounter} trên Windows, không ghi log hay vẽ hình trong lúc đo.
-\item \textbf{Giao diện cực giản lược và dễ giải thích:} Toàn bộ giao diện chỉ dùng thư viện chuẩn \code{tkinter} có sẵn của Python 3 (0 thư viện ngoài). Ở Tab 1, chương trình C xuất sẵn danh sách các ``ảnh chụp trạng thái'' (\code{trace.json}) trong chưa tới $5\text{ ms}$; Python chỉ dùng \code{json.load()} nạp thành mảng \code{steps[]} và vẽ bằng ba hàm cơ bản \code{create_oval}, \code{create_line}, \code{create_text}. Nhờ đó có sẵn cả nút \emph{Bước trước (tua lùi)}, \emph{Bước tiếp}, \emph{Tự động chạy} và thanh trượt nhảy bước.
+  \item \textsc{Insert}$(v,k)$: thêm phần tử $v$ với khóa $k$;
+  \item \textsc{ExtractMin}$()$: lấy ra và trả về phần tử có khóa nhỏ nhất;
+  \item \textsc{DecreaseKey}$(v,k)$: giảm khóa của phần tử $v$ đang có trong hàng đợi xuống $k$.
 \end{itemize}
+Thao tác thứ ba là điểm khác biệt quan trọng. Tìm đường ngắn nhất thường tìm ra một đường đến $v$ ngắn hơn đường đã biết \emph{nhiều lần}, mỗi lần như vậy là một \textsc{DecreaseKey}. Hai cấu trúc dưới đây khác nhau chủ yếu ở chi phí của thao tác này.
 
-\section{Tổ chức mã nguồn và vai trò từng mô-đun}
-Bảng \ref{tab:files} tóm tắt tổ chức dự án, đảm bảo mỗi tệp có quy mô gọn gàng và phụ trách đúng một nhiệm vụ duy nhất.
+\section{Binary Heap (đống nhị phân)}\label{sec:bh}
 
-\begin{table}[htbp]
-\centering
-\caption{Cấu trúc các tệp mã nguồn và nhiệm vụ chính trong dự án}\label{tab:files}
-\begin{tabularx}{\textwidth}{L{4.6cm}Y}
-\toprule
-Tệp mã nguồn & Nhiệm vụ chính \\
-\midrule
-\code{include/common.h}, \code{metrics.h}, \code{src/metrics.c} & Định nghĩa hằng \code{DIST_INF = 1e18}, \code{DIST_EPS = 1e-9}, bộ đo thời gian \code{now_ms()}, bộ sinh ngẫu nhiên \code{Xorshift64*}, struct \code{HeapMetrics} đếm số phép toán, bộ nhớ đỉnh và tính hệ số hằng thực nghiệm $C$. \\
-\code{include/graph.h}, \code{src/graph.c} & Biểu diễn đồ thị bằng mảng danh sách kề nén (\emph{Forward Star}: \code{head[]}, \code{next[]}, \code{edges[]}), nạp đồ thị từ tệp text, tính thống kê đầu vào và cài đặt 4 bộ sinh đồ thị. \\
-\code{include/binary_heap.h}, \code{src/binary_heap.c} & Cài đặt Binary Min-Heap trên mảng kết hợp bảng ánh xạ vị trí \code{pos[v]} đảm bảo \code{Decrease-Key} trong $O(\log V)$. \\
-\code{include/fib_heap.h}, \code{src/fib_heap.c} & Cài đặt Fibonacci Heap chuẩn CLRS dùng con trỏ 64-bit (48 byte/nút), đầy đủ \code{CONSOLIDATE}, \code{CUT}, \code{CASCADING-CUT} và hàm thế năng $\Phi(H)$. \\
-\code{include/fib_heap_pool.h}, \code{src/fib_heap_pool.c} & Cài đặt Fibonacci Heap cải tiến dùng mảng chỉ số \code{int32_t} liên tục đúng 32 byte/nút (kiểm chứng cứng lúc biên dịch). \\
-\code{include/dijkstra.h}, \code{src/dijkstra.c} & Cài đặt 3 biến thể thuật toán Dijkstra thuần túy và hàm \code{verify_distances} đối chiếu khớp 100\% mảng \code{dist[]}. \\
-\code{include/tracer.h}, \code{src/tracer.c} & Ghi lịch sử từng bước của Đồ thị, Binary Heap và Fibonacci Heap ra tệp \code{trace.json} cho đồ thị cỡ nhỏ ($V \le 20$). \\
-\code{src/main.c}, \code{build.bat} & Giao diện dòng lệnh CLI hỗ trợ \code{bench}, \code{suite}, \code{trace}; script biên dịch tự động tìm \code{gcc} hoặc MSVC \code{cl.exe}. \\
-\code{ui/app.py}, \code{visualizer.py}, \code{presets.py}, \code{run_demo.bat} & Ứng dụng giao diện 2 Tab bằng Python \code{tkinter}, tích hợp sẵn 4 đồ thị mẫu (gồm Ví dụ Bài giảng 12 và kịch bản 10 đỉnh kích hoạt \code{Cascading-Cut}). \\
-\bottomrule
-\end{tabularx}
-\end{table}
-
-\section{Thiết kế bốn họ đồ thị đầu vào}
-Để khảo sát toàn diện ảnh hưởng của mật độ cạnh và phân bố trọng số lên hiệu năng hai loại Heap, mô-đun \code{src/graph.c} cài đặt bốn bộ sinh đồ thị có kiểm soát với hạt giống ngẫu nhiên \code{seed} cố định:
+\subsection{Trực giác và định nghĩa}
+Hãy hình dung một ``giải đấu loại trực tiếp'' xếp theo dạng cây, trong đó người thắng (khóa nhỏ hơn) luôn đứng trên người thua: người đứng ở đỉnh cây chắc chắn là nhỏ nhất. Binary Heap là hiện thực của ý tưởng đó với hai quy tắc:
 \begin{enumerate}
-\item \textbf{\code{sparse_road} (Đồ thị thưa kiểu mạng đường bộ -- $E \approx 3{,}9V$):} Tạo mạch liên thông chính qua toàn bộ $V$ đỉnh, bổ sung các cạnh lưới 2D kích thước $\sqrt{V} \times \sqrt{V}$ và một số cạnh lân cận cục bộ với trọng số nguyên ngẫu nhiên trong $[1, 100]$.
-\item \textbf{\code{medium_random} (Đồ thị mật độ trung bình -- $E \approx 2V \log_2 V$):} Đảm bảo liên thông từ đỉnh $0$ và bổ sung các cung ngẫu nhiên có trọng số trong $[1, 1000]$.
-\item \textbf{\code{dense_random} (Đồ thị dày ngẫu nhiên -- $E \approx 0{,}5\,V(V-1)$):} Sinh ngẫu nhiên từng cung $(u, v)$ với xác suất \code{density} và trọng số phân bố đều trong $[1, 100000]$.
-\item \textbf{\code{dense_adversarial} (Đồ thị dày bất lợi ép tối đa \code{Decrease-Key} -- $E = V(V-1)/2$):}
-  Nhằm kiểm chứng trường hợp xấu nhất khi số lần \code{Decrease-Key} đạt trọn $\Theta(E)$, ta nối trục chính $(i, i+1)$ với trọng số cố định $w(i, i+1) = 2$ (suy ra khoảng cách tối ưu cuối cùng là $d^*[i] = 2i$ và thứ tự rút đỉnh luôn là $0, 1, \dots, V-1$). Với mọi cặp $(i, j)$ thỏa $j > i + 1$, ta gán trọng số:
-  \begin{equation}
-  w(i, j) = 2j + 3(V - i).
-  \end{equation}
-  Khi đỉnh $i$ được rút khỏi Heap, đường đi thử qua $i$ tới $j$ có độ dài:
-  \begin{equation}
-  d_{\text{new}}[j] = d^*[i] + w(i, j) = 2i + 2j + 3V - 3i = 2j + 3V - i.
-  \end{equation}
-  Biểu thức $2j + 3V - i$ \textbf{giảm nghiêm ngặt mỗi khi $i$ tăng thêm $1$}, đồng thời luôn lớn hơn $2j$ khi $i \le j - 2$. Do đó, \textbf{100\% mọi cạnh $(i, j)$ trong đồ thị đều thỏa $d[i] + w(i, j) < d[j]$ và kích hoạt lệnh \code{Decrease-Key} thực sự!}
+  \item \textbf{Hình dạng:} đó là một cây nhị phân \emph{gần đầy đủ}: mọi tầng đều đầy, trừ tầng cuối cùng chỉ cần được lấp từ trái sang phải.
+  \item \textbf{Thứ tự (tính chất min-heap):} khóa của mỗi nút nhỏ hơn hoặc bằng khóa của hai nút con. Hệ quả: khóa nhỏ nhất luôn ở gốc.
 \end{enumerate}
-
-\section{Trình bày các đoạn mã nguồn C chính yếu}
-Toàn bộ mã nguồn C trong dự án đều sử dụng chú thích kiểu \code{//} giải thích chi tiết từng dòng cho các thao tác cấu trúc dữ liệu và thuật toán. Dưới đây là những đoạn mã cốt lõi nhất (toàn văn các tệp được đặt trong Phụ lục B).
-
-\subsection{Khai báo cấu trúc dữ liệu (\code{BinaryHeap}, \code{FibHeap} 48B và \code{FibHeapPool} 32B)}
-\begin{lenh}
-// --- include/binary_heap.h: Cấu trúc Binary Min-Heap (20 byte/đỉnh) ---
-typedef struct {
-    int vertex;   // Chỉ số đỉnh đồ thị (0 .. V-1)
-    double key;   // Nhãn khoảng cách tạm thời d[vertex]
-} BinHeapNode;
-
-typedef struct {
-    BinHeapNode *data;  // Mảng liên tục chứa cây nhị phân gần đầy đủ
-    int *pos;           // Ánh xạ ngược: đỉnh v -> vị trí i trong data[] (-1 nếu đã rút)
-    int size;           // Số phần tử hiện có trong Heap
-    int capacity;       // Sức chứa tối đa (bằng số đỉnh V)
-} BinaryHeap;
-\end{lenh}
-
-\begin{lenh}
-// --- include/fib_heap.h: Nút Fibonacci Heap chuẩn dùng con trỏ 64-bit (48 byte) ---
-typedef struct FibNode {
-    double key;              // 8 byte: khóa khoảng cách d[vertex]
-    struct FibNode *parent;  // 8 byte: con trỏ p[x] lên nút cha (NULL nếu là gốc)
-    struct FibNode *child;   // 8 byte: con trỏ tới một nút con bất kỳ
-    struct FibNode *left;    // 8 byte: con trỏ anh em trái trong vòng tròn
-    struct FibNode *right;   // 8 byte: con trỏ anh em phải trong vòng tròn
-    int32_t vertex;          // 4 byte: chỉ số đỉnh đồ thị
-    uint8_t degree;          // 1 byte: số con trực tiếp của nút x
-    uint8_t mark;            // 1 byte: 1 (tô đen) nếu đã mất 1 con
-} FibNode;                   // (+ 2 byte căn lề => tổng sizeof == 48 byte)
-\end{lenh}
-
-\begin{lenh}
-// --- include/fib_heap_pool.h: Nút Fibonacci Heap mảng chỉ số liên tục (32 byte) ---
-typedef struct {
-    double key;        // 8 byte: khóa khoảng cách d[v]
-    int32_t parent;    // 4 byte: chỉ số nút cha (-1 = NIL)
-    int32_t child;     // 4 byte: chỉ số một nút con bất kỳ (-1 = NIL)
-    int32_t left;      // 4 byte: chỉ số anh em trái
-    int32_t right;     // 4 byte: chỉ số anh em phải
-    int32_t vertex;    // 4 byte: chỉ số đỉnh (trùng vị trí trong mảng pool[])
-    uint8_t degree;    // 1 byte: bậc của nút
-    uint8_t mark;      // 1 byte: cờ đánh dấu (0 hoặc 1)
-    uint8_t in_heap;   // 1 byte: cờ xác nhận nút đang nằm trong Heap
-    uint8_t _pad;      // 1 byte: đệm căn lề => tổng sizeof == ĐÚNG 32 BYTE
-} FibNodePool;
-\end{lenh}
-
-\subsection{Các thao tác chính của Binary Min-Heap (\code{src/binary_heap.c})}
-\begin{lenh}
-// Hoán đổi hai phần tử tại vị trí i, j và cập nhật ngay mảng ánh xạ pos[]
-static inline void bin_swap(BinaryHeap *h, int i, int j, HeapMetrics *m) {
-    BinHeapNode tmp = h->data[i];       // Lưu tạm phần tử ở vị trí i
-    h->data[i] = h->data[j];            // Đưa phần tử j về vị trí i
-    h->data[j] = tmp;                   // Đưa phần tử tạm về vị trí j
-    h->pos[h->data[i].vertex] = i;      // Cập nhật vị trí mới cho đỉnh ở ô i
-    h->pos[h->data[j].vertex] = j;      // Cập nhật vị trí mới cho đỉnh ở ô j
-    if (m) m->swaps_or_links++;         // Đếm 1 lần hoán đổi
-}
-
-// Vun đống ngược lên trên (Sift-Up) khi khóa của nút tại idx vừa giảm - O(log V)
-static void bin_sift_up(BinaryHeap *h, int idx, HeapMetrics *m) {
-    while (idx > 0) {                               // Lặp khi chưa lên tới gốc (0)
-        int parent = (idx - 1) >> 1;                // Chỉ số nút cha: (idx - 1) / 2
-        if (m) m->key_comparisons++;                // Đếm 1 phép so sánh khóa
-        if (h->data[idx].key < h->data[parent].key) {
-            bin_swap(h, idx, parent, m);            // Con nhỏ hơn cha -> đổi chỗ lên
-            idx = parent;                           // Tiếp tục kiểm tra ở mức cha
-        } else {
-            break;                                  // Đã thỏa Min-Heap -> dừng
-        }
-    }
-}
-
-// Giảm khóa đỉnh vertex xuống new_key trong O(log V) nhờ mảng pos[]
-void bin_heap_decrease_key(BinaryHeap *h, int vertex, double new_key, HeapMetrics *m) {
-    if (!h || vertex < 0 || vertex >= h->capacity) return;
-    int idx = h->pos[vertex];                       // Nhảy thẳng tới ô của đỉnh trong O(1)
-    if (idx < 0 || idx >= h->size) return;          // Bỏ qua nếu đỉnh đã rời khỏi Heap
-    if (new_key >= h->data[idx].key) return;        // Chỉ xử lý khi khóa giảm nghiêm ngặt
-    if (m) m->decrease_keys++;                      // Đếm 1 phép Decrease-Key thực sự
-    h->data[idx].key = new_key;                     // Ghi khóa mới tại chỗ
-    bin_sift_up(h, idx, m);                         // Vun ngược lên trên để giữ thứ tự
-}
-
-// Vun đống xuôi xuống dưới (Sift-Down) và rút phần tử nhỏ nhất ở gốc - O(log V)
-static void bin_sift_down(BinaryHeap *h, int idx, HeapMetrics *m) {
-    while (1) {
-        int left = (idx << 1) + 1;                  // Chỉ số con trái: 2*idx + 1
-        int right = left + 1;                       // Chỉ số con phải: 2*idx + 2
-        int smallest = idx;                         // Giả sử nút cha đang nhỏ nhất
-        if (left < h->size) {
-            if (m) m->key_comparisons++;
-            if (h->data[left].key < h->data[smallest].key) smallest = left;
-        }
-        if (right < h->size) {
-            if (m) m->key_comparisons++;
-            if (h->data[right].key < h->data[smallest].key) smallest = right;
-        }
-        if (smallest != idx) {                      // Nếu một trong hai con nhỏ hơn cha
-            bin_swap(h, idx, smallest, m);          // Hoán đổi xuống con nhỏ hơn
-            idx = smallest;                         // Tiếp tục đẩy xuống tầng dưới
-        } else break;                               // Đã thỏa Min-Heap -> dừng
-    }
-}
-
-BinHeapNode bin_heap_extract_min(BinaryHeap *h, HeapMetrics *m) {
-    BinHeapNode res = {-1, DIST_INF};
-    if (!h || h->size == 0) return res;
-    if (m) m->extract_mins++;
-    res = h->data[0];                               // Lưu lại nút nhỏ nhất ở gốc
-    h->pos[res.vertex] = -1;                        // Đánh dấu đỉnh gốc đã rời khỏi Heap
-    h->size--;                                      // Giảm kích thước đi 1
-    if (h->size > 0) {
-        h->data[0] = h->data[h->size];              // Đưa lá cuối lên thay thế gốc
-        h->pos[h->data[0].vertex] = 0;              // Cập nhật vị trí mới (= 0)
-        if (m) m->swaps_or_links++;
-        bin_sift_down(h, 0, m);                     // Vun xuôi xuống khôi phục Min-Heap
-    }
-    return res;
-}
-\end{lenh}
-
-\subsection{Các thao tác chính của Fibonacci Heap (\code{src/fib_heap.c})}
-\begin{lenh}
-// Thủ tục CONSOLIDATE(H): hợp nhất mọi cặp cây gốc cùng bậc
-static void fib_heap_consolidate(FibHeap *h, HeapMetrics *m) {
-    FibNode *A[FIB_MAX_DEGREE];     // Bảng bậc A[d] lưu gốc bậc d đã gặp
-    for (int i = 0; i < FIB_MAX_DEGREE; i++) A[i] = NULL;
-
-    int root_count = h->num_trees;
-    if (root_count <= 0 || h->min == NULL) return;
-
-    // Chụp trước danh sách các gốc hiện có để tránh lặp vô tận khi nối cây đổi con trỏ
-    FibNode *stack_buf[256];
-    FibNode **roots = (root_count <= 256)
-        ? stack_buf : (FibNode **)malloc((size_t)root_count * sizeof(FibNode *));
-    FibNode *curr = h->min;
-    for (int i = 0; i < root_count; i++) {
-        roots[i] = curr;            // Lưu từng con trỏ gốc trước khi biến đổi
-        curr = curr->right;
-    }
-
-    for (int i = 0; i < root_count; i++) {
-        FibNode *x = roots[i];      // Xét từng cây gốc x
-        int d = (int)x->degree;     // Lấy bậc hiện tại của x
-        if (m) m->consolidates++;
-        while (d < FIB_MAX_DEGREE && A[d] != NULL) { // Trùng bậc với gốc y đã lưu
-            FibNode *y = A[d];
-            if (m) m->key_comparisons++;
-            if (x->key > y->key) {  // Bảo đảm x luôn là gốc có khóa nhỏ hơn
-                FibNode *tmp = x; x = y; y = tmp;
-            }
-            fib_heap_link(h, y, x, m); // Gắn gốc khóa lớn y làm con gốc x
-            A[d] = NULL;               // Xóa ô bậc cũ
-            d++;                       // Bậc của x tăng 1, kiểm tra tiếp
-            if (m) m->consolidates++;
-        }
-        if (d < FIB_MAX_DEGREE) A[d] = x;
-    }
-    if (roots != stack_buf) free(roots);
-
-    // Xây lại danh sách gốc vòng tròn và cập nhật lại con trỏ min[H]
-    h->min = NULL;
-    h->num_trees = 0;
-    for (int i = 0; i < FIB_MAX_DEGREE; i++) {
-        if (A[i] != NULL) {
-            FibNode *node = A[i];
-            node->parent = NULL;
-            if (h->min == NULL) {
-                node->left = node; node->right = node; h->min = node;
-            } else {
-                fib_list_insert_before(h->min, node, m);
-                if (m) m->key_comparisons++;
-                if (node->key < h->min->key) h->min = node;
-            }
-            h->num_trees++;
-        }
-    }
-}
-
-// Thủ tục CUT và CASCADING-CUT: duy trì chặn trên bậc D(n) = O(log n)
-static void fib_heap_cut(FibHeap *h, FibNode *x, FibNode *y, HeapMetrics *m) {
-    if (m) m->cuts++;
-    if (y->child == x) {            // Cập nhật y->child TRƯỚC khi gỡ x
-        y->child = (x->right == x) ? NULL : x->right;
-    }
-    fib_list_remove(x, m);          // Tháo x khỏi danh sách con của y
-    y->degree--;                    // Giảm bậc của cha y
-    fib_add_to_root_list(h, x, m);  // Đưa x lên danh sách gốc (đặt p=NULL, mark=0)
-}
-
-static void fib_heap_cascading_cut(FibHeap *h, FibNode *y, HeapMetrics *m) {
-    FibNode *z = y->parent;         // Lấy nút cha z của y
-    while (z != NULL) {             // Dừng nếu y đã là nút gốc
-        if (!y->mark) {             // Lần đầu mất con -> chỉ đánh dấu (tô đen) rồi dừng
-            y->mark = 1;
-            h->num_marked++;
-            break;
-        } else {                    // Đã từng mất con -> cắt dây chuyền y lên gốc
-            if (m) m->cascading_cuts++;
-            fib_heap_cut(h, y, z, m);
-            y = z;                  // Tiếp tục kiểm tra ngược lên cha z
-            z = y->parent;
-        }
-    }
-}
-\end{lenh}
-
-\subsection{Vòng lặp chính thuật toán Dijkstra (\code{src/dijkstra.c})}
-\begin{lenh}
-// Thuật toán Dijkstra sử dụng Binary Min-Heap (tương tự cho FibHeap Ptr và FibHeap Pool)
-void dijkstra_binary_heap(const Graph *g, int src, double *dist, int *parent, HeapMetrics *m) {
-    int V = g->num_vertices;                        // Tổng số đỉnh của đồ thị
-    uint8_t *settled = (uint8_t *)calloc((size_t)V, sizeof(uint8_t)); // Tập S đã tối ưu
-    metrics_init(m);                                // Đặt lại các bộ đếm về 0
-
-    for (int i = 0; i < V; i++) {                   // Khởi tạo nhãn ban đầu
-        dist[i] = DIST_INF;                         // Khoảng cách ban đầu là vô cực
-        parent[i] = -1;                             // Chưa có đỉnh cha
-    }
-    dist[src] = 0.0;                                // Đỉnh xuất phát có khoảng cách 0
-
-    double t0 = now_ms();                           // Bắt đầu bấm giờ thuần thuật toán
-    BinaryHeap *h = bin_heap_create(V, m);          // Khởi tạo hàng đợi ưu tiên rỗng
-
-    for (int v = 0; v < V; v++) {                   // Chèn toàn bộ V đỉnh vào Heap
-        bin_heap_insert(h, v, dist[v], m);
-    }
-
-    while (!bin_heap_is_empty(h)) {                 // Lặp khi Heap còn đỉnh chưa tối ưu
-        BinHeapNode min_node = bin_heap_extract_min(h, m); // Rút đỉnh u nhỏ nhất
-        int u = min_node.vertex;
-        if (u < 0 || dist[u] >= DIST_INF * 0.5) break;     // Phần còn lại không liên thông
-        settled[u] = 1;                             // Chốt tối ưu đỉnh u vào tập S
-
-        // Duyệt danh sách cạnh kề của u để thực hiện nới lỏng cạnh (Relaxation)
-        for (int e = g->head[u]; e != -1; e = g->next[e]) {
-            if (m) m->edge_checks++;                // Đếm 1 lần duyệt cạnh
-            int v = g->edges[e].to;                 // Đỉnh kề v
-            if (settled[v]) continue;               // Bỏ qua nếu v đã thuộc tập S
-            double nd = dist[u] + g->edges[e].weight; // Khoảng cách thử qua u
-            if (nd + DIST_EPS < dist[v]) {          // Nếu tìm được đường đi ngắn hơn
-                dist[v] = nd;                       // Cập nhật nhãn khoảng cách d[v]
-                parent[v] = u;                      // Lưu đỉnh cha u -> v
-                bin_heap_decrease_key(h, v, nd, m); // Giảm khóa v trong Binary Heap
-            }
-        }
-    }
-
-    double t1 = now_ms();                           // Kết thúc bấm giờ
-    if (m) m->elapsed_ms = t1 - t0;                 // Lưu thời gian thực thi (ms)
-    bin_heap_free(h);
-    free(settled);
-}
-
-// Vòng lặp Dijkstra với Fibonacci Heap cải tiến mảng chỉ số 32B (src/dijkstra.c)
-void dijkstra_fib_heap_pool(const Graph *g, int src, double *dist, int *parent, HeapMetrics *m) {
-    int V = g->num_vertices;
-    uint8_t *settled = (uint8_t *)calloc((size_t)V, sizeof(uint8_t));
-    metrics_init(m);
-    for (int i = 0; i < V; i++) { dist[i] = DIST_INF; parent[i] = -1; }
-    dist[src] = 0.0;
-
-    double t0 = now_ms();
-    FibHeapPool *h = fib_pool_create(V, m);         // Cấp phát duy nhất 1 mảng V * 32 byte
-    for (int v = 0; v < V; v++) {
-        fib_pool_insert(h, v, dist[v], m);          // Ghi thẳng vào pool[v] trong O(1)
-    }
-    while (!fib_pool_is_empty(h)) {
-        double u_key = DIST_INF;
-        int u = fib_pool_extract_min(h, &u_key, m); // Rút min và hợp nhất bằng int32_t
-        if (u < 0 || u_key >= DIST_INF * 0.5) break;
-        settled[u] = 1;
-        for (int e = g->head[u]; e != -1; e = g->next[e]) {
-            if (m) m->edge_checks++;
-            int v = g->edges[e].to;
-            if (settled[v]) continue;
-            double nd = dist[u] + g->edges[e].weight;
-            if (nd + DIST_EPS < dist[v]) {
-                dist[v] = nd; parent[v] = u;
-                fib_pool_decrease_key(h, v, nd, m); // Giảm khóa tại chỗ trên pool[v] - O(1)
-            }
-        }
-    }
-    double t1 = now_ms();
-    if (m) m->elapsed_ms = t1 - t0;
-    fib_pool_free(h);                               // Giải phóng toàn bộ bằng 1 lệnh free
-    free(settled);
-}
-\end{lenh}
-
-\subsection{Giao thức trao đổi dữ liệu CLI và JSON giữa lõi C và giao diện Python}
-Bảng \ref{tab:cli_protocol} mô tả ba chế độ dòng lệnh của \code{bin/dijkstra_engine.exe}, cho phép giao diện Python gọi qua \code{subprocess.run} hoặc người dùng chạy độc lập trên Terminal.
-
-\begin{table}[htbp]
+Nhờ quy tắc hình dạng, cây được lưu \emph{trong một mảng} mà không cần con trỏ: đánh số các nút từ 0 theo thứ tự từng tầng, từ trái sang phải; khi đó
+\[
+\text{con trái của } i: 2i+1,\qquad \text{con phải của } i: 2i+2,\qquad \text{cha của } i: \lfloor (i-1)/2\rfloor .
+\]
+Hình~\ref{fig:bh-base} là một Binary Heap 7 phần tử và mảng tương ứng.
+\begin{figure}[H]
 \centering
-\caption{Hợp đồng dòng lệnh CLI của chương trình lõi C \code{bin/dijkstra_engine.exe}}\label{tab:cli_protocol}
-\begin{tabularx}{\textwidth}{L{1.8cm}L{5.6cm}Y}
-\toprule
-Chế độ & Cú pháp lệnh & Dữ liệu đầu ra \\
-\midrule
-\code{bench} & \code{bench <loai> <V> <param> <src> <seed> [csv]} & In bảng thống kê định dạng Console ra \code{stdout}, dòng \code{SUMMARY_METRICS|...} cho biểu đồ Canvas, và tùy chọn ghi thêm 1 dòng vào tệp CSV. \\
-\code{suite} & \code{suite <output_csv>} & Tự động chạy toàn bộ 20 kịch bản (4 họ đồ thị $\times$ 5 quy mô $V=200\dots 3000$), kiểm chứng 100\% và xuất bảng CSV đầy đủ. \\
-\code{trace} & \code{trace <graph.txt> <src> <tgt> <out.json>} & Xuất tệp JSON chứa đồng thời hai chuỗi ảnh chụp từng bước \code{binary_trace[]} và \code{fib_trace[]} (gồm \code{dist}, \code{parent}, \code{settled}, mảng \code{pos[]}, cây gốc và $\Phi(H)$). \\
-\bottomrule
-\end{tabularx}
-\end{table}
+\scalebox{0.95}{\input{figures/bh_base.tex}}
+\caption{Binary Heap 7 phần tử: cây (trên) và mảng lưu nó (dưới, kèm chỉ số). Nút $3$ ở chỉ số 0 có hai con ở chỉ số 1 và 2 (khóa $5$ và $4$).}
+\label{fig:bh-base}
+\end{figure}
 
-\section{Thiết kế giao diện đồ họa người dùng}
-Ứng dụng \code{ui/app.py} chia thành hai thẻ chức năng rõ ràng, trực quan:
+\paragraph{Mảng vị trí.} \textsc{DecreaseKey}$(v,k)$ phải biết phần tử $v$ đang nằm ở ô nào của mảng. Nếu không biết, ta phải dò cả mảng mất $O(n)$. Vì vậy, ngoài mảng heap, ta giữ thêm mảng $\mathit{pos}[v]$ cho biết vị trí hiện tại của $v$ (hoặc $-1$ nếu $v$ không ở trong heap); mỗi lần đổi chỗ hai phần tử phải cập nhật $\mathit{pos}$ của cả hai. Cái giá là thêm 4 byte cho mỗi đỉnh.
+
+\subsection{Các thao tác}
+Mọi thay đổi cấu trúc quy về một thao tác nguyên tử là \emph{đổi chỗ} hai phần tử, và hai hàm khôi phục tính chất thứ tự:
 \begin{itemize}
-\item \textbf{Tab 1 -- Mô phỏng từng bước (Hình \ref{fig:ui_tab1_lec12}):}
-  \begin{itemize}
-  \item \emph{Thanh công cụ trên cùng:} Cho phép chọn 1 trong 4 đồ thị mẫu cài sẵn (mặc định là Ví dụ Slide Bài giảng 12) hoặc bấm \emph{Sinh ngẫu nhiên (7 đỉnh)}.
-  \item \emph{Khung bên trái:} Vẽ đồ thị với quy ước màu sắc thống nhất (vàng cam: đỉnh $u$ vừa rút; xanh lá: tập đỉnh đã tối ưu $S$; xanh dương nhạt: đỉnh đang nằm trong Heap có nhãn hữu hạn; mũi tên xanh đậm: cây đỉnh cha $\pi[v]$; mũi tên đỏ đậm: cạnh đang xét). Phía dưới là hộp văn bản giải thích chi tiết bằng tiếng Việt phép toán đang diễn ra trên từng Heap cùng các nút điều khiển (\code{|< Đầu}, \code{<< Trước}, \code{▶ Tự động}, \code{Tiếp >>}, \code{Cuối >|}, thanh trượt tốc độ và thanh trượt nhảy bước).
-  \item \emph{Khung bên phải:} Chia đôi trên/dưới hiển thị đồng thời \textbf{Binary Min-Heap} (gồm cả cây nhị phân lẫn thanh mảng \code{data[]} và bảng ánh xạ \code{pos[v]} ở đáy) và \textbf{Fibonacci Heap} (rừng cây gốc nối nét đứt vòng tròn, mũi tên đỏ \code{min[H]}, nút tô đen khi \code{mark=TRUE} và thanh thông số thế năng $\Phi(H) = t(H) + 2m(H)$).
-  \end{itemize}
-\item \textbf{Tab 2 -- Thực nghiệm \& So sánh Hiệu năng (Hình \ref{fig:ui_tab2_sparse}):}
-  \begin{itemize}
-  \item \emph{Khung cấu hình phía trên:} Chọn loại đồ thị, nhập số đỉnh $V$, mật độ/bậc trung bình, số đỉnh nguồn lấy trung bình và hạt giống \code{seed}; cung cấp ba nút chạy đơn lẻ, chạy đối chiếu cả 4 dạng đồ thị và chạy bộ tổng hợp xuất CSV.
-  \item \emph{Cửa sổ Console bên trái:} Ô văn bản \code{ScrolledText} nền tối chữ sáng font đều \code{Consolas} hiển thị nguyên văn bảng kết quả từ chương trình C (thống kê đầu vào, trạng thái kiểm chứng \code{[OK]}, thời gian, bộ nhớ, số phép toán và hệ số hằng $C$).
-  \item \emph{Biểu đồ trực quan bên phải:} Ba cụm biểu đồ cột vẽ trực tiếp trên \code{Canvas} so sánh tức thời thời gian chạy (ms), tổng thao tác cơ bản và bộ nhớ đỉnh (KB) giữa ba cấu trúc Heap.
-  \end{itemize}
+  \item \textsc{SiftUp}$(i)$: nếu khóa ở ô $i$ nhỏ hơn khóa của cha thì đổi chỗ với cha, rồi lặp lại từ vị trí của cha. Dùng khi khóa ở $i$ vừa \emph{giảm} (do chèn hoặc giảm khóa). \emph{Vì sao chỉ cần xét cha:} các con của $i$ vốn có khóa $\ge$ khóa cũ của $i$, mà khóa cũ $\ge$ khóa mới, nên chúng vẫn thỏa thứ tự.
+  \item \textsc{SiftDown}$(i)$: chọn con có khóa \emph{nhỏ hơn} trong hai con; nếu khóa đó nhỏ hơn khóa ở $i$ thì đổi chỗ rồi lặp lại từ vị trí của con. \emph{Vì sao phải chọn con nhỏ hơn:} sau khi đổi chỗ, con đó trở thành cha của người con kia; để cha nhỏ hơn hoặc bằng cả hai con thì nó phải là con nhỏ hơn.
 \end{itemize}
 
-\begin{figure}[htbp]
+\begin{algorithm}[H]
+\caption{Các thao tác của Binary Heap (mảng $a$, kích thước \emph{size}, vị trí $\mathit{pos}$)}
+\label{alg:bh}
+\begin{algorithmic}[1]
+\Procedure{Insert}{$v,k$}
+  \State $\mathit{size}\gets \mathit{size}+1$;\quad $a[\mathit{size}-1]\gets(k,v)$;\quad $\mathit{pos}[v]\gets \mathit{size}-1$
+  \State \Call{SiftUp}{$\mathit{size}-1$}
+\EndProcedure
+\Procedure{ExtractMin}{}
+  \State $\mathit{top}\gets a[0]$;\quad $\mathit{pos}[\mathit{top}.v]\gets-1$;\quad $\mathit{size}\gets \mathit{size}-1$
+  \If{$\mathit{size}>0$}
+    \State $a[0]\gets a[\mathit{size}]$;\quad $\mathit{pos}[a[0].v]\gets0$;\quad \Call{SiftDown}{$0$}
+  \EndIf
+  \State \Return $\mathit{top}$
+\EndProcedure
+\Procedure{DecreaseKey}{$v,k$}
+  \State $i\gets \mathit{pos}[v]$;\quad $a[i].\mathit{key}\gets k$;\quad \Call{SiftUp}{$i$}
+\EndProcedure
+\Procedure{SiftUp}{$i$}
+  \While{$i>0$ \textbf{và} $a[i].\mathit{key}<a[\lfloor(i-1)/2\rfloor].\mathit{key}$}
+    \State đổi chỗ $a[i]$ với $a[\lfloor(i-1)/2\rfloor]$ (cập nhật $\mathit{pos}$);\quad $i\gets\lfloor(i-1)/2\rfloor$
+  \EndWhile
+\EndProcedure
+\Procedure{SiftDown}{$i$}
+  \Loop
+    \State $c\gets$ con có khóa nhỏ hơn của $i$ (ô $2i+1$ hoặc $2i+2$ còn nằm trong heap); \textbf{dừng} nếu $i$ không có con
+    \If{$a[c].\mathit{key}<a[i].\mathit{key}$} \State đổi chỗ $a[i]$ với $a[c]$ (cập nhật $\mathit{pos}$);\quad $i\gets c$
+    \Else \State \textbf{dừng}
+    \EndIf
+  \EndLoop
+\EndProcedure
+\end{algorithmic}
+\end{algorithm}
+
+\paragraph{Chèn.} Đặt phần tử mới vào ô trống kế tiếp ở \emph{cuối mảng} (việc này giữ nguyên hình dạng gần đầy đủ) rồi đẩy lên bằng \textsc{SiftUp}. Hình~\ref{fig:bh-ins} chèn khóa $1$ vào heap ở Hình~\ref{fig:bh-base}.
+
+\paragraph{Lấy min.} Phần tử nhỏ nhất ở gốc. Để không tạo ``lỗ hổng'' làm hỏng hình dạng, ta lấy phần tử \emph{cuối mảng} đặt vào gốc rồi đẩy xuống bằng \textsc{SiftDown} (Hình~\ref{fig:bh-ext}).
+
+\paragraph{Giảm khóa.} Tra vị trí bằng $\mathit{pos}[v]$, gán khóa mới rồi \textsc{SiftUp} (Hình~\ref{fig:bh-dec}).
+
+\newcommand{\bhframe}[2]{\begin{minipage}{0.48\textwidth}\centering\scalebox{0.82}{\input{figures/#1.tex}}\\[2pt]{\small #2}\end{minipage}}
+\begin{figure}[H]
 \centering
-\includegraphics[width=\textwidth]{images/ui_tab1_lec12.png}
-\caption{Giao diện Tab 1 đang mô phỏng Bước 6 trên đồ thị 6 đỉnh từ Bài giảng 12: đồng bộ Đồ thị, Binary Min-Heap (cây + mảng \code{pos[]}) và Fibonacci Heap (hiển thị nút tô đen \code{mark=TRUE} và $\Phi(H)=4$)}\label{fig:ui_tab1_lec12}
+\bhframe{bh_ins_a}{(a) Đặt khóa $1$ vào cuối mảng (ô 7).}\hfill
+\bhframe{bh_ins_b}{(b) $1<8$ (cha): đổi chỗ.}\\[8pt]
+\bhframe{bh_ins_c}{(c) $1<5$: đổi chỗ.}\hfill
+\bhframe{bh_ins_d}{(d) $1<3$: đổi chỗ; $1$ lên tới gốc, dừng.}
+\caption{Chèn khóa $1$ vào Binary Heap: \textsc{SiftUp} đi lên 3 tầng. Nút tô vàng là nút đang xử lý.}
+\label{fig:bh-ins}
+\end{figure}
+\begin{figure}[H]
+\centering
+\bhframe{bh_ext_a}{(a) Lấy khóa $1$ ở gốc ra, đặt phần tử cuối ($8$) vào gốc.}\hfill
+\bhframe{bh_ext_b}{(b) Con nhỏ hơn là $3$ ($3<4$), $3<8$: đổi chỗ.}\\[8pt]
+\bhframe{bh_ext_c}{(c) Con nhỏ hơn là $5$ ($5<6$), $5<8$: đổi chỗ. $8$ đã là lá, dừng.}
+\caption{Lấy phần tử nhỏ nhất: \textsc{SiftDown} đi xuống 2 tầng; ở mỗi tầng phải so sánh hai con với nhau rồi so sánh với nút đang xét.}
+\label{fig:bh-ext}
+\end{figure}
+\begin{figure}[H]
+\centering
+\bhframe{bh_dec_a}{(a) Giảm khóa của nút ở ô 6 từ $9$ xuống $2$.}\hfill
+\bhframe{bh_dec_b}{(b) $2<4$ (cha): đổi chỗ.}\\[8pt]
+\bhframe{bh_dec_c}{(c) $2<3$: đổi chỗ; $2$ lên gốc, dừng.}
+\caption{Giảm khóa trong Binary Heap: \textsc{SiftUp} từ vị trí hiện tại của nút. Ở trường hợp xấu nhất, nút đi lên tận gốc, tức $\lfloor\log_2 n\rfloor$ lần đổi chỗ.}
+\label{fig:bh-dec}
 \end{figure}
 
-\begin{figure}[htbp]
-\centering
-\includegraphics[width=\textwidth]{images/ui_tab2_sparse.png}
-\caption{Giao diện Tab 2 sau khi chạy Benchmark trên đồ thị thưa \code{sparse_road} ($V = 3.000$, $E = 11.836$): cửa sổ Console chi tiết bên trái và 3 biểu đồ cột so sánh bên phải}\label{fig:ui_tab2_sparse}
-\end{figure}
+\subsection{Độ phức tạp}
+\begin{bode}[Chiều cao]\label{lem:chieu-cao}
+Một cây nhị phân gần đầy đủ có $n$ nút có chiều cao (số cạnh của đường đi dài nhất từ gốc xuống lá) bằng $\lfloor\log_2 n\rfloor$.
+\end{bode}
+\begin{proof}
+\ytuong{tầng thứ $j$ chứa tối đa $2^j$ nút và mọi tầng trên tầng cuối đều đầy.}
+Gọi $h$ là chiều cao. Các tầng $0,1,\dots,h-1$ đều đầy nên chứa $2^0+\dots+2^{h-1}=2^h-1$ nút, và tầng $h$ có ít nhất một nút. Vậy $n\ge2^h$. Mặt khác tầng $h$ có tối đa $2^h$ nút nên $n\le2^{h+1}-1<2^{h+1}$. Suy ra $2^h\le n<2^{h+1}$, tức $h=\lfloor\log_2n\rfloor$.
+\end{proof}
+
+\begin{dinhly}[Chi phí các thao tác của Binary Heap]\label{thm:bh}
+Với heap có $n$ phần tử, \textsc{Insert}, \textsc{ExtractMin} và \textsc{DecreaseKey} đều chạy trong thời gian $O(\log n)$ \emph{trong trường hợp xấu nhất}. Cụ thể mỗi thao tác thực hiện tối đa $\lfloor\log_2n\rfloor$ lần đổi chỗ; \textsc{SiftUp} cần tối đa $\lfloor\log_2n\rfloor$ phép so sánh khóa, \textsc{SiftDown} cần tối đa $2\lfloor\log_2n\rfloor$ phép so sánh (hai con với nhau, rồi con nhỏ hơn với nút đang xét).
+\end{dinhly}
+\begin{proof}
+Mỗi vòng lặp của \textsc{SiftUp} đưa nút đi lên đúng một tầng, của \textsc{SiftDown} đưa nút đi xuống đúng một tầng, và mỗi vòng làm việc trong thời gian $O(1)$ (đổi chỗ, cập nhật $\mathit{pos}$). Theo Bổ đề~\ref{lem:chieu-cao} cây chỉ có $\lfloor\log_2n\rfloor+1$ tầng nên có tối đa $\lfloor\log_2n\rfloor$ vòng lặp. Các thao tác còn lại ($\mathit{size}$, $\mathit{pos}$, đặt phần tử cuối lên gốc) mất $O(1)$.
+\end{proof}
+
+\begin{hequa}[Dijkstra với Binary Heap]
+Trên đồ thị liên thông $n$ đỉnh, $m$ cạnh, Dijkstra dùng Binary Heap chạy trong thời gian $O((n+m)\log n)$, tức $O(m\log n)$ vì $m\ge n-1$.
+\end{hequa}
+\begin{proof}
+Theo Mệnh đề~\ref{prop:so-thao-tac}, thuật toán gọi $n$ lần \textsc{Insert}, $n$ lần \textsc{ExtractMin} và tối đa $m-(n-1)$ lần \textsc{DecreaseKey}; mỗi lần tốn $O(\log n)$ (Định lý~\ref{thm:bh}). Cộng $O(m)$ cho việc duyệt cạnh, ta được $O((2n+m-n+1)\log n+m)=O((n+m)\log n)$.
+\end{proof}
+
+\paragraph{Bộ nhớ.} Mỗi phần tử mảng heap gồm khóa 64 bit và chỉ số đỉnh 32 bit, được căn lề thành 16 byte; mảng $\mathit{pos}$ mất thêm 4 byte mỗi đỉnh. Tổng cộng \textbf{20 byte mỗi đỉnh}, và không phụ thuộc vào số cạnh. Con số này được chương trình đếm chính xác ở Chương~\ref{ch:thucnghiem}.
+
+\subsection{Ưu điểm và nhược điểm}
+\begin{itemize}
+  \item \textbf{Ưu:} cấu trúc đơn giản, mã ngắn, ít lỗi; dữ liệu nằm trong một mảng liên tục nên khai thác tốt bộ nhớ đệm; bộ nhớ nhỏ và không phát sinh cấp phát động; hằng số ẩn nhỏ.
+  \item \textbf{Nhược:} \textsc{DecreaseKey} luôn là $O(\log n)$ trong trường hợp xấu nhất, nên với đồ thị dày mà nhiều cạnh gây giảm khóa thì chi phí tổng $O(m\log n)$ lớn hơn $O(m)$ mà Fibonacci Heap hứa hẹn; cần mảng $\mathit{pos}$ phụ để hỗ trợ giảm khóa.
+\end{itemize}
+
+\input{chapters/chuong2_fh}

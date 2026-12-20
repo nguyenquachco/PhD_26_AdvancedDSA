@@ -1,323 +1,369 @@
+/* ======================================================================================
+ * fib_heap.c — Cài đặt Fibonacci Heap dùng con trỏ (xem mô tả cấu trúc trong fib_heap.h).
+ *
+ * Tài liệu gốc: Cormen, Leiserson, Rivest, Stein — "Introduction to Algorithms", chương 19.
+ * Thứ tự hàm trong file này GIỐNG HỆT fib_heap_pool.c để dễ đặt hai bản cạnh nhau so sánh.
+ *
+ * Bộ đếm (OpStats):
+ *   n_compare   mỗi lần so sánh hai khóa;       n_link      mỗi lần ghép hai cây cùng bậc;
+ *   n_root_scan số gốc duyệt trong consolidate; n_cut       số lần cắt do decrease-key;
+ *   n_cascade   số lần cắt dây chuyền.
+ * ====================================================================================== */
 #include "fib_heap.h"
+
 #include <stdlib.h>
+#include <string.h>
 
-#define FIB_MAX_DEGREE 64  // Đủ lớn cho đồ thị tới hàng nghìn tỷ đỉnh vì D(n) <= floor(log_phi(n))
+/* Bậc tối đa của một nút. Một cây bậc k có ít nhất F(k+2) >= phi^k nút (phi ~ 1,618), nên
+ * với n < 2^32 nút thì bậc <= log_phi(2^32) ~ 46 < 64. Mảng A[64] trong consolidate đủ dùng. */
+#define MAX_DEG 64
 
-// Chèn nút x vào ngay bên trái nút anchor trong danh sách liên kết kép vòng tròn - O(1)
-static inline void fib_list_insert_before(FibNode *anchor, FibNode *x, HeapMetrics *m) {
-    x->left = anchor->left;         // Trái của x nối với nút đứng trước anchor
-    x->right = anchor;              // Phải của x nối tới anchor
-    anchor->left->right = x;        // Nút đứng trước anchor trỏ phải sang x
-    anchor->left = x;               // Nút anchor trỏ trái về x
-    if (m) m->swaps_or_links++;     // Ghi nhận 1 thao tác nối danh sách
+/* --------------------------------------------------------------------------------------
+ * Thao tác trên danh sách vòng đôi
+ * -------------------------------------------------------------------------------------- */
+
+/* Chèn x vào ngay BÊN PHẢI a (a và x thuộc cùng danh sách vòng sau thao tác). O(1). */
+static void list_insert(FibNode *a, FibNode *x) {
+    x->left = a;
+    x->right = a->right;
+    a->right->left = x;
+    a->right = x;
 }
 
-// Tách nút x ra khỏi danh sách liên kết kép vòng tròn hiện tại - O(1)
-static inline void fib_list_remove(FibNode *x, HeapMetrics *m) {
-    x->left->right = x->right;      // Nút bên trái nối thẳng sang nút bên phải
-    x->right->left = x->left;       // Nút bên phải nối thẳng về nút bên trái
-    x->left = x;                    // Cô lập x thành danh sách vòng 1 phần tử
+/* Gỡ x khỏi danh sách đang chứa nó; x trở thành danh sách vòng chỉ có một phần tử. O(1). */
+static void list_remove(FibNode *x) {
+    x->left->right = x->right;
+    x->right->left = x->left;
+    x->left = x;
     x->right = x;
-    if (m) m->swaps_or_links++;     // Ghi nhận 1 thao tác gỡ liên kết
 }
 
-// Đưa nút x lên danh sách các cây gốc của Heap H - O(1)
-static void fib_add_to_root_list(FibHeap *h, FibNode *x, HeapMetrics *m) {
-    x->parent = NULL;               // Nút gốc không có nút cha
-    if (x->mark) {                  // Nút gốc không bao giờ mang dấu mark = 1
-        x->mark = 0;                // Xóa cờ đánh dấu
-        h->num_marked--;            // Giảm số nút bị đánh dấu m(H) đi 1
+/* --------------------------------------------------------------------------------------
+ * Khởi tạo / giải phóng
+ * -------------------------------------------------------------------------------------- */
+
+void fh_init(FibHeap *h, int32_t n, OpStats *st) {
+    h->min = NULL;
+    h->size = 0;
+    h->cap = n;
+    h->st = st;
+    h->node_of = xcalloc((size_t)(n > 0 ? n : 1), sizeof(FibNode *), "fib heap: node_of[]");
+    h->scratch = xmalloc((size_t)(n > 0 ? n : 1) * sizeof(FibNode *), "fib heap: scratch[]");
+    stats_alloc(st, (size_t)n * 2 * sizeof(FibNode *));
+}
+
+/* Giải phóng mọi nút còn lại. Dùng node_of[] để tìm nút (không cần duyệt cây -> không đệ quy). */
+void fh_free(FibHeap *h) {
+    for (int32_t v = 0; v < h->cap; v++)
+        if (h->node_of[v]) {
+            free(h->node_of[v]);
+            stats_free(h->st, sizeof(FibNode));
+        }
+    stats_free(h->st, (size_t)h->cap * 2 * sizeof(FibNode *));
+    free(h->node_of);
+    free(h->scratch);
+    h->node_of = NULL;
+    h->scratch = NULL;
+    h->min = NULL;
+    h->size = 0;
+}
+
+int fh_empty(const FibHeap *h) {
+    return h->size == 0;
+}
+
+/* --------------------------------------------------------------------------------------
+ * insert — O(1)
+ * -------------------------------------------------------------------------------------- */
+/* Chỉ tạo một cây một nút và thêm vào danh sách gốc, KHÔNG sắp xếp hay ghép gì cả.
+ * TẠI SAO "lười": việc dọn dẹp để sau (extract-min). Nếu ta chèn nhiều rồi mới lấy ra, chi
+ * phí dọn dẹp được chia đều cho nhiều lần chèn (phân tích khấu hao). */
+void fh_insert(FibHeap *h, int32_t v, dist_t key) {
+    if (h->node_of[v] != NULL) {
+        emit("ERROR", "fh_insert: dinh %d da co trong heap", v);
+        exit(3);
     }
-    if (h->min == NULL) {           // Nếu danh sách gốc đang rỗng
-        x->left = x;                // Tự trỏ vòng vào chính nó
-        x->right = x;
-        h->min = x;                 // Đặt min[H] trỏ vào x
+    h->st->n_insert++;
+    FibNode *x = xmalloc(sizeof(FibNode), "fib heap: nut");      /* Bước 1: tạo nút */
+    stats_alloc(h->st, sizeof(FibNode));
+    x->key = key;
+    x->vertex = v;
+    x->parent = NULL;
+    x->child = NULL;
+    x->degree = 0;
+    x->mark = 0;
+    x->left = x;                                                  /* danh sách vòng chỉ có x */
+    x->right = x;
+    h->node_of[v] = x;
+
+    if (h->min == NULL) {                                         /* Bước 2: thêm vào danh sách gốc */
+        h->min = x;
     } else {
-        fib_list_insert_before(h->min, x, m);  // Chèn x vào cạnh min[H]
+        list_insert(h->min, x);
+        h->st->n_compare++;
+        if (x->key < h->min->key) h->min = x;                     /* Bước 3: cập nhật con trỏ min */
     }
-    h->num_trees++;                 // Tăng số cây gốc t(H) lên 1
+    h->size++;
 }
 
-// Thủ tục FIB-HEAP-LINK(H, y, x): gắn gốc y làm con của gốc x (khi hai gốc cùng bậc) - O(1)
-static void fib_heap_link(FibHeap *h, FibNode *y, FibNode *x, HeapMetrics *m) {
-    fib_list_remove(y, m);          // Bước 1: Gỡ y khỏi danh sách các gốc của H
-    h->num_trees--;                 // Số cây gốc t(H) giảm đi 1
+/* --------------------------------------------------------------------------------------
+ * link / consolidate — ghép các cây cùng bậc
+ * -------------------------------------------------------------------------------------- */
 
-    y->parent = x;                  // Bước 2: Gán x làm cha của y
-    if (x->child == NULL) {         // Nếu x chưa có nút con nào
-        x->child = y;               // Đặt y làm đại diện danh sách con của x
+/* link: biến cây gốc y thành CON của gốc x (yêu cầu key(x) <= key(y) để giữ tính chất heap).
+ * Chỉ ghép hai cây CÙNG BẬC => cây kết quả có bậc tăng thêm 1.
+ * y không cần gỡ khỏi danh sách gốc ở đây vì consolidate dựng lại toàn bộ danh sách gốc. */
+static void link_trees(FibHeap *h, FibNode *y, FibNode *x) {
+    y->parent = x;
+    if (x->child == NULL) {
+        x->child = y;
         y->left = y;
         y->right = y;
     } else {
-        fib_list_insert_before(x->child, y, m); // Nối y vào danh sách vòng các con của x
+        list_insert(x->child, y);
     }
-    x->degree++;                    // Tăng bậc của x thêm 1
-    if (y->mark) {                  // Bước 3: Đặt lại mark[y] = FALSE theo đúng CLRS
-        y->mark = 0;
-        h->num_marked--;
-    }
+    x->degree++;
+    y->mark = 0;           /* TẠI SAO: y vừa có cha mới, chưa mất con nào kể từ bây giờ */
+    h->st->n_link++;
+    if (g_trace)
+        trace_event("{\"ev\":\"link\",\"parent\":%d,\"child\":%d}", x->vertex, y->vertex);
 }
 
-// Thủ tục CONSOLIDATE(H): hợp nhất mọi cặp cây gốc cùng bậc sao cho bậc các gốc đôi một khác nhau
-static void fib_heap_consolidate(FibHeap *h, HeapMetrics *m) {
-    FibNode *A[FIB_MAX_DEGREE];     // Mảng phụ A[d] lưu gốc có bậc d đã gặp
-    for (int i = 0; i < FIB_MAX_DEGREE; i++) {
-        A[i] = NULL;                // Khởi tạo toàn bộ bảng bậc bằng NULL
-    }
+/* consolidate: ghép các gốc cùng bậc cho tới khi mọi gốc có bậc khác nhau, rồi tìm lại min.
+ *
+ * TẠI SAO cần làm: nếu không dọn, danh sách gốc dài mãi và extract-min sẽ phải duyệt rất
+ * nhiều gốc. Sau consolidate có tối đa MAX_DEG gốc (mỗi bậc nhiều nhất 1 gốc).
+ * Cách làm: mảng A[d] giữ gốc bậc d đã gặp; gặp gốc x bậc d mà A[d] đã có y thì ghép
+ * (gốc nhỏ hơn làm cha), được cây bậc d+1, lặp tiếp cho tới khi A[d] trống. */
+static void consolidate(FibHeap *h) {
+    /* Bước 1: CHÉP danh sách gốc ra mảng scratch rồi mới xử lý.
+     * TẠI SAO chép: trong lúc ghép, các gốc bị chuyển thành con -> danh sách gốc thay đổi;
+     * nếu vừa duyệt vừa sửa danh sách thì con trỏ duyệt có thể trỏ vào nút đã bị ghép đi. */
+    int32_t cnt = 0;
+    FibNode *x = h->min;
+    do {
+        h->scratch[cnt++] = x;
+        x = x->right;
+    } while (x != h->min);
+    h->st->n_root_scan += (uint64_t)cnt;
 
-    int root_count = h->num_trees;  // Lấy tổng số cây hiện đang nằm ở danh sách gốc
-    if (root_count <= 0 || h->min == NULL) return;
+    /* Bước 2: bảng A, ban đầu trống. */
+    FibNode *A[MAX_DEG];
+    memset(A, 0, sizeof(A));
 
-    // Chụp trước danh sách con trỏ gốc vào mảng tạm để tránh lặp vô tận khi FIB-HEAP-LINK sửa con trỏ
-    FibNode *stack_buf[256];
-    FibNode **roots = (root_count <= 256)
-                          ? stack_buf
-                          : (FibNode **)malloc((size_t)root_count * sizeof(FibNode *));
-    FibNode *curr = h->min;
-    for (int i = 0; i < root_count; i++) {
-        roots[i] = curr;            // Lưu lần lượt từng gốc trước khi biến đổi cấu trúc
-        curr = curr->right;
-    }
-
-    // Duyệt qua từng gốc w đã chụp để ghép các cây trùng bậc
-    for (int i = 0; i < root_count; i++) {
-        FibNode *x = roots[i];      // Xét gốc x hiện tại
-        int d = (int)x->degree;     // Lấy bậc hiện tại d của x
-        if (m) m->consolidates++;   // Đếm 1 bước xử lý trong CONSOLIDATE
-
-        while (d < FIB_MAX_DEGREE && A[d] != NULL) { // Đã có một gốc y khác mang cùng bậc d
-            FibNode *y = A[d];
-            if (m) m->key_comparisons++;             // So sánh khóa giữa x và y
-            if (x->key > y->key) {                   // Đảm bảo x luôn là gốc có khóa nhỏ hơn
-                FibNode *tmp = x;
-                x = y;
-                y = tmp;
+    /* Bước 3: lần lượt đưa từng gốc vào bảng, ghép khi trùng bậc. */
+    for (int32_t i = 0; i < cnt; i++) {
+        x = h->scratch[i];
+        int d = x->degree;
+        while (A[d] != NULL) {
+            FibNode *y = A[d];                         /* y cùng bậc với x */
+            h->st->n_compare++;
+            if (y->key < x->key) {                     /* đổi để x là gốc có khóa nhỏ hơn */
+                FibNode *t = x; x = y; y = t;
             }
-            fib_heap_link(h, y, x, m);               // Gắn gốc khóa lớn (y) làm con gốc khóa nhỏ (x)
-            A[d] = NULL;                             // Ô bậc d trở thành trống
-            d++;                                     // Bậc mới của x tăng thêm 1, tiếp tục kiểm tra
-            if (m) m->consolidates++;
+            link_trees(h, y, x);                       /* y làm con của x: x có bậc d+1 */
+            A[d] = NULL;
+            d++;
+            if (d >= MAX_DEG) {
+                emit("ERROR", "fh consolidate: bac vuot qua %d", MAX_DEG);
+                exit(3);
+            }
         }
-        if (d < FIB_MAX_DEGREE) {
-            A[d] = x;                                // Ghi nhận x là cây duy nhất có bậc d
-        }
+        A[d] = x;
     }
 
-    if (roots != stack_buf) {
-        free(roots);                // Giải phóng mảng tạm nếu cấp phát động
-    }
-
-    // Xây dựng lại danh sách gốc vòng tròn và tìm lại con trỏ min[H] từ mảng A[]
+    /* Bước 4: dựng lại danh sách gốc từ bảng A và tìm min. */
     h->min = NULL;
-    h->num_trees = 0;
-    for (int i = 0; i < FIB_MAX_DEGREE; i++) {
-        if (A[i] != NULL) {
-            FibNode *node = A[i];
-            node->parent = NULL;
-            if (h->min == NULL) {
-                node->left = node;
-                node->right = node;
-                h->min = node;
-            } else {
-                fib_list_insert_before(h->min, node, m);
-                if (m) m->key_comparisons++;
-                if (node->key < h->min->key) {       // Cập nhật min[H] nếu tìm thấy gốc nhỏ hơn
-                    h->min = node;
-                }
-            }
-            h->num_trees++;
+    for (int d = 0; d < MAX_DEG; d++) {
+        FibNode *r = A[d];
+        if (r == NULL) continue;
+        r->left = r;                                   /* r bắt đầu một danh sách vòng mới */
+        r->right = r;
+        if (h->min == NULL) {
+            h->min = r;
+        } else {
+            list_insert(h->min, r);
+            h->st->n_compare++;
+            if (r->key < h->min->key) h->min = r;
         }
     }
 }
 
-// Thủ tục CUT(H, x, y): cắt liên kết giữa con x và cha y, đưa x lên danh sách gốc - O(1)
-static void fib_heap_cut(FibHeap *h, FibNode *x, FibNode *y, HeapMetrics *m) {
-    if (m) m->cuts++;               // Đếm 1 lần cắt nút
-
-    // Bắt buộc cập nhật y->child TRƯỚC khi gỡ x để tránh y->child trỏ nhầm lên danh sách gốc
-    if (y->child == x) {
-        y->child = (x->right == x) ? NULL : x->right;
+/* --------------------------------------------------------------------------------------
+ * extract-min — O(log n) khấu hao
+ * -------------------------------------------------------------------------------------- */
+int32_t fh_extract_min(FibHeap *h, dist_t *key_out) {
+    FibNode *z = h->min;
+    if (z == NULL) {
+        emit("ERROR", "fh_extract_min: heap rong");
+        exit(3);
     }
-    fib_list_remove(x, m);          // Tháo x khỏi danh sách con của y
-    y->degree--;                    // Giảm bậc của nút cha y đi 1
+    h->st->n_extract++;
 
-    fib_add_to_root_list(h, x, m);  // Đưa x lên danh sách gốc (tự đặt p[x]=NULL, mark[x]=0)
-}
-
-// Thủ tục CASCADING-CUT(H, y): kiểm tra đánh dấu nút cha y, nếu y mất con thứ 2 thì cắt tiếp lên gốc
-static void fib_heap_cascading_cut(FibHeap *h, FibNode *y, HeapMetrics *m) {
-    FibNode *z = y->parent;         // Lấy nút cha z của y
-    while (z != NULL) {             // Chỉ xử lý khi y chưa phải là nút gốc
-        if (!y->mark) {             // Nếu y chưa từng mất con (mark == FALSE)
-            y->mark = 1;            // Đánh dấu y (tô đen) và dừng vòng lặp
-            h->num_marked++;        // Tăng số nút bị đánh dấu m(H) lên 1
-            break;
-        } else {                    // Nếu y đã từng mất con trước đó (mark == TRUE)
-            if (m) m->cascading_cuts++; // Ghi nhận 1 lần cắt dây chuyền
-            fib_heap_cut(h, y, z, m);   // Cắt y khỏi cha z đưa lên danh sách gốc
-            y = z;                      // Tiếp tục kiểm tra ngược lên nút cha z
-            z = y->parent;
-        }
+    /* Bước 1: chuyển MỌI CON của z lên danh sách gốc.
+     * Duyệt đúng z->degree lần và lưu `next` TRƯỚC khi chèn (vì chèn sẽ ghi đè c->right). */
+    FibNode *c = z->child;
+    for (int i = 0, d = z->degree; i < d; i++) {
+        FibNode *next = c->right;
+        c->parent = NULL;
+        c->mark = 0;                                   /* gốc không cần đánh dấu */
+        list_insert(z, c);
+        c = next;
     }
-}
+    z->child = NULL;
+    z->degree = 0;
 
-// Khởi tạo Fibonacci Heap rỗng (MAKE-FIB-HEAP) - O(1)
-FibHeap *fib_heap_create(int capacity, HeapMetrics *m) {
-    FibHeap *h = (FibHeap *)calloc(1, sizeof(FibHeap));
-    if (!h) return NULL;
-    h->nodes_by_v = (FibNode **)calloc((size_t)capacity, sizeof(FibNode *));
-    if (!h->nodes_by_v) {
-        free(h);
-        return NULL;
+    /* Bước 2: gỡ z khỏi danh sách gốc. */
+    if (z->right == z) {                               /* z là nút duy nhất: heap rỗng sau khi lấy */
+        h->min = NULL;
+    } else {
+        FibNode *start = z->right;
+        list_remove(z);
+        h->min = start;                                /* tạm trỏ vào một gốc hợp lệ */
+        consolidate(h);                                /* Bước 3: dọn dẹp, tìm lại min thật sự */
     }
-    h->capacity = capacity;
 
-    if (m) {
-        m->bytes_per_node = sizeof(FibNode);
-        size_t base_mem = sizeof(FibHeap) + (size_t)capacity * sizeof(FibNode *);
-        if (base_mem > m->peak_memory_bytes) {
-            m->peak_memory_bytes = base_mem;
-        }
+    /* Bước 4: trả kết quả và giải phóng nút z. */
+    int32_t v = z->vertex;
+    if (key_out) *key_out = z->key;
+    h->node_of[v] = NULL;
+    h->size--;
+    free(z);
+    stats_free(h->st, sizeof(FibNode));
+    return v;
+}
+
+/* --------------------------------------------------------------------------------------
+ * decrease-key — O(1) khấu hao
+ * -------------------------------------------------------------------------------------- */
+
+/* cut: cắt nút x khỏi danh sách con của cha y và đưa lên danh sách gốc.
+ * `cascading` = 1 nếu đây là lần cắt dây chuyền (chỉ để đếm và ghi vết). */
+static void cut(FibHeap *h, FibNode *x, FibNode *y, int cascading) {
+    if (x->right == x) {                               /* x là con duy nhất của y */
+        y->child = NULL;
+    } else {
+        if (y->child == x) y->child = x->right;        /* y->child không được trỏ vào nút bị cắt */
+        list_remove(x);
     }
-    return h;
-}
-
-// Giải phóng toàn bộ các nút còn lại và cấu trúc quản lý Heap
-void fib_heap_free(FibHeap *h) {
-    if (!h) return;
-    if (h->nodes_by_v) {
-        for (int i = 0; i < h->capacity; i++) {
-            if (h->nodes_by_v[i] != NULL) {
-                free(h->nodes_by_v[i]);
-            }
-        }
-        free(h->nodes_by_v);
-    }
-    free(h);
-}
-
-int fib_heap_is_empty(const FibHeap *h) {
-    return (!h || h->n == 0);
-}
-
-// Tính giá trị hàm thế năng Phi(H) = t(H) + 2 * m(H) theo Slide Bài giảng 9
-int fib_heap_potential(const FibHeap *h) {
-    if (!h) return 0;
-    return h->num_trees + 2 * h->num_marked;
-}
-
-// Thủ tục FIB-HEAP-INSERT(H, x): chèn lười nút mới trực tiếp vào danh sách gốc - O(1)
-FibNode *fib_heap_insert(FibHeap *h, int vertex, double key, HeapMetrics *m) {
-    if (!h || vertex < 0 || vertex >= h->capacity) return NULL;
-    if (m) m->inserts++;
-
-    FibNode *x = (FibNode *)malloc(sizeof(FibNode)); // Cấp phát động 1 nút 48 byte trên Heap RAM
-    if (!x) return NULL;
-    x->key = key;
-    x->vertex = vertex;
-    x->degree = 0;
-    x->mark = 0;
+    y->degree--;
     x->parent = NULL;
-    x->child = NULL;
-    x->left = x;
-    x->right = x;
-
-    h->nodes_by_v[vertex] = x;      // Lưu con trỏ để Decrease-Key truy cập trực tiếp trong O(1)
-
-    if (h->min == NULL) {
-        h->min = x;                 // Heap đang rỗng -> x là gốc nhỏ nhất duy nhất
-    } else {
-        fib_list_insert_before(h->min, x, m); // Nối x vào danh sách gốc
-        if (m) m->key_comparisons++;
-        if (x->key < h->min->key) { // Cập nhật min[H] nếu khóa của x nhỏ hơn
-            h->min = x;
-        }
-    }
-    h->n++;                         // Tăng tổng số nút n(H)
-    h->num_trees++;                 // Tăng số cây gốc t(H)
-
-    if (m) {
-        // Cộng thêm ~16 byte metadata của trình cấp phát động malloc trên hệ thống 64-bit
-        size_t cur_mem = sizeof(FibHeap)
-                       + (size_t)h->capacity * sizeof(FibNode *)
-                       + (size_t)h->n * (sizeof(FibNode) + 16);
-        if (cur_mem > m->peak_memory_bytes) {
-            m->peak_memory_bytes = cur_mem;
-        }
-    }
-    return x;
+    x->mark = 0;                                       /* nút gốc không có đánh dấu */
+    list_insert(h->min, x);                            /* thêm vào danh sách gốc */
+    if (cascading) h->st->n_cascade++; else h->st->n_cut++;
+    if (g_trace)
+        trace_event("{\"ev\":\"%s\",\"v\":%d,\"from\":%d}", cascading ? "cascade" : "cut", x->vertex, y->vertex);
 }
 
-FibNode *fib_heap_minimum(const FibHeap *h) {
-    return h ? h->min : NULL;
+/* cascading_cut: sau khi nút y MẤT một con, xử lý theo quy tắc đánh dấu.
+ *   - y là gốc: không làm gì.
+ *   - y chưa đánh dấu: đánh dấu (nay y đã mất 1 con).
+ *   - y đã đánh dấu: y sắp mất con thứ HAI -> cắt luôn y khỏi cha rồi xét tiếp cha của y.
+ * TẠI SAO cần quy tắc này: nếu cho phép nút mất nhiều con tùy ý, cây có thể thành "cái cột"
+ * rất cao mà ít nút, phá bất đẳng thức "cây bậc k có >= F(k+2) nút" -> bậc không còn O(log n).
+ * Giới hạn "mỗi nút mất tối đa 1 con trước khi bị cắt" giữ được bất đẳng thức đó.
+ * Viết bằng VÒNG LẶP (không đệ quy) vì chuỗi cắt dây chuyền có thể dài. */
+static void cascading_cut(FibHeap *h, FibNode *y) {
+    for (;;) {
+        FibNode *z = y->parent;
+        if (z == NULL) return;                         /* y là gốc */
+        if (!y->mark) {
+            y->mark = 1;
+            if (g_trace) trace_event("{\"ev\":\"mark\",\"v\":%d}", y->vertex);
+            return;
+        }
+        cut(h, y, z, 1);                               /* y đã mất 1 con rồi, lần này là con thứ hai */
+        y = z;                                         /* z vừa mất con y: xét tiếp z */
+    }
 }
 
-// Thủ tục FIB-HEAP-EXTRACT-MIN(H): rút nút nhỏ nhất và hợp nhất cây - O(log V) khấu hao
-int fib_heap_extract_min(FibHeap *h, double *out_key, HeapMetrics *m) {
-    if (!h || h->min == NULL) {
-        if (out_key) *out_key = DIST_INF;
-        return -1;
+void fh_decrease_key(FibHeap *h, int32_t v, dist_t new_key) {
+    FibNode *x = h->node_of[v];
+    if (x == NULL || new_key > x->key) {
+        emit("ERROR", "fh_decrease_key: dinh %d khong o trong heap hoac khoa moi lon hon khoa cu", v);
+        exit(3);
     }
-    if (m) m->extract_mins++;
-
-    FibNode *z = h->min;            // Lấy nút gốc nhỏ nhất z = min[H]
-    int min_v = z->vertex;
-    if (out_key) *out_key = z->key;
-
-    // Đưa từng nút con của z lên danh sách gốc (lưu next_c trước vì con trỏ right sẽ bị đổi!)
-    if (z->child != NULL) {
-        int deg = (int)z->degree;
-        FibNode *c = z->child;
-        for (int i = 0; i < deg; i++) {
-            FibNode *next_c = c->right;
-            fib_add_to_root_list(h, c, m);
-            c = next_c;
-        }
-        z->child = NULL;
-        z->degree = 0;
+    h->st->n_decrease++;
+    x->key = new_key;                                  /* Bước 1: giảm khóa */
+    FibNode *y = x->parent;
+    h->st->n_compare++;
+    if (y != NULL && x->key < y->key) {                /* Bước 2: vi phạm tính chất heap với cha? */
+        cut(h, x, y, 0);                               /*   cắt x ra khỏi cha, đưa lên danh sách gốc */
+        cascading_cut(h, y);                           /*   cha y mất con: xử lý dây chuyền */
     }
-
-    // Gỡ nút z khỏi danh sách gốc
-    FibNode *right_of_z = z->right;
-    fib_list_remove(z, m);
-    h->num_trees--;
-    h->n--;
-    h->nodes_by_v[min_v] = NULL;    // Xóa đăng ký tra cứu của đỉnh đã rút
-
-    if (z == right_of_z || h->n == 0) {
-        h->min = NULL;              // Heap trở thành rỗng
-        h->num_trees = 0;
-    } else {
-        h->min = right_of_z;        // Tạm trỏ min[H] sang gốc kế cận
-        fib_heap_consolidate(h, m); // Gọi hợp nhất các cây cùng bậc và cập nhật min[H] chuẩn
-    }
-
-    free(z);                        // Giải phóng vùng nhớ của nút z đã tách ra
-    return min_v;
+    h->st->n_compare++;
+    if (x->key < h->min->key) h->min = x;              /* Bước 3: x có thể là khóa nhỏ nhất mới */
 }
 
-// Thủ tục FIB-HEAP-DECREASE-KEY(H, v, new_key): giảm khóa nút - O(1) khấu hao
-void fib_heap_decrease_key(FibHeap *h, int vertex, double new_key, HeapMetrics *m) {
-    if (!h || vertex < 0 || vertex >= h->capacity) return;
-    FibNode *x = h->nodes_by_v[vertex];     // Tra cứu trực tiếp nút x trong O(1)
-    if (!x || new_key >= x->key) return;    // Bỏ qua nếu nút không tồn tại hoặc khóa không giảm
+/* --------------------------------------------------------------------------------------
+ * Kiểm tra và ghi vết
+ * -------------------------------------------------------------------------------------- */
 
-    if (m) m->decrease_keys++;              // Đếm 1 lần gọi Decrease-Key
-    x->key = new_key;                       // Gán giá trị khóa mới nhỏ hơn
-    FibNode *y = x->parent;                 // Kiểm tra nút cha y của x
+int fh_check(const FibHeap *h) {
+    if (h->size == 0) return h->min == NULL ? 0 : 1;
+    if (h->min == NULL) return 2;
 
-    if (y != NULL) {                        // Nếu x không phải là nút gốc
-        if (m) m->key_comparisons++;
-        if (x->key < y->key) {              // Vi phạm tính chất Min-Heap với cha y
-            fib_heap_cut(h, x, y, m);       // Cắt x khỏi y đưa lên danh sách gốc
-            fib_heap_cascading_cut(h, y, m);// Kiểm tra cắt dây chuyền ngược lên tổ tiên của y
+    /* Duyệt toàn bộ rừng bằng ngăn xếp tự quản (không đệ quy). */
+    FibNode **stack = xmalloc((size_t)h->size * sizeof(FibNode *), "fh_check stack");
+    int32_t top = 0, seen = 0, err = 0;
+
+    FibNode *r = h->min;                               /* các gốc */
+    do {
+        if (r->left->right != r || r->right->left != r) err = 3;
+        if (r->parent != NULL) err = 4;
+        if (r->key < h->min->key) err = 5;             /* min phải nhỏ nhất trong các gốc */
+        if (top >= h->size) { err = 6; break; }
+        stack[top++] = r;
+        r = r->right;
+    } while (r != h->min && !err);
+
+    while (top > 0 && !err) {
+        FibNode *x = stack[--top];
+        seen++;
+        if (h->node_of[x->vertex] != x) { err = 7; break; }
+        int cnt = 0;
+        if (x->child) {
+            FibNode *c = x->child;
+            do {
+                if (c->parent != x) err = 8;
+                if (c->key < x->key) err = 9;          /* tính chất heap */
+                if (c->left->right != c || c->right->left != c) err = 10;
+                cnt++;
+                if (top >= h->size) { err = 6; break; }
+                stack[top++] = c;
+                c = c->right;
+            } while (c != x->child && !err);
         }
+        if (!err && cnt != x->degree) err = 11;        /* degree = số con thực tế */
     }
+    if (!err && seen != h->size) err = 12;             /* tổng số nút = size */
+    free(stack);
+    return err;
+}
 
-    if (h->min != NULL) {                   // Cập nhật con trỏ min[H] nếu x trở thành nhỏ nhất
-        if (m) m->key_comparisons++;
-        if (x->key < h->min->key) {
-            h->min = x;
-        }
+/* In một cây dạng JSON (đệ quy: chỉ dùng cho đồ thị nhỏ khi trace). */
+static void snapshot_tree(const FibNode *x, FILE *f) {
+    fprintf(f, "{\"v\":%d,\"key\":%lld,\"mark\":%d,\"children\":[", x->vertex, (long long)x->key, x->mark);
+    if (x->child) {
+        const FibNode *c = x->child;
+        do {
+            if (c != x->child) fputc(',', f);
+            snapshot_tree(c, f);
+            c = c->right;
+        } while (c != x->child);
     }
+    fprintf(f, "]}");
+}
+
+void fh_snapshot_json(const FibHeap *h, FILE *f) {
+    fprintf(f, "{\"type\":\"fib\",\"min\":%d,\"roots\":[", h->min ? h->min->vertex : -1);
+    if (h->min) {
+        const FibNode *r = h->min;
+        do {
+            if (r != h->min) fputc(',', f);
+            snapshot_tree(r, f);
+            r = r->right;
+        } while (r != h->min);
+    }
+    fprintf(f, "]}");
 }

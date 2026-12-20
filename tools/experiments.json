@@ -1,0 +1,41 @@
+[
+ {"tag": "E2_thua_N50k",   "type": "geo", "n": 50000,   "m": 100000,   "runs": 100, "regen": 1},
+ {"tag": "E2_thua_N100k",  "type": "geo", "n": 100000,  "m": 200000,   "runs": 100, "regen": 1},
+ {"tag": "E2_thua_N200k",  "type": "geo", "n": 200000,  "m": 400000,   "runs": 100, "regen": 1},
+ {"tag": "E2_thua_N500k",  "type": "geo", "n": 500000,  "m": 1000000,  "runs": 100, "regen": 1},
+ {"tag": "E2_thua_N1M",    "type": "geo", "n": 1000000, "m": 2000000,  "runs": 100, "regen": 1},
+ {"tag": "E2_thua_N2M",    "type": "geo", "n": 2000000, "m": 4000000,  "runs": 100, "regen": 1},
+
+ {"tag": "E3_N50k_d4",     "type": "geo", "n": 50000,  "m": 100000,    "runs": 100, "regen": 1},
+ {"tag": "E3_N50k_d16",    "type": "geo", "n": 50000,  "m": 400000,    "runs": 100, "regen": 1},
+ {"tag": "E3_N50k_d64",    "type": "geo", "n": 50000,  "m": 1600000,   "runs": 100, "regen": 1},
+ {"tag": "E3_N50k_d256",   "type": "geo", "n": 50000,  "m": 6400000,   "runs": 100, "regen": 1},
+ {"tag": "E3_N50k_d1024",  "type": "geo", "n": 50000,  "m": 25600000,  "runs": 100, "regen": 1},
+ {"tag": "E3_N50k_d4000",  "type": "geo", "n": 50000,  "m": 100000000, "runs": 100, "regen": 1},
+ {"tag": "E3_N200k_d4",    "type": "geo", "n": 200000, "m": 400000,    "runs": 100, "regen": 1},
+ {"tag": "E3_N200k_d16",   "type": "geo", "n": 200000, "m": 1600000,   "runs": 100, "regen": 1},
+ {"tag": "E3_N200k_d64",   "type": "geo", "n": 200000, "m": 6400000,   "runs": 100, "regen": 1},
+ {"tag": "E3_N200k_d256",  "type": "geo", "n": 200000, "m": 25600000,  "runs": 100, "regen": 1},
+ {"tag": "E3_N200k_d1000", "type": "geo", "n": 200000, "m": 100000000, "runs": 100, "regen": 1},
+
+ {"tag": "E4_adv_n1000",   "type": "adv", "n": 1000,  "runs": 100},
+ {"tag": "E4_adv_n2000",   "type": "adv", "n": 2000,  "runs": 100},
+ {"tag": "E4_adv_n4000",   "type": "adv", "n": 4000,  "runs": 100},
+ {"tag": "E4_adv_n8000",   "type": "adv", "n": 8000,  "runs": 100},
+ {"tag": "E4_adv_n14000",  "type": "adv", "n": 14000, "runs": 100},
+
+ {"tag": "E5_band_k10",    "type": "band", "n": 100000, "k": 10,   "runs": 100},
+ {"tag": "E5_band_k100",   "type": "band", "n": 100000, "k": 100,  "runs": 100},
+ {"tag": "E5_band_k300",   "type": "band", "n": 100000, "k": 300,  "runs": 100},
+ {"tag": "E5_band_k1000",  "type": "band", "n": 100000, "k": 1000, "runs": 100},
+
+ {"tag": "E6_openflights", "type": "file", "input": "resources/openflights_3188.txt",       "runs": 100},
+ {"tag": "E6_road_NY",     "type": "file", "input": "resources/road-NY_264346.txt",         "runs": 100},
+ {"tag": "E6_road_COL",    "type": "file", "input": "resources/road-COL_435666.txt",        "runs": 100},
+ {"tag": "E6_road_CAL",    "type": "file", "input": "resources/road-CAL_1890815.txt",       "runs": 100},
+ {"tag": "E6_road_LKS",    "type": "file", "input": "resources/road-LKS_2758119.txt",       "runs": 100},
+ {"tag": "E6_road_E",      "type": "file", "input": "resources/road-E_3598623.txt",         "runs": 100},
+ {"tag": "E6_road_W",      "type": "file", "input": "resources/road-W_6262104.txt",         "runs": 100},
+ {"tag": "E6_road_CTR",    "type": "file", "input": "resources/road-CTR_14081816.txt",      "runs": 100},
+ {"tag": "E6_road_USA",    "type": "file", "input": "resources/road-USA_23947347.txt",      "runs": 100}
+]

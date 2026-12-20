@@ -1,32 +1,35 @@
-% !TeX program = xelatex
-% Báo cáo bài tập lớn môn Cấu trúc dữ liệu và thuật toán nâng cao.
-% Biên dịch bằng XeLaTeX (chạy 2 lần hoặc dùng latexmk -xelatex main.tex).
-\documentclass[12pt,a4paper,twoside]{report}
+% Báo cáo bài tập lớn: So sánh Binary Heap và Fibonacci Heap trong thuật toán Dijkstra.
+% Biên dịch bằng XeLaTeX (chạy 2 lần để có mục lục và tham chiếu).
+\documentclass[12pt,a4paper]{report}
 
 \usepackage{fontspec}
 \setmainfont{texgyretermes}[Extension=.otf, UprightFont=*-regular, BoldFont=*-bold, ItalicFont=*-italic, BoldItalicFont=*-bolditalic]
-\setmonofont{texgyrecursor}[Extension=.otf, UprightFont=*-regular, BoldFont=*-bold, ItalicFont=*-italic, BoldItalicFont=*-bolditalic, Scale=0.82, UprightFeatures={FakeBold=1.15}]
-\usepackage[inner=3cm,outer=2cm,top=2.5cm,bottom=2.5cm]{geometry}
-\raggedbottom
+% Phông đơn cách có đủ ký tự tiếng Việt (DejaVu Sans Mono thiếu ả, ấ, ầ...): TeX Gyre Cursor
+\setmonofont{texgyrecursor}[Extension=.otf, UprightFont=*-regular, BoldFont=*-bold, ItalicFont=*-italic, BoldItalicFont=*-bolditalic, Scale=0.88]
+\usepackage[left=3cm,right=2cm,top=2.5cm,bottom=2.5cm]{geometry}
 \usepackage{setspace}
-\onehalfspacing
+\setstretch{1.08}
 \usepackage{indentfirst}
-\usepackage{amsmath,amssymb}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{float}
 \usepackage{graphicx}
 \usepackage{xcolor}
 \usepackage{array,booktabs,longtable,tabularx,multirow}
 \usepackage{caption}
-\usepackage{float}
 \usepackage{enumitem}
 \setlist{nosep, leftmargin=1.2cm}
 \usepackage{fancyvrb}
 \usepackage{fvextra}
 \usepackage{tikz}
-\usetikzlibrary{positioning,arrows.meta,fit,backgrounds,decorations.pathreplacing}
+\usetikzlibrary{positioning,arrows.meta,fit,backgrounds,trees,shapes,calc}
 \usepackage{pgfplots}
 \pgfplotsset{compat=1.17}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage[most]{tcolorbox}
 \usepackage[hidelinks]{hyperref}
 
+% Tên tiếng Việt cho các mục tự sinh
 \renewcommand{\contentsname}{MỤC LỤC}
 \renewcommand{\listfigurename}{DANH MỤC HÌNH}
 \renewcommand{\listtablename}{DANH MỤC BẢNG}
@@ -35,50 +38,75 @@
 \renewcommand{\figurename}{Hình}
 \renewcommand{\tablename}{Bảng}
 \renewcommand{\bibname}{TÀI LIỆU THAM KHẢO}
+\floatname{algorithm}{Thuật toán}
+\renewcommand{\listalgorithmname}{DANH MỤC THUẬT TOÁN}
+\renewcommand{\proofname}{Chứng minh}
+\algrenewcommand\algorithmicrequire{\textbf{Đầu vào:}}
+\algrenewcommand\algorithmicensure{\textbf{Đầu ra:}}
 
-\NewDocumentCommand{\code}{m}{\texttt{\detokenize{#1}}}
+% Định lý, bổ đề, ví dụ
+\theoremstyle{plain}
+\newtheorem{dinhly}{Định lý}[chapter]
+\newtheorem{bode}[dinhly]{Bổ đề}
+\newtheorem{menhde}[dinhly]{Mệnh đề}
+\newtheorem{hequa}[dinhly]{Hệ quả}
+\theoremstyle{definition}
+\newtheorem{dinhnghia}[dinhly]{Định nghĩa}
+\newtheorem{vidu}[dinhly]{Ví dụ}
+
+% Hộp "Ghi nhớ" tóm tắt cuối mỗi mục lớn; dòng "Ý tưởng chứng minh" trước mỗi chứng minh
+\newtcolorbox{ghinho}{colback=blue!4!white,colframe=blue!55!black,fonttitle=\bfseries,title={Ghi nhớ},left=4pt,right=4pt,top=3pt,bottom=3pt,breakable}
+\newcommand{\ytuong}[1]{\par\noindent\textit{Ý tưởng chứng minh: #1}\par\smallskip}
+
+\newcommand{\code}[1]{\texttt{\detokenize{#1}}}
 \newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
 \newcolumntype{Y}{>{\raggedright\arraybackslash}X}
 \DefineVerbatimEnvironment{lenh}{Verbatim}{fontsize=\footnotesize, frame=single, breaklines=true, breakanywhere=true}
-\newcommand{\tepma}[1]{\VerbatimInput[fontsize=\scriptsize, frame=single, numbers=left, xleftmargin=8mm, breaklines=true, breakanywhere=true, tabsize=4]{#1}}
+\newcommand{\tepma}[1]{\VerbatimInput[fontsize=\scriptsize, frame=single, numbers=left, breaklines=true, breakanywhere=true, tabsize=4]{#1}}
 \emergencystretch=3em
+\graphicspath{{images/}}
+
+% Màu thống nhất cho ba heap trong mọi biểu đồ (giống giao diện phần mềm)
+\definecolor{mauBH}{HTML}{1F77B4}
+\definecolor{mauFH}{HTML}{FF7F0E}
+\definecolor{mauFHP}{HTML}{2CA02C}
+\input{figures/styles}
+
+% ====== THÔNG TIN CẦN ĐIỀN ======
+\newcommand{\lop}{Cao học K38A}
+\newcommand{\giangvien}{Đại tá, TS Phạm Văn Việt}
 
 \begin{document}
 
 \begin{titlepage}
-\begin{tikzpicture}[remember picture, overlay]
-  \draw[line width=2.2pt]
-    ([xshift=2cm, yshift=-1.5cm]current page.north west) rectangle
-    ([xshift=-1cm, yshift=1.5cm]current page.south east);
-  \draw[line width=0.7pt]
-    ([xshift=2.15cm, yshift=-1.65cm]current page.north west) rectangle
-    ([xshift=-1.15cm, yshift=1.65cm]current page.south east);
-\end{tikzpicture}%
+\begin{tikzpicture}[remember picture,overlay]
+  \draw[line width=1.6pt] ([xshift=1.6cm,yshift=-1.6cm]current page.north west) rectangle ([xshift=-1.6cm,yshift=1.6cm]current page.south east);
+  \draw[line width=0.5pt] ([xshift=1.85cm,yshift=-1.85cm]current page.north west) rectangle ([xshift=-1.85cm,yshift=1.85cm]current page.south east);
+\end{tikzpicture}
 \centering
 {\bfseries HỌC VIỆN KỸ THUẬT QUÂN SỰ\\ VIỆN CÔNG NGHỆ THÔNG TIN VÀ TRUYỀN THÔNG\par}
-\vspace{0.9cm}
-\includegraphics[width=3.6cm]{images/logo.png}\par
-\vspace{1.0cm}
+\vspace{1cm}
+\includegraphics[width=3.8cm]{logo.png}\par
+\vspace{1.2cm}
 {\Large\bfseries BÁO CÁO BÀI TẬP LỚN\par}
 {\large Học phần: Cấu trúc dữ liệu và thuật toán nâng cao\par}
-\vspace{1.0cm}
+\vspace{1.2cm}
 {\large Đề tài:\par}
-\vspace{0.25cm}
-{\LARGE\bfseries SO SÁNH HIỆU QUẢ CỦA BINARY HEAP VÀ FIBONACCI HEAP TRONG BÀI TOÁN TÌM ĐƯỜNG ĐI NGẮN NHẤT VỚI CÁC MẬT ĐỘ CẠNH KHÁC NHAU\par}
-\vspace{1.4cm}
+\vspace{0.3cm}
+{\fontsize{14}{20}\selectfont\bfseries SO SÁNH HIỆU QUẢ CỦA BINARY HEAP VÀ FIBONACCI HEAP\\ TRONG TÌM ĐƯỜNG ĐI NGẮN NHẤT Ở CÁC ĐỒ THỊ\\ CÓ MẬT ĐỘ CẠNH KHÁC NHAU\par}
+\vspace{1.5cm}
 \begin{tabular}{ll}
-Nhóm thực hiện: & \textbf{Nhóm 12} -- Lớp Cao học K38A \\
-Thành viên: & Nguyễn Ngọc Tân \\
-            & Lê Đình Quang \\
-            & Huỳnh Đăng Linh \\
-            & Nguyễn Quách Cơ (Nghiên cứu sinh) \\
-Giảng viên hướng dẫn: & TS. Nguyễn Mạnh Hùng \\
+Nhóm: & 12 \\
+Học viên: & Nguyễn Ngọc Tân \\
+          & Lê Đình Quang \\
+          & Huỳnh Đăng Linh \\
+          & Nguyễn Quách Cơ (Nghiên cứu sinh) \\
+Lớp: & \lop \\
+Giảng viên: & \giangvien \\
 \end{tabular}
 \vfill
 {\bfseries HÀ NỘI, 2026\par}
 \end{titlepage}
-
-\null\thispagestyle{empty}\newpage
 
 \pagenumbering{roman}
 \tableofcontents
@@ -87,26 +115,29 @@ Giảng viên hướng dẫn: & TS. Nguyễn Mạnh Hùng \\
 
 \chapter*{DANH MỤC TỪ VIẾT TẮT}
 \addcontentsline{toc}{chapter}{DANH MỤC TỪ VIẾT TẮT}
-\noindent\begin{tabularx}{\textwidth}{lY}
+\begin{tabularx}{\textwidth}{lY}
 \toprule
 Từ viết tắt & Ý nghĩa \\
 \midrule
-SSSP & Single-Source Shortest Path -- bài toán tìm đường đi ngắn nhất từ một đỉnh nguồn \\
-PQ & Priority Queue -- hàng đợi ưu tiên \\
-CLRS & Cormen, Leiserson, Rivest, Stein -- giáo trình \emph{Introduction to Algorithms} \\
-CLI & Command-Line Interface -- giao diện dòng lệnh \\
-JSON & JavaScript Object Notation -- định dạng dữ liệu trao đổi cấu trúc nhẹ \\
-CPU Cache & Bộ nhớ đệm tốc độ cao (L1/L2/L3) nằm trong bộ xử lý trung tâm \\
+SSSP & Single-Source Shortest Paths -- đường đi ngắn nhất từ một đỉnh nguồn \\
+BH & Binary Heap -- đống nhị phân \\
+FH & Fibonacci Heap (cài đặt dùng con trỏ) -- đống Fibonacci \\
+FHP & Fibonacci Heap pool (cài đặt dùng chỉ số 32-bit trong mảng liên tục) \\
+CSR & Compressed Sparse Row -- biểu diễn đồ thị dạng mảng nén theo hàng \\
+CI95 & Khoảng tin cậy 95\% của giá trị trung bình \\
+DIMACS & Trung tâm Rutgers về Toán rời rạc và Khoa học máy tính lý thuyết; đơn vị tổ chức các cuộc thi cài đặt thuật toán (Implementation Challenge) \\
+TIGER/Line & Dữ liệu bản đồ đường phố của Cục Điều tra Dân số Hoa Kỳ \\
+GUI & Graphical User Interface -- giao diện đồ họa \\
 \bottomrule
 \end{tabularx}
 
 \clearpage
-{\pagestyle{empty}\cleardoublepage}
 \pagenumbering{arabic}
 \input{chapters/mo_dau}
 \input{chapters/chuong1}
 \input{chapters/chuong2}
 \input{chapters/chuong3}
+\input{chapters/chuong4}
 \input{chapters/ket_luan}
 \input{chapters/tai_lieu}
 \input{chapters/phu_luc}

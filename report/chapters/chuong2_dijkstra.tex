@@ -1,0 +1,177 @@
+% Đồ thị, cách biểu diễn và thuật toán Dijkstra (được \input từ chuong2.tex)
+
+\section{Đồ thị và cách biểu diễn}\label{sec:do-thi}
+
+\subsection{Một số khái niệm}
+Một \emph{đồ thị vô hướng có trọng số} $G=(V,E,w)$ gồm tập $n=|V|$ đỉnh, tập $m=|E|$ cạnh, và hàm trọng số $w:E\to\mathbb{N}$ gán cho mỗi cạnh $\{u,v\}$ một số nguyên không âm $w(u,v)$ (độ dài đoạn đường, khoảng cách bay...). \emph{Bậc} của một đỉnh là số cạnh nối với nó. \emph{Bậc trung bình} là $2m/n$, vì mỗi cạnh được tính cho cả hai đầu mút. \emph{Mật độ} của đồ thị là tỉ lệ giữa số cạnh có thật và số cạnh tối đa có thể có:
+\[
+\rho=\frac{m}{n(n-1)/2}=\frac{2m}{n(n-1)}.
+\]
+Ta nói đồ thị \emph{thưa} khi $m=O(n)$ (bậc trung bình là một hằng số nhỏ) và \emph{dày} khi $m=\Theta(n^2)$ (mỗi đỉnh nối với một tỉ lệ đáng kể các đỉnh còn lại). Mạng đường bộ nước Mỹ trong bộ dữ liệu của bài tập có bậc trung bình chỉ khoảng $2{,}4$ (tức $m\approx1{,}2n$): rất thưa. Ngược lại, đồ thị đầy đủ có $\rho=1$.
+
+\subsection{Ba cách lưu trữ đồ thị}
+\begin{description}
+  \item[Ma trận kề] là bảng $n\times n$ mà ô $(u,v)$ chứa trọng số cạnh $\{u,v\}$. Kiểm tra một cạnh nhanh ($O(1)$) nhưng luôn tốn $n^2$ ô, bất kể đồ thị có bao nhiêu cạnh. Với đồ thị đường bộ nước Mỹ ($n\approx2{,}4\cdot10^7$), $n^2\approx5{,}7\cdot10^{14}$ ô: ngay cả khi mỗi ô chỉ cần 1 bit cũng tốn khoảng 72 terabyte.
+  \item[Danh sách kề] lưu cho mỗi đỉnh một danh sách các đỉnh kề. Tốn $O(n+m)$ bộ nhớ nhưng nếu mỗi danh sách là một cấu trúc riêng (nhiều lần cấp phát bộ nhớ), dữ liệu nằm rải rác trong bộ nhớ nên duyệt chậm vì bộ nhớ đệm (cache) hoạt động kém.
+  \item[CSR (Compressed Sparse Row)] là danh sách kề được ``nén'' vào ba mảng liên tục: \code{offset} có $n+1$ phần tử, \code{adj} và \code{w} có $2m$ phần tử (mỗi cạnh vô hướng được lưu thành hai cung). Các cung xuất phát từ đỉnh $u$ nằm liền nhau ở vị trí $\code{offset}[u]$ đến $\code{offset}[u+1]-1$. Bộ nhớ chỉ khoảng 12 byte mỗi cung cộng 8 byte mỗi đỉnh, và duyệt các đỉnh kề là đọc một đoạn mảng liên tục.
+\end{description}
+Báo cáo này dùng \textbf{CSR} cho mọi đồ thị. Với đồ thị đường bộ nước Mỹ, phần CSR chiếm khoảng 843 MiB (đo được bằng chương trình), trong khi ma trận kề là không thể.
+
+\begin{vidu}[CSR của đồ thị giáo trình]
+Đồ thị trong Hình~\ref{fig:dijkstra-chay-tay} có 6 đỉnh, đánh số $1,\dots,6$ (trong chương trình là chỉ số $0,\dots,5$). CSR của nó là
+\begin{center}
+\small
+\begin{tabular}{r|cccccccccccccccccc}
+chỉ số cung & 0&1&2&3&4&5&6&7&8&9&10&11&12&13&14&15&16&17\\\hline
+\code{adj} (đỉnh kề, theo tên) & 2&3&1&3&4&1&2&4&5&2&3&5&6&3&4&6&4&5\\
+\code{w} (trọng số) & 5&2&5&1&5&2&1&9&11&5&9&2&8&11&2&3&8&3
+\end{tabular}
+
+\medskip
+\code{offset} $=[0,2,5,9,13,16,18]$: cung của đỉnh 3 nằm ở vị trí 5 đến 8, tức đỉnh 3 kề với $1,2,4,5$.
+\end{center}
+\end{vidu}
+
+\section{Thuật toán Dijkstra}
+
+\subsection{Ý tưởng}
+Hình dung một vệt dầu loang đều từ nguồn $s$ theo mọi con đường với tốc độ như nhau: đỉnh nào gần $s$ nhất sẽ bị loang tới trước. Dijkstra mô phỏng đúng điều đó bằng cách lặp lại: \emph{chọn đỉnh chưa được chốt có khoảng cách tạm thời nhỏ nhất, chốt nó, rồi dùng nó để cập nhật khoảng cách của các đỉnh kề}. Lập luận ở Mục~\ref{sec:dung-dan} cho thấy, nhờ trọng số không âm, khoảng cách của đỉnh vừa chốt chắc chắn là ngắn nhất, nên không bao giờ phải xét lại nó.
+
+Mỗi đỉnh ở một trong ba trạng thái: \emph{chưa gặp} (chưa biết đường tới), \emph{trong heap} (đã biết một đường tới, khoảng cách tạm thời còn có thể giảm), \emph{đã chốt} (khoảng cách là ngắn nhất, không đổi nữa).
+
+\subsection{Mã giả}
+Hàng đợi ưu tiên $Q$ lưu các đỉnh ``trong heap'' cùng khoảng cách tạm thời làm khóa, với ba thao tác: \textsc{Insert}$(Q,v,k)$ thêm đỉnh $v$ với khóa $k$; \textsc{ExtractMin}$(Q)$ lấy ra đỉnh có khóa nhỏ nhất; \textsc{DecreaseKey}$(Q,v,k)$ giảm khóa của $v$ xuống $k$.
+
+\begin{algorithm}[!t]
+\caption{Dijkstra với hàng đợi ưu tiên $Q$}
+\label{alg:dijkstra}
+\begin{algorithmic}[1]
+\Require Đồ thị $G=(V,E,w)$ với $w\ge 0$, đỉnh nguồn $s$
+\Ensure $d[v]=\delta(s,v)$ và $\pi[v]$ với mọi $v$
+\For{mỗi đỉnh $v\in V$}\label{l:init}
+  \State $d[v]\gets\infty$;\quad $\pi[v]\gets\textsc{nil}$;\quad $tt[v]\gets$ \emph{chưa gặp}
+\EndFor
+\State $d[s]\gets0$;\quad $tt[s]\gets$ \emph{trong heap};\quad \Call{Insert}{$Q,s,0$}\label{l:src}
+\While{$Q\neq\emptyset$}\label{l:while}
+  \State $u\gets$ \Call{ExtractMin}{$Q$};\quad $tt[u]\gets$ \emph{đã chốt}\label{l:extract}
+  \For{mỗi cạnh $\{u,v\}$ có trọng số $w(u,v)$}\label{l:for}
+    \If{$tt[v]=$ \emph{đã chốt}}\label{l:skip}
+      \State \textbf{tiếp tục} với cạnh kế tiếp
+    \EndIf
+    \If{$d[u]+w(u,v)<d[v]$}\label{l:relax}
+      \State $d[v]\gets d[u]+w(u,v)$;\quad $\pi[v]\gets u$
+      \If{$tt[v]=$ \emph{chưa gặp}}\label{l:insert}
+        \State $tt[v]\gets$ \emph{trong heap};\quad \Call{Insert}{$Q,v,d[v]$}
+      \Else
+        \State \Call{DecreaseKey}{$Q,v,d[v]$}\label{l:decrease}
+      \EndIf
+    \EndIf
+  \EndFor
+\EndWhile
+\end{algorithmic}
+\end{algorithm}
+
+\paragraph{Giải thích từng bước.}
+\begin{itemize}
+  \item \emph{Dòng~\ref{l:init}:} ban đầu ta chưa biết đường tới đỉnh nào ngoài nguồn, nên mọi khoảng cách là $\infty$.
+  \item \emph{Dòng~\ref{l:src}:} nguồn cách chính nó $0$; đưa nó vào heap để bắt đầu lan ra.
+  \item \emph{Dòng~\ref{l:extract}:} đỉnh $u$ có khóa nhỏ nhất trong heap được chốt. Đây là bước ``chọn tham lam'': ta tin khoảng cách của $u$ đã tối ưu (Định lý~\ref{thm:dijkstra}).
+  \item \emph{Dòng~\ref{l:skip}:} đỉnh đã chốt đã có khoảng cách tối ưu, không thể cải thiện nên bỏ qua.
+  \item \emph{Dòng~\ref{l:relax}:} đây là phép \textbf{nới lỏng} (relax): nếu đi qua $u$ tới $v$ ngắn hơn đường đang biết thì cập nhật. Đây là nơi duy nhất khoảng cách bị thay đổi.
+  \item \emph{Dòng~\ref{l:insert}--\ref{l:decrease}:} nếu $v$ chưa từng được gặp thì \emph{chèn} vào heap; nếu đã ở trong heap thì khóa của nó phải \emph{giảm}, đó là thao tác \textsc{DecreaseKey}.
+\end{itemize}
+Lưu ý về cách cài: ta chèn mỗi đỉnh vào heap \emph{khi gặp lần đầu}, thay vì chèn sẵn cả $n$ đỉnh với khóa $\infty$. Cách làm này phổ biến trong thực tế, giữ heap nhỏ (chỉ chứa các đỉnh ``biên''), và làm cho mỗi lần nới lỏng thành công rõ ràng là \emph{hoặc} một lần chèn \emph{hoặc} một lần giảm khóa, giúp việc đếm thao tác trong thực nghiệm có ý nghĩa rõ ràng.
+
+\subsection{Chạy tay trên đồ thị giáo trình}
+Đồ thị gồm 6 đỉnh, 9 cạnh: $1\!-\!2{:}5$, $1\!-\!3{:}2$, $2\!-\!3{:}1$, $2\!-\!4{:}5$, $3\!-\!4{:}9$, $3\!-\!5{:}11$, $4\!-\!5{:}2$, $4\!-\!6{:}8$, $5\!-\!6{:}3$ (bài giảng \emph{Ứng dụng đống Fibonacci}), nguồn là đỉnh 1. Bảng~\ref{tab:chay-tay} ghi trạng thái sau mỗi lần chốt đỉnh và Hình~\ref{fig:dijkstra-chay-tay} minh họa các bước (hình sinh tự động từ chính chương trình C).
+
+\begin{table}[!t]
+\centering
+\caption{Dijkstra trên đồ thị giáo trình, nguồn là đỉnh 1. Khoảng cách tạm thời $d$ của các đỉnh $(1,2,3,4,5,6)$ sau khi chốt đỉnh ở cột đầu và nới lỏng các cạnh của nó.}
+\label{tab:chay-tay}
+\small
+\begin{tabular}{llc}
+\toprule
+Đỉnh được chốt & Cạnh được nới lỏng thành công & $d=(d_1,\dots,d_6)$ \\
+\midrule
+(khởi tạo) & -- & $(0,\infty,\infty,\infty,\infty,\infty)$ \\
+1 ($d=0$) & $d_2=5$, $d_3=2$ & $(0,5,2,\infty,\infty,\infty)$ \\
+3 ($d=2$) & $d_2=2+1=3$ (giảm từ 5), $d_4=2+9=11$, $d_5=2+11=13$ & $(0,3,2,11,13,\infty)$ \\
+2 ($d=3$) & $d_4=3+5=8$ (giảm từ 11) & $(0,3,2,8,13,\infty)$ \\
+4 ($d=8$) & $d_5=8+2=10$ (giảm từ 13), $d_6=8+8=16$ & $(0,3,2,8,10,16)$ \\
+5 ($d=10$) & $d_6=10+3=13$ (giảm từ 16) & $(0,3,2,8,10,13)$ \\
+6 ($d=13$) & -- & $(0,3,2,8,10,13)$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[!t]
+\centering
+\begin{minipage}{0.48\textwidth}\centering\resizebox{\linewidth}{!}{\input{figures/gt_g_step1.tex}}\\ {\small (a) Khởi tạo: chèn nguồn}\end{minipage}\hfill
+\begin{minipage}{0.48\textwidth}\centering\resizebox{\linewidth}{!}{\input{figures/gt_g_step4.tex}}\\ {\small (b) Chốt đỉnh 1, cập nhật đỉnh 2, 3}\end{minipage}\\[6pt]
+\begin{minipage}{0.48\textwidth}\centering\resizebox{\linewidth}{!}{\input{figures/gt_g_step8.tex}}\\ {\small (c) Chốt đỉnh 3: đỉnh 2 giảm từ 5 xuống 3}\end{minipage}\hfill
+\begin{minipage}{0.48\textwidth}\centering\resizebox{\linewidth}{!}{\input{figures/gt_g_step10.tex}}\\ {\small (d) Chốt đỉnh 2: đỉnh 4 giảm từ 11 xuống 8}\end{minipage}\\[6pt]
+\begin{minipage}{0.48\textwidth}\centering\resizebox{\linewidth}{!}{\input{figures/gt_g_step13.tex}}\\ {\small (e) Chốt đỉnh 4: đỉnh 5 còn 10, đỉnh 6 là 16}\end{minipage}\hfill
+\begin{minipage}{0.48\textwidth}\centering\resizebox{\linewidth}{!}{\input{figures/gt_g_step16.tex}}\\ {\small (f) Kết thúc: $d=(0,3,2,8,10,13)$}\end{minipage}
+\caption{Các bước của Dijkstra trên đồ thị giáo trình. Đỉnh trắng: chưa gặp; vàng: đang trong heap; xanh lá: đã chốt. Cạnh xanh đậm thuộc cây đường đi ngắn nhất; cạnh cam là cạnh vừa xét. Nhãn $d$ cạnh mỗi đỉnh là khoảng cách tạm thời.}
+\label{fig:dijkstra-chay-tay}
+\end{figure}
+
+Đường đi ngắn nhất từ đỉnh 1 đến đỉnh 6 là $1\to3\to2\to4\to5\to6$ với độ dài $2+1+5+2+3=13$, đúng với kết quả trong bài giảng.
+
+\subsection{Tính đúng đắn}\label{sec:dung-dan}
+\begin{bode}[Cận trên]\label{lem:upper}
+Tại mọi thời điểm, $d[v]\ge\delta(s,v)$ với mọi đỉnh $v$.
+\end{bode}
+\begin{proof}
+\ytuong{khoảng cách tạm thời luôn là độ dài của một đường đi có thật, mà đường đi có thật thì không thể ngắn hơn đường đi ngắn nhất.}
+Lúc đầu $d[s]=0=\delta(s,s)$ và các đỉnh khác là $\infty$. Mỗi lần nới lỏng đặt $d[v]=d[u]+w(u,v)$, mà theo quy nạp $d[u]$ là độ dài của một đường đi thật từ $s$ đến $u$, nên $d[v]$ là độ dài của một đường đi thật từ $s$ đến $v$. Đường đi thật không thể ngắn hơn đường đi ngắn nhất.
+\end{proof}
+
+\begin{dinhly}[Tính đúng đắn của Dijkstra]\label{thm:dijkstra}
+Nếu mọi trọng số không âm, thì tại thời điểm một đỉnh $u$ được chốt, $d[u]=\delta(s,u)$; do đó khi thuật toán kết thúc $d[v]=\delta(s,v)$ với mọi $v$ đến được từ $s$.
+\end{dinhly}
+\begin{proof}
+\ytuong{giả sử có đỉnh được chốt sai, xét đỉnh đầu tiên như vậy; dọc đường đi ngắn nhất thật đến nó tìm ra một đỉnh trong heap có khoảng cách đã đúng và không lớn hơn, dẫn đến mâu thuẫn.}
+Giả sử trái lại và gọi $u$ là đỉnh \emph{đầu tiên} được chốt mà $d[u]>\delta(s,u)$. Ta có $u\neq s$ vì $d[s]=0$. Vì $d[u]$ hữu hạn, $u$ đến được từ $s$; gọi $P$ là một đường đi ngắn nhất từ $s$ đến $u$. Tại thời điểm ngay trước khi $u$ được chốt, gọi $y$ là đỉnh \emph{đầu tiên} trên $P$ chưa được chốt ($y$ tồn tại vì $u$ chưa chốt; có thể $y=u$) và $x$ là đỉnh đứng ngay trước $y$ trên $P$ ($x$ đã chốt, vì $s$ đã chốt).
+Vì $x$ được chốt trước $u$ nên $d[x]=\delta(s,x)$ (do $u$ là đỉnh chốt sai đầu tiên). Khi chốt $x$, cạnh $\{x,y\}$ đã được nới lỏng nên
+\[
+d[y]\le d[x]+w(x,y)=\delta(s,x)+w(x,y)=\delta(s,y),
+\]
+đẳng thức cuối do mọi đoạn đầu của đường đi ngắn nhất cũng là đường đi ngắn nhất. Kết hợp với Bổ đề~\ref{lem:upper} ta được $d[y]=\delta(s,y)$. Vì $P$ đi từ $y$ đến $u$ qua các cạnh có trọng số không âm, $\delta(s,y)\le\delta(s,u)$. Cuối cùng, $u$ được chọn trong khi $y$ cũng đang chờ nên $d[u]\le d[y]$. Vậy
+\[
+d[u]\le d[y]=\delta(s,y)\le\delta(s,u)\le d[u],
+\]
+suy ra $d[u]=\delta(s,u)$, mâu thuẫn với giả thiết.
+\end{proof}
+
+\begin{vidu}[Vì sao cần trọng số không âm]
+Xét đồ thị \emph{có hướng} với cung $s\to a$ có trọng số $1$, $s\to b$ có trọng số $3$ và $b\to a$ có trọng số $-5$. Dijkstra chốt $s$, rồi chốt $a$ với $d[a]=1$ (nhỏ nhất trong heap), sau đó chốt $b$ và nhìn thấy đường $s\to b\to a$ độ dài $-2$ nhưng $a$ đã chốt nên bị bỏ qua. Kết quả $d[a]=1$ sai, vì $\delta(s,a)=-2$. Chỗ hỏng của chứng minh là bước $\delta(s,y)\le\delta(s,u)$, chỉ đúng khi trọng số không âm.
+\end{vidu}
+
+\subsection{Độ phức tạp theo hàng đợi ưu tiên}
+\begin{menhde}\label{prop:so-thao-tac}
+Với đồ thị liên thông, Dijkstra (cài đặt như Thuật toán~\ref{alg:dijkstra}) thực hiện đúng $n$ lần \textsc{Insert}, đúng $n$ lần \textsc{ExtractMin} và \emph{không quá} $m-(n-1)$ lần \textsc{DecreaseKey}.
+\end{menhde}
+\begin{proof}
+Mỗi đỉnh được chèn đúng một lần (khi gặp lần đầu) và lấy ra đúng một lần, nên có $n$ lần \textsc{Insert} và $n$ lần \textsc{ExtractMin}. Mỗi cạnh $\{u,v\}$ chỉ được nới lỏng \emph{thành công} tối đa một lần: khi đầu mút chốt trước của nó được xử lý (khi đầu mút chốt sau được xử lý, đầu mút kia đã chốt nên cạnh bị bỏ qua ở dòng~\ref{l:skip}). Có đúng $n-1$ lần nới lỏng thành công là lần chèn đầu tiên của $n-1$ đỉnh khác nguồn, mỗi lần dùng một cạnh khác nhau; các cạnh còn lại ($m-(n-1)$ cạnh) chỉ có thể gây \textsc{DecreaseKey}.
+\end{proof}
+Do đó, tổng chi phí là $n\,T_{\textsc{Ins}}+n\,T_{\textsc{Ext}}+(m-n+1)\,T_{\textsc{Dec}}+O(m)$, trong đó $O(m)$ là chi phí duyệt các cạnh, giống nhau với mọi loại hàng đợi. Bảng~\ref{tab:pq-ly-thuyet} so sánh ba cách cài hàng đợi ưu tiên; chi tiết và chứng minh cho hai cấu trúc heap nằm ở các mục sau.
+\begin{table}[H]
+\centering
+\caption{Chi phí các thao tác hàng đợi ưu tiên và độ phức tạp tổng của Dijkstra.}
+\label{tab:pq-ly-thuyet}
+\small
+\begin{tabular}{lcccc}
+\toprule
+Cấu trúc & \textsc{Insert} & \textsc{ExtractMin} & \textsc{DecreaseKey} & Dijkstra \\
+\midrule
+Mảng không sắp xếp & $O(1)$ & $O(n)$ & $O(1)$ & $O(n^2+m)$ \\
+Binary Heap & $O(\log n)$ & $O(\log n)$ & $O(\log n)$ & $O((n+m)\log n)$ \\
+Fibonacci Heap & $O(1)^{*}$ & $O(\log n)^{*}$ & $O(1)^{*}$ & $O(m+n\log n)$ \\
+\bottomrule
+\multicolumn{5}{l}{\footnotesize $^{*}$ Chi phí \emph{khấu hao} (trung bình trên cả chuỗi thao tác).}
+\end{tabular}
+\end{table}
+Với đồ thị thưa ($m=O(n)$) cả hai heap cho $O(n\log n)$ nên lợi thế lý thuyết của Fibonacci Heap biến mất; với đồ thị dày ($m=\Theta(n^2)$) thì $O(n^2)$ so với $O(n^2\log n)$.
+

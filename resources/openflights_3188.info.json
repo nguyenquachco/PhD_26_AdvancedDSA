@@ -1,0 +1,69 @@
+{
+  "dataset": "openflights",
+  "description": "Mạng đường bay (sân bay, tuyến bay)",
+  "source": "resources/openflights.CSV",
+  "weight_unit": "km (distance_km làm tròn)",
+  "vertex_name": "mã sân bay",
+  "csv_rows": 66771,
+  "airport_coord_conflicts": 0,
+  "cleaning": {
+    "input_vertices": 3214,
+    "input_arcs": 66771,
+    "B1_vertices_bad_coord": 0,
+    "B1_arcs_touching_bad_vertex": 0,
+    "B2_self_loops_removed": 1,
+    "B3_parallel_or_reverse_arcs_merged": 47912,
+    "B3_edges_only_one_direction": 810,
+    "B3_edges_asymmetric_weight": 0,
+    "B4_weight_nonpositive_fixed": 0,
+    "B4_weight_shorter_than_straight_line_fixed": 0,
+    "edges_after_merge": 18858,
+    "B5_components": 7,
+    "B5_component_sizes_top5": [
+      3188,
+      10,
+      4,
+      4,
+      4
+    ],
+    "B5_vertices_removed": 26,
+    "B5_edges_removed": 25,
+    "output_vertices": 3188,
+    "output_edges": 18833
+  },
+  "stats": {
+    "n": 3188,
+    "m": 18833,
+    "avg_degree": 11.8149,
+    "density": 0.0037072265425845824,
+    "degree_min": 1,
+    "degree_max": 248,
+    "degree_histogram": {
+      "1": 705,
+      "2-3": 1023,
+      "4-7": 566,
+      "8-15": 348,
+      "16-31": 234,
+      "32-63": 175,
+      "64-127": 98,
+      "128-255": 39
+    },
+    "weight_min": 3,
+    "weight_max": 16082,
+    "weight_mean": 1769.786,
+    "weight_median": 1156,
+    "weight_p99": 9626,
+    "bbox_lon": [
+      -179.876999,
+      179.341003
+    ],
+    "bbox_lat": [
+      -54.8433,
+      78.246101
+    ]
+  },
+  "output_file": "openflights_3188.txt",
+  "output_mb": 0.3,
+  "format": "dòng 1: n m; m dòng: u v d (từ 0, u<v); n dòng: i name lon lat",
+  "processing_seconds": 0.5
+}

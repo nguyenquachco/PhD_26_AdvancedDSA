@@ -1,0 +1,65 @@
+{
+  "dataset": "USA-road-d.NY",
+  "description": "Mạng đường bộ New York City (TIGER/Line)",
+  "source": "9th DIMACS Implementation Challenge - Shortest Paths",
+  "urls": [
+    "https://web.archive.org/web/2019id_/http://www.dis.uniroma1.it/challenge9/data/USA-road-d/USA-road-d.NY.gr.gz",
+    "https://web.archive.org/web/2019id_/http://www.dis.uniroma1.it/challenge9/data/USA-road-d/USA-road-d.NY.co.gz"
+  ],
+  "published_nodes": 264346,
+  "published_arcs": 733846,
+  "weight_unit": "0,1 m (độ dài đoạn đường)",
+  "vertex_name": "số hiệu đỉnh gốc trong bộ DIMACS (đánh số từ 1)",
+  "cleaning": {
+    "input_vertices": 264346,
+    "input_arcs": 733846,
+    "B1_vertices_bad_coord": 0,
+    "B1_arcs_touching_bad_vertex": 0,
+    "B2_self_loops_removed": 0,
+    "B3_parallel_or_reverse_arcs_merged": 368796,
+    "B3_edges_only_one_direction": 0,
+    "B3_edges_asymmetric_weight": 0,
+    "B4_weight_nonpositive_fixed": 0,
+    "B4_weight_shorter_than_straight_line_fixed": 0,
+    "edges_after_merge": 365050,
+    "B5_components": 1,
+    "B5_component_sizes_top5": [
+      264346
+    ],
+    "B5_vertices_removed": 0,
+    "B5_edges_removed": 0,
+    "output_vertices": 264346,
+    "output_edges": 365050
+  },
+  "stats": {
+    "n": 264346,
+    "m": 365050,
+    "avg_degree": 2.7619,
+    "density": 1.0448128492521552e-05,
+    "degree_min": 1,
+    "degree_max": 8,
+    "degree_histogram": {
+      "1": 41169,
+      "2-3": 164889,
+      "4-7": 58287,
+      "8-15": 1
+    },
+    "weight_min": 1,
+    "weight_max": 36946,
+    "weight_mean": 1293.25,
+    "weight_median": 951,
+    "weight_p99": 5462,
+    "bbox_lon": [
+      -74.499998,
+      -73.500016
+    ],
+    "bbox_lat": [
+      40.300009,
+      41.299997
+    ]
+  },
+  "output_file": "road-NY_264346.txt",
+  "output_mb": 15.5,
+  "format": "dòng 1: n m; m dòng: u v d (từ 0, u<v); n dòng: i name lon lat",
+  "processing_seconds": 2.5
+}

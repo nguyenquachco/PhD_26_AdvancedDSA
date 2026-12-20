@@ -1,0 +1,212 @@
+LOG Bat dau: tag=E2_thua_N2M type=geo runs=100 heaps=bh,fh,fhp seed=2026 regen=1
+GRAPH {"n":2000000,"m":4000000,"avg_deg":4.0000,"density":2e-06,"deg_min":2,"deg_max":16,"deg_median":4,"w_min":1,"w_max":139935,"w_mean":17278.549,"components":1,"largest_comp":2000000,"dup_removed":0,"graph_mb":106.81,"load_ms":1582.5,"proc_peak_mb":217.8,"deg_hist":[0,0,798705,1172850,28444,1],"deg_hist_labels":["0","1","2-3","4-7","8-15","16-31"],"w_hist":[2748041,180922,239296,257959,236780,185141,110486,34013,6854,508]}
+PROGRESS 1 100
+LOG [run 1/100] sinh 1.6s | BH 1254.9ms | FH 1988.8ms | FHP 1749.5ms | con ~11m08s
+PROGRESS 2 100
+LOG [run 2/100] sinh 1.7s | BH 1266.8ms | FH 2125.5ms | FHP 1852.3ms | con ~11m09s
+PROGRESS 3 100
+LOG [run 3/100] sinh 1.7s | BH 1279.9ms | FH 2021.3ms | FHP 1823.9ms | con ~11m02s
+PROGRESS 4 100
+LOG [run 4/100] sinh 1.6s | BH 1203.7ms | FH 1996.9ms | FHP 1781.2ms | con ~10m49s
+PROGRESS 5 100
+LOG [run 5/100] sinh 1.6s | BH 1231.3ms | FH 2043.5ms | FHP 1762.9ms | con ~10m40s
+PROGRESS 6 100
+LOG [run 6/100] sinh 1.6s | BH 1220.7ms | FH 1966.9ms | FHP 1794.7ms | con ~10m31s
+PROGRESS 7 100
+LOG [run 7/100] sinh 1.6s | BH 1190.5ms | FH 2002.4ms | FHP 1808.1ms | con ~10m22s
+PROGRESS 8 100
+LOG [run 8/100] sinh 1.6s | BH 1194.1ms | FH 2053.8ms | FHP 1753.9ms | con ~10m15s
+PROGRESS 9 100
+LOG [run 9/100] sinh 1.6s | BH 1225.6ms | FH 2037.2ms | FHP 1815.9ms | con ~10m08s
+PROGRESS 10 100
+LOG [run 10/100] sinh 1.7s | BH 1248.4ms | FH 2016.4ms | FHP 1768.5ms | con ~10m03s
+GRAPH {"n":2000000,"m":3999999,"avg_deg":4.0000,"density":2e-06,"deg_min":2,"deg_max":14,"deg_median":4,"w_min":1,"w_max":139309,"w_mean":17305.494,"components":1,"largest_comp":2000000,"dup_removed":0,"graph_mb":106.81,"load_ms":1614.5,"proc_peak_mb":243.5,"deg_hist":[0,0,798570,1173256,28174],"deg_hist_labels":["0","1","2-3","4-7","8-15"],"w_hist":[2746662,178881,238705,255773,236845,186267,112706,36103,7417,640]}
+PROGRESS 11 100
+LOG [run 11/100] sinh 1.6s | BH 1211.4ms | FH 2001.4ms | FHP 1743.5ms | con ~9m57s
+PROGRESS 12 100
+LOG [run 12/100] sinh 1.6s | BH 1207.9ms | FH 2053.5ms | FHP 1753.9ms | con ~9m49s
+PROGRESS 13 100
+LOG [run 13/100] sinh 1.6s | BH 1193.2ms | FH 2005.1ms | FHP 1766.9ms | con ~9m42s
+PROGRESS 14 100
+LOG [run 14/100] sinh 1.6s | BH 1249.3ms | FH 1991.3ms | FHP 1759.2ms | con ~9m34s
+PROGRESS 15 100
+LOG [run 15/100] sinh 1.6s | BH 1197.8ms | FH 2009.1ms | FHP 1771.7ms | con ~9m27s
+PROGRESS 16 100
+LOG [run 16/100] sinh 1.7s | BH 1239.5ms | FH 2023.0ms | FHP 1775.5ms | con ~9m21s
+PROGRESS 17 100
+LOG [run 17/100] sinh 1.6s | BH 1214.4ms | FH 1989.8ms | FHP 1732.5ms | con ~9m14s
+PROGRESS 18 100
+LOG [run 18/100] sinh 1.6s | BH 1267.5ms | FH 2031.6ms | FHP 1761.0ms | con ~9m07s
+PROGRESS 19 100
+LOG [run 19/100] sinh 2.0s | BH 1258.5ms | FH 2077.0ms | FHP 1826.1ms | con ~9m02s
+PROGRESS 20 100
+LOG [run 20/100] sinh 1.6s | BH 1242.6ms | FH 1993.6ms | FHP 1782.4ms | con ~8m55s
+GRAPH {"n":2000000,"m":4000000,"avg_deg":4.0000,"density":2e-06,"deg_min":2,"deg_max":13,"deg_median":4,"w_min":1,"w_max":137982,"w_mean":17315.509,"components":1,"largest_comp":2000000,"dup_removed":0,"graph_mb":106.81,"load_ms":1642.3,"proc_peak_mb":243.7,"deg_hist":[0,0,798455,1173311,28234],"deg_hist_labels":["0","1","2-3","4-7","8-15"],"w_hist":[2745649,176415,234034,253536,236051,188375,116801,39640,8659,840]}
+PROGRESS 21 100
+LOG [run 21/100] sinh 1.6s | BH 1178.0ms | FH 1944.8ms | FHP 1717.5ms | con ~8m49s
+PROGRESS 22 100
+LOG [run 22/100] sinh 1.5s | BH 1155.6ms | FH 1924.0ms | FHP 1736.0ms | con ~8m41s
+PROGRESS 23 100
+LOG [run 23/100] sinh 1.6s | BH 1218.0ms | FH 1985.0ms | FHP 1685.0ms | con ~8m34s
+PROGRESS 24 100
+LOG [run 24/100] sinh 1.5s | BH 1185.3ms | FH 1923.4ms | FHP 1660.6ms | con ~8m26s
+PROGRESS 25 100
+LOG [run 25/100] sinh 1.7s | BH 1176.8ms | FH 1904.5ms | FHP 1683.5ms | con ~8m19s
+PROGRESS 26 100
+LOG [run 26/100] sinh 1.5s | BH 1135.2ms | FH 1916.2ms | FHP 1599.8ms | con ~8m11s
+PROGRESS 27 100
+LOG [run 27/100] sinh 1.5s | BH 1120.2ms | FH 1878.0ms | FHP 1683.2ms | con ~8m03s
+PROGRESS 28 100
+LOG [run 28/100] sinh 1.5s | BH 1123.0ms | FH 1902.9ms | FHP 1662.1ms | con ~7m55s
+PROGRESS 29 100
+LOG [run 29/100] sinh 1.5s | BH 1141.4ms | FH 1869.3ms | FHP 1690.8ms | con ~7m48s
+PROGRESS 30 100
+LOG [run 30/100] sinh 1.5s | BH 1139.8ms | FH 1897.6ms | FHP 1661.7ms | con ~7m40s
+GRAPH {"n":2000000,"m":3999999,"avg_deg":4.0000,"density":2e-06,"deg_min":2,"deg_max":14,"deg_median":4,"w_min":1,"w_max":138049,"w_mean":17306.969,"components":1,"largest_comp":2000000,"dup_removed":0,"graph_mb":106.81,"load_ms":1480.9,"proc_peak_mb":243.7,"deg_hist":[0,0,799845,1171697,28458],"deg_hist_labels":["0","1","2-3","4-7","8-15"],"w_hist":[2745087,176488,236048,254068,235072,187797,116381,39533,8730,795]}
+PROGRESS 31 100
+LOG [run 31/100] sinh 1.5s | BH 1133.4ms | FH 1894.1ms | FHP 1701.9ms | con ~7m33s
+PROGRESS 32 100
+LOG [run 32/100] sinh 1.5s | BH 1140.2ms | FH 1877.0ms | FHP 1629.4ms | con ~7m26s
+PROGRESS 33 100
+LOG [run 33/100] sinh 1.5s | BH 1143.4ms | FH 1885.1ms | FHP 1689.4ms | con ~7m18s
+PROGRESS 34 100
+LOG [run 34/100] sinh 1.5s | BH 1129.5ms | FH 1916.1ms | FHP 1758.6ms | con ~7m11s
+PROGRESS 35 100
+LOG [run 35/100] sinh 2.0s | BH 1189.3ms | FH 1931.9ms | FHP 1688.0ms | con ~7m05s
+PROGRESS 36 100
+LOG [run 36/100] sinh 1.5s | BH 1142.2ms | FH 1955.5ms | FHP 1704.5ms | con ~6m58s
+PROGRESS 37 100
+LOG [run 37/100] sinh 1.6s | BH 1126.2ms | FH 1849.4ms | FHP 1662.6ms | con ~6m51s
+PROGRESS 38 100
+LOG [run 38/100] sinh 1.5s | BH 1172.1ms | FH 1936.9ms | FHP 1655.5ms | con ~6m44s
+PROGRESS 39 100
+LOG [run 39/100] sinh 1.5s | BH 1114.6ms | FH 1858.9ms | FHP 1705.6ms | con ~6m37s
+PROGRESS 40 100
+LOG [run 40/100] sinh 1.5s | BH 1176.5ms | FH 1865.7ms | FHP 1594.9ms | con ~6m30s
+GRAPH {"n":2000000,"m":3999999,"avg_deg":4.0000,"density":2e-06,"deg_min":2,"deg_max":14,"deg_median":4,"w_min":1,"w_max":139173,"w_mean":17307.296,"components":1,"largest_comp":2000000,"dup_removed":0,"graph_mb":106.81,"load_ms":1580.1,"proc_peak_mb":243.7,"deg_hist":[0,0,798708,1173031,28261],"deg_hist_labels":["0","1","2-3","4-7","8-15"],"w_hist":[2746422,178502,238260,256168,235815,187479,113042,36006,7645,660]}
+PROGRESS 41 100
+LOG [run 41/100] sinh 1.6s | BH 1149.8ms | FH 1884.1ms | FHP 1588.6ms | con ~6m24s
+PROGRESS 42 100
+LOG [run 42/100] sinh 1.6s | BH 1176.7ms | FH 1948.4ms | FHP 1744.9ms | con ~6m17s
+PROGRESS 43 100
+LOG [run 43/100] sinh 1.5s | BH 1177.9ms | FH 1862.6ms | FHP 1643.7ms | con ~6m10s
+PROGRESS 44 100
+LOG [run 44/100] sinh 1.5s | BH 1130.4ms | FH 1929.8ms | FHP 1609.5ms | con ~6m03s
+PROGRESS 45 100
+LOG [run 45/100] sinh 1.5s | BH 1138.6ms | FH 1941.3ms | FHP 1677.6ms | con ~5m57s
+PROGRESS 46 100
+LOG [run 46/100] sinh 1.5s | BH 1180.3ms | FH 1864.9ms | FHP 1641.2ms | con ~5m50s
+PROGRESS 47 100
+LOG [run 47/100] sinh 1.5s | BH 1147.4ms | FH 1914.0ms | FHP 1616.0ms | con ~5m43s
+PROGRESS 48 100
+LOG [run 48/100] sinh 1.5s | BH 1125.9ms | FH 1895.7ms | FHP 1691.6ms | con ~5m36s
+PROGRESS 49 100
+LOG [run 49/100] sinh 1.5s | BH 1180.2ms | FH 1872.8ms | FHP 1661.3ms | con ~5m30s
+PROGRESS 50 100
+LOG [run 50/100] sinh 1.5s | BH 1127.0ms | FH 1920.5ms | FHP 1636.0ms | con ~5m23s
+GRAPH {"n":2000000,"m":4000000,"avg_deg":4.0000,"density":2e-06,"deg_min":2,"deg_max":13,"deg_median":4,"w_min":1,"w_max":139109,"w_mean":17300.524,"components":1,"largest_comp":2000000,"dup_removed":0,"graph_mb":106.81,"load_ms":1475.3,"proc_peak_mb":243.9,"deg_hist":[0,0,798450,1173554,27996],"deg_hist_labels":["0","1","2-3","4-7","8-15"],"w_hist":[2747012,178249,238145,255002,236374,186893,113390,36647,7648,640]}
+PROGRESS 51 100
+LOG [run 51/100] sinh 1.5s | BH 1130.1ms | FH 1885.7ms | FHP 1671.2ms | con ~5m16s
+PROGRESS 52 100
+LOG [run 52/100] sinh 1.5s | BH 1212.2ms | FH 1897.4ms | FHP 1629.8ms | con ~5m10s
+PROGRESS 53 100
+LOG [run 53/100] sinh 1.5s | BH 1122.4ms | FH 1916.5ms | FHP 1664.2ms | con ~5m03s
+PROGRESS 54 100
+LOG [run 54/100] sinh 1.5s | BH 1119.9ms | FH 1870.0ms | FHP 1680.2ms | con ~4m56s
+PROGRESS 55 100
+LOG [run 55/100] sinh 1.5s | BH 1190.4ms | FH 1836.5ms | FHP 1675.4ms | con ~4m50s
+PROGRESS 56 100
+LOG [run 56/100] sinh 1.5s | BH 1139.9ms | FH 1976.9ms | FHP 1660.5ms | con ~4m43s
+PROGRESS 57 100
+LOG [run 57/100] sinh 1.5s | BH 1128.1ms | FH 1858.1ms | FHP 1734.8ms | con ~4m37s
+PROGRESS 58 100
+LOG [run 58/100] sinh 1.5s | BH 1187.0ms | FH 1952.0ms | FHP 1639.8ms | con ~4m30s
+PROGRESS 59 100
+LOG [run 59/100] sinh 1.5s | BH 1140.0ms | FH 1925.3ms | FHP 1618.9ms | con ~4m23s
+PROGRESS 60 100
+LOG [run 60/100] sinh 1.5s | BH 1202.6ms | FH 1869.3ms | FHP 1691.2ms | con ~4m17s
+GRAPH {"n":2000000,"m":4000000,"avg_deg":4.0000,"density":2e-06,"deg_min":2,"deg_max":14,"deg_median":4,"w_min":1,"w_max":138969,"w_mean":17294.248,"components":1,"largest_comp":2000000,"dup_removed":0,"graph_mb":106.81,"load_ms":1485.7,"proc_peak_mb":244.1,"deg_hist":[0,0,798868,1173043,28089],"deg_hist_labels":["0","1","2-3","4-7","8-15"],"w_hist":[2746338,179121,237645,255418,235663,187023,113746,36623,7702,721]}
+PROGRESS 61 100
+LOG [run 61/100] sinh 1.5s | BH 1178.6ms | FH 1838.6ms | FHP 1607.8ms | con ~4m10s
+PROGRESS 62 100
+LOG [run 62/100] sinh 1.5s | BH 1175.6ms | FH 1910.6ms | FHP 1721.3ms | con ~4m04s
+PROGRESS 63 100
+LOG [run 63/100] sinh 1.7s | BH 1223.2ms | FH 1947.0ms | FHP 1810.0ms | con ~3m58s
+PROGRESS 64 100
+LOG [run 64/100] sinh 1.5s | BH 1214.9ms | FH 1902.0ms | FHP 1689.5ms | con ~3m51s
+PROGRESS 65 100
+LOG [run 65/100] sinh 1.5s | BH 1155.3ms | FH 1972.0ms | FHP 1617.7ms | con ~3m45s
+PROGRESS 66 100
+LOG [run 66/100] sinh 1.5s | BH 1283.3ms | FH 1938.1ms | FHP 1751.8ms | con ~3m38s
+PROGRESS 67 100
+LOG [run 67/100] sinh 1.6s | BH 1160.6ms | FH 1895.7ms | FHP 1833.8ms | con ~3m32s
+PROGRESS 68 100
+LOG [run 68/100] sinh 1.6s | BH 1185.9ms | FH 1980.7ms | FHP 1876.4ms | con ~3m26s
+PROGRESS 69 100
+LOG [run 69/100] sinh 1.5s | BH 1311.3ms | FH 1966.2ms | FHP 1832.9ms | con ~3m19s
+PROGRESS 70 100
+LOG [run 70/100] sinh 1.4s | BH 1194.7ms | FH 1917.2ms | FHP 1704.2ms | con ~3m13s
+GRAPH {"n":2000000,"m":3999997,"avg_deg":4.0000,"density":2e-06,"deg_min":1,"deg_max":13,"deg_median":4,"w_min":1,"w_max":139492,"w_mean":17303.764,"components":1,"largest_comp":2000000,"dup_removed":0,"graph_mb":106.81,"load_ms":1555.0,"proc_peak_mb":244.1,"deg_hist":[0,1,798892,1172747,28360],"deg_hist_labels":["0","1","2-3","4-7","8-15"],"w_hist":[2746142,179913,239989,255757,236373,186303,112101,35520,7315,584]}
+PROGRESS 71 100
+LOG [run 71/100] sinh 1.6s | BH 1121.6ms | FH 1936.6ms | FHP 1680.5ms | con ~3m06s
+PROGRESS 72 100
+LOG [run 72/100] sinh 1.5s | BH 1174.7ms | FH 1883.8ms | FHP 1645.1ms | con ~3m00s
+PROGRESS 73 100
+LOG [run 73/100] sinh 1.4s | BH 1127.1ms | FH 1873.0ms | FHP 1642.2ms | con ~2m53s
+PROGRESS 74 100
+LOG [run 74/100] sinh 1.5s | BH 1214.6ms | FH 1858.2ms | FHP 1598.1ms | con ~2m47s
+PROGRESS 75 100
+LOG [run 75/100] sinh 1.6s | BH 1163.6ms | FH 1887.1ms | FHP 1706.1ms | con ~2m40s
+PROGRESS 76 100
+LOG [run 76/100] sinh 1.6s | BH 1205.5ms | FH 1924.4ms | FHP 1644.0ms | con ~2m34s
+PROGRESS 77 100
+LOG [run 77/100] sinh 1.5s | BH 1148.9ms | FH 1937.6ms | FHP 1660.2ms | con ~2m27s
+PROGRESS 78 100
+LOG [run 78/100] sinh 1.5s | BH 1156.4ms | FH 1915.7ms | FHP 1637.8ms | con ~2m21s
+PROGRESS 79 100
+LOG [run 79/100] sinh 1.5s | BH 1144.1ms | FH 1883.2ms | FHP 1713.2ms | con ~2m15s
+PROGRESS 80 100
+LOG [run 80/100] sinh 1.6s | BH 1381.8ms | FH 2043.3ms | FHP 1711.4ms | con ~2m08s
+GRAPH {"n":2000000,"m":4000000,"avg_deg":4.0000,"density":2e-06,"deg_min":1,"deg_max":16,"deg_median":4,"w_min":1,"w_max":140017,"w_mean":17314.509,"components":1,"largest_comp":2000000,"dup_removed":0,"graph_mb":106.81,"load_ms":1926.8,"proc_peak_mb":244.1,"deg_hist":[0,1,798387,1173365,28246,1],"deg_hist_labels":["0","1","2-3","4-7","8-15","16-31"],"w_hist":[2746532,180730,240154,257313,237524,185580,110685,34046,6920,516]}
+PROGRESS 81 100
+LOG [run 81/100] sinh 1.9s | BH 1193.7ms | FH 1981.6ms | FHP 1746.6ms | con ~2m02s
+PROGRESS 82 100
+LOG [run 82/100] sinh 1.6s | BH 1221.3ms | FH 1980.0ms | FHP 1691.3ms | con ~1m56s
+PROGRESS 83 100
+LOG [run 83/100] sinh 1.7s | BH 1208.3ms | FH 1946.2ms | FHP 1695.2ms | con ~1m49s
+PROGRESS 84 100
+LOG [run 84/100] sinh 1.5s | BH 1210.8ms | FH 1946.2ms | FHP 1746.4ms | con ~1m43s
+PROGRESS 85 100
+LOG [run 85/100] sinh 1.6s | BH 1207.3ms | FH 1989.7ms | FHP 1690.5ms | con ~1m36s
+PROGRESS 86 100
+LOG [run 86/100] sinh 1.7s | BH 1208.2ms | FH 2030.2ms | FHP 1708.1ms | con ~1m30s
+PROGRESS 87 100
+LOG [run 87/100] sinh 1.6s | BH 1204.5ms | FH 2054.6ms | FHP 1767.9ms | con ~1m24s
+PROGRESS 88 100
+LOG [run 88/100] sinh 2.0s | BH 1314.2ms | FH 2093.5ms | FHP 2018.3ms | con ~1m17s
+PROGRESS 89 100
+LOG [run 89/100] sinh 1.8s | BH 1254.9ms | FH 1999.3ms | FHP 1750.9ms | con ~1m11s
+PROGRESS 90 100
+LOG [run 90/100] sinh 1.5s | BH 1238.6ms | FH 2002.5ms | FHP 1762.3ms | con ~1m04s
+GRAPH {"n":2000000,"m":3999997,"avg_deg":4.0000,"density":2e-06,"deg_min":2,"deg_max":14,"deg_median":4,"w_min":1,"w_max":137721,"w_mean":17311.457,"components":1,"largest_comp":2000000,"dup_removed":0,"graph_mb":106.81,"load_ms":1587.4,"proc_peak_mb":244.1,"deg_hist":[0,0,799097,1172419,28484],"deg_hist_labels":["0","1","2-3","4-7","8-15"],"w_hist":[2745086,175542,234219,253536,234943,189392,117721,39907,8786,865]}
+PROGRESS 91 100
+LOG [run 91/100] sinh 1.6s | BH 1205.0ms | FH 1956.8ms | FHP 1740.2ms | con ~58s
+PROGRESS 92 100
+LOG [run 92/100] sinh 1.6s | BH 1204.5ms | FH 2014.4ms | FHP 1710.7ms | con ~52s
+PROGRESS 93 100
+LOG [run 93/100] sinh 1.7s | BH 1223.6ms | FH 2004.7ms | FHP 1727.0ms | con ~45s
+PROGRESS 94 100
+LOG [run 94/100] sinh 1.5s | BH 1278.0ms | FH 2034.3ms | FHP 1703.5ms | con ~39s
+PROGRESS 95 100
+LOG [run 95/100] sinh 1.7s | BH 1357.4ms | FH 2288.1ms | FHP 1755.9ms | con ~32s
+PROGRESS 96 100
+LOG [run 96/100] sinh 1.6s | BH 1309.1ms | FH 2087.2ms | FHP 1779.2ms | con ~26s
+PROGRESS 97 100
+LOG [run 97/100] sinh 1.7s | BH 1226.7ms | FH 2006.4ms | FHP 1788.2ms | con ~19s
+PROGRESS 98 100
+LOG [run 98/100] sinh 1.6s | BH 1184.3ms | FH 2103.6ms | FHP 1752.6ms | con ~13s
+PROGRESS 99 100
+LOG [run 99/100] sinh 1.6s | BH 1247.3ms | FH 1996.0ms | FHP 1771.7ms | con ~6s
+PROGRESS 100 100
+LOG [run 100/100] sinh 1.7s | BH 1300.8ms | FH 2008.7ms | FHP 1786.3ms | con ~0s
+DONE bench E2_thua_N2M xong 100 lan chay trong 647.2 s -> E:\QuachDaiHiep\PhD\Study\2026-2027\AdvancedDSA\FinalProject\results\raw\E2_thua_N2M.csv

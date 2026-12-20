@@ -1,0 +1,65 @@
+{
+  "dataset": "USA-road-d.LKS",
+  "description": "Mạng đường bộ Great Lakes (TIGER/Line)",
+  "source": "9th DIMACS Implementation Challenge - Shortest Paths",
+  "urls": [
+    "https://web.archive.org/web/2019id_/http://www.dis.uniroma1.it/challenge9/data/USA-road-d/USA-road-d.LKS.gr.gz",
+    "https://web.archive.org/web/2019id_/http://www.dis.uniroma1.it/challenge9/data/USA-road-d/USA-road-d.LKS.co.gz"
+  ],
+  "published_nodes": 2758119,
+  "published_arcs": 6885658,
+  "weight_unit": "0,1 m (độ dài đoạn đường)",
+  "vertex_name": "số hiệu đỉnh gốc trong bộ DIMACS (đánh số từ 1)",
+  "cleaning": {
+    "input_vertices": 2758119,
+    "input_arcs": 6885658,
+    "B1_vertices_bad_coord": 0,
+    "B1_arcs_touching_bad_vertex": 0,
+    "B2_self_loops_removed": 0,
+    "B3_parallel_or_reverse_arcs_merged": 3488254,
+    "B3_edges_only_one_direction": 0,
+    "B3_edges_asymmetric_weight": 0,
+    "B4_weight_nonpositive_fixed": 0,
+    "B4_weight_shorter_than_straight_line_fixed": 0,
+    "edges_after_merge": 3397404,
+    "B5_components": 1,
+    "B5_component_sizes_top5": [
+      2758119
+    ],
+    "B5_vertices_removed": 0,
+    "B5_edges_removed": 0,
+    "output_vertices": 2758119,
+    "output_edges": 3397404
+  },
+  "stats": {
+    "n": 2758119,
+    "m": 3397404,
+    "avg_degree": 2.4636,
+    "density": 8.932054140754644e-07,
+    "degree_min": 1,
+    "degree_max": 8,
+    "degree_histogram": {
+      "1": 478263,
+      "2-3": 1924085,
+      "4-7": 355767,
+      "8-15": 4
+    },
+    "weight_min": 1,
+    "weight_max": 138911,
+    "weight_mean": 2714.898,
+    "weight_median": 1398,
+    "weight_p99": 16236,
+    "bbox_lon": [
+      -92.999999,
+      -74.000009
+    ],
+    "bbox_lat": [
+      41.0,
+      48.434632
+    ]
+  },
+  "output_file": "road-LKS_2758119.txt",
+  "output_mb": 167.4,
+  "format": "dòng 1: n m; m dòng: u v d (từ 0, u<v); n dòng: i name lon lat",
+  "processing_seconds": 43.0
+}

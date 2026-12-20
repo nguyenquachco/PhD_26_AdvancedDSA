@@ -1,474 +1,130 @@
-\chapter{CƠ SỞ LÝ THUYẾT VÀ GIẢI PHÁP THUẬT TOÁN}
+\chapter{BÀI TOÁN VÀ DỮ LIỆU ĐẦU VÀO}
+\label{ch:bai-toan}
 
-\section{Bài toán tìm đường đi ngắn nhất một nguồn (SSSP)}
-\subsection{Phát biểu toán học}
-Cho đồ thị có trọng số $G = (V, E, w)$, trong đó $V = \{1, 2, \dots, n\}$ là tập đỉnh với $|V| = n$, $E \subseteq V \times V$ là tập cạnh (vô hướng hoặc có hướng) với $|E| = m$, và $w: E \rightarrow [0, +\infty)$ là hàm trọng số không âm gắn cho mỗi cạnh. Cho trước một đỉnh xuất phát $s \in V$. Trọng số của một đường đi $p = \langle v_0, v_1, \dots, v_k \rangle$ được định nghĩa là tổng trọng số các cạnh dọc theo đường đi đó:
-\begin{equation}
-w(p) = \sum_{i=1}^{k} w(v_{i-1}, v_i).
-\end{equation}
-Khoảng cách ngắn nhất $\delta(s, v)$ từ đỉnh nguồn $s$ đến đỉnh $v \in V$ là:
-\begin{equation}
-\delta(s, v) =
-\begin{cases}
-\min \{ w(p) : s \xrightarrow{p} v \} & \text{nếu tồn tại đường đi từ } s \text{ đến } v, \\
-+\infty & \text{trong trường hợp ngược lại.}
-\end{cases}
-\end{equation}
-Bài toán tìm đường đi ngắn nhất từ một nguồn yêu cầu tính chính xác $\delta(s, v)$ cho mọi $v \in V$ đồng thời xây dựng cây đường đi ngắn nhất thông qua mảng đỉnh cha $\pi[v]$ sao cho có thể truy vết ngược đường đi tối ưu từ bất kỳ đỉnh đích nào về $s$.
+Chương này phát biểu bài toán cần giải (đầu vào, đầu ra, những khó khăn của cách giải thông thường), rồi mô tả các bộ dữ liệu dùng để so sánh: đặc điểm và mục đích sử dụng của từng nhóm, cách làm sạch và chuẩn hóa dữ liệu thực. Các khái niệm về đồ thị và thuật toán Dijkstra được trình bày ở Chương~\ref{ch:ctdl}.
 
-\subsection{Hạn chế của phương pháp thông thường và vai trò hàng đợi ưu tiên}
-Trong cài đặt kinh điển ban đầu của Dijkstra sử dụng mảng tuyến tính để lưu nhãn $d[v]$:
-\begin{itemize}
-\item Tại mỗi bước lặp trong $n$ vòng lặp chính, thuật toán phải duyệt qua toàn bộ $n$ đỉnh để tìm đỉnh $u \notin S$ có $d[u]$ nhỏ nhất, tốn thời gian $\Theta(n)$ cho mỗi lần chọn đỉnh, tổng cộng $\Theta(n^2)$.
-\item Phép cập nhật nhãn $d[v] \leftarrow d[u] + w(u, v)$ chỉ tốn $O(1)$ cho mỗi cạnh, tổng cộng $O(m)$.
-\item Tổng độ phức tạp là $O(n^2 + m) = O(n^2)$.
-\end{itemize}
-Khi giải bài toán trên mạng lưới giao thông lớn (ví dụ $n = 10^5$ nút giao thông nhưng chỉ có $m \approx 3 \times 10^5$ đoạn đường), chi phí $O(n^2) \approx 10^{10}$ phép toán trở nên bất khả thi đối với các ứng dụng cần thời gian đáp ứng tức thì (như định tuyến trực tuyến với hàng nghìn truy vấn mỗi giây). Việc thay thế mảng tuyến tính bằng \textbf{Hàng đợi ưu tiên (Priority Queue)} cài đặt trên cấu trúc đống (\emph{Heap}) giúp rút thời gian tìm đỉnh nhỏ nhất từ $O(n)$ xuống $O(\log n)$, tạo ra bước nhảy vọt về hiệu năng trên đồ thị thưa và đồ thị cỡ lớn.
+\section{Bài toán đường đi ngắn nhất từ một nguồn}
 
-\section{Thuật toán Dijkstra và minh họa từng bước}
-\subsection{Mã giả và cơ chế hoạt động}
-Thuật toán Dijkstra áp dụng chiến lược tham lam (\emph{greedy}) kết hợp kỹ thuật \emph{nới lỏng cạnh} (\emph{edge relaxation}):
+\subsection{Phát biểu}
+\textbf{Đầu vào:} đồ thị vô hướng liên thông $G=(V,E,w)$ gồm $n$ đỉnh, $m$ cạnh, mỗi cạnh có trọng số $w\ge0$ (độ dài đoạn đường, khoảng cách bay...), và một đỉnh nguồn $s\in V$ (các khái niệm về đồ thị được nhắc lại ở Mục~\ref{sec:do-thi}).
+\textbf{Đầu ra:} với mọi đỉnh $v$, khoảng cách ngắn nhất $\delta(s,v)$ (tổng trọng số nhỏ nhất của một đường đi từ $s$ đến $v$) và một cây đường đi ngắn nhất cho phép dựng lại đường đi: mỗi đỉnh $v\neq s$ có một \emph{đỉnh trước} $\pi[v]$ là đỉnh đứng ngay trước $v$ trên đường đi ngắn nhất.
+
+Điều kiện $w\ge0$ là bắt buộc. Với đồ thị vô hướng, một cạnh có trọng số âm cho phép đi qua đi lại trên cạnh đó để giảm độ dài vô hạn lần (chu trình âm), nên khoảng cách ngắn nhất không còn xác định.
+
+\subsection{Khó khăn của các cách giải thông thường}
 \begin{enumerate}
-\item \textbf{Khởi tạo:} Đặt $d[v] \leftarrow +\infty$, $\pi[v] \leftarrow \text{NIL}$ cho mọi $v \in V$; đặt $d[s] \leftarrow 0$. Khởi tạo tập đỉnh đã tối ưu $S \leftarrow \emptyset$ và đưa toàn bộ $V$ đỉnh vào hàng đợi ưu tiên $Q$ với khóa là $d[v]$.
-\item \textbf{Lặp chọn đỉnh gần nhất:} Khi $Q \ne \emptyset$:
-  \begin{itemize}
-  \item Rút đỉnh $u \leftarrow \text{Extract-Min}(Q)$ và đưa $u$ vào tập $S$.
-  \item Với mỗi đỉnh kề $v \in \text{Adj}[u]$ chưa thuộc $S$, kiểm tra bất đẳng thức tam giác: nếu $d[u] + w(u, v) < d[v]$ thì cập nhật $d[v] \leftarrow d[u] + w(u, v)$, $\pi[v] \leftarrow u$ và gọi $\text{Decrease-Key}(Q, v, d[v])$.
-  \end{itemize}
-\item \textbf{Kết thúc:} Khi $Q$ rỗng (hoặc đỉnh đích $t$ đã được rút khỏi $Q$), ta có $d[v] = \delta(s, v)$ với mọi $v \in V$.
+  \item \textbf{Vét cạn mọi đường đi.} Số đường đi đơn giữa hai đỉnh có thể tăng theo hàm mũ của $n$, nên cách này không khả thi ngay với đồ thị chỉ vài chục đỉnh.
+  \item \textbf{Dijkstra không dùng hàng đợi ưu tiên} (tìm đỉnh cần chốt tiếp theo bằng cách quét tuyến tính cả $n$ đỉnh) có độ phức tạp $O(n^2)$. Với $n=23\,947\,347$ đỉnh, $n^2\approx5{,}7\cdot10^{14}$ phép toán; nếu máy thực hiện $10^9$ phép toán đơn giản mỗi giây thì cần khoảng $5{,}7\cdot10^{5}$ giây, tức hơn 6 ngày cho \emph{một} lần tìm đường.
+  \item \textbf{Thuật toán Bellman--Ford} (chấp nhận trọng số âm) có độ phức tạp $O(nm)$, còn tệ hơn trên đồ thị lớn; ta không cần tính tổng quát đó vì trọng số của bài toán không âm.
+  \item \textbf{Quy mô yêu cầu.} Một dịch vụ bản đồ phải trả lời rất nhiều yêu cầu tìm đường cùng lúc, mỗi yêu cầu trong thời gian ngắn. Dù mỗi lần chạy chỉ mất vài giây, nhân với số lượng yêu cầu thì chi phí tổng vẫn rất lớn; mọi phần trăm tiết kiệm được ở mỗi lần chạy đều có giá trị.
 \end{enumerate}
+Điểm mấu chốt: toàn bộ chi phí của Dijkstra nằm ở việc \emph{chọn nhanh đỉnh có khoảng cách tạm thời nhỏ nhất} và \emph{cập nhật khoảng cách của một đỉnh khi tìm được đường ngắn hơn}. Hai công việc đó chính là các thao tác của một \textbf{hàng đợi ưu tiên}, và là lý do Chương~\ref{ch:ctdl} nghiên cứu hai cấu trúc hàng đợi ưu tiên.
 
-\subsection{Chứng minh tính đúng đắn bằng bất biến vòng lặp}
-Theo phương pháp bất biến vòng lặp trong bài giảng học phần \cite{lecture}, ta xét bất biến: \emph{``Tại đầu mỗi lần lặp của vòng lặp \code{while}, với mọi đỉnh $v \in S$, ta luôn có $d[v] = \delta(s, v)$.''}
+\section{Dữ liệu đầu vào}\label{sec:du-lieu}
+Bài toán cần dữ liệu ở nhiều mật độ khác nhau. Ta nhắc nhanh vài thuật ngữ (chi tiết ở Mục~\ref{sec:do-thi}): \emph{bậc} của một đỉnh là số cạnh nối với nó; \emph{bậc trung bình} bằng $2m/n$; đồ thị \emph{thưa} khi $m=O(n)$ và \emph{dày} khi $m=\Theta(n^2)$. Báo cáo dùng ba nhóm dữ liệu với ba mục đích khác nhau:
 \begin{itemize}
-\item \textbf{Khởi tạo:} Trước lần lặp đầu tiên, $S = \emptyset$ nên bất biến hiển nhiên đúng.
-\item \textbf{Duy trì:} Giả sử $u$ là đỉnh đầu tiên được thêm vào $S$ mà $d[u] > \delta(s, u)$. Khi đó $u \ne s$ (vì $d[s] = 0 = \delta(s, s)$) và phải tồn tại một đường đi ngắn nhất $p$ từ $s$ đến $u$. Gọi $(x, y)$ là cạnh đầu tiên trên $p$ đi từ trong $S$ ra ngoài $V \setminus S$ ($x \in S$, $y \in V \setminus S$). Vì $x$ đã vào $S$ trước $u$, theo giả thiết quy nạp $d[x] = \delta(s, x)$ và cạnh $(x, y)$ đã được nới lỏng, suy ra $d[y] = \delta(s, y)$. Do mọi trọng số cạnh đều không âm nên $\delta(s, y) \le \delta(s, u) < d[u]$, kéo theo $d[y] < d[u]$. Điều này mâu thuẫn với việc thuật toán vừa chọn $u$ là đỉnh có khóa nhỏ nhất trong $Q = V \setminus S$. Vậy bắt buộc $d[u] = \delta(s, u)$.
-\item \textbf{Kết thúc:} Khi vòng lặp dừng, $S = V$, do đó $d[v] = \delta(s, v)$ với mọi $v \in V$.
+  \item \textbf{đồ thị ngẫu nhiên mô phỏng thực tế:} điều khiển được số đỉnh và mật độ, để khảo sát riêng ảnh hưởng của hai yếu tố này, từ rất thưa đến rất dày;
+  \item \textbf{đồ thị cố ý (đối kháng):} được thiết kế để ép số lần giảm khóa lớn nhất có thể, nhằm kiểm tra lợi thế lý thuyết của Fibonacci Heap trong điều kiện thuận lợi nhất cho nó;
+  \item \textbf{đồ thị thực:} mạng đường bộ và mạng đường bay có trọng số thật, để đánh giá trên dữ liệu thực tế.
 \end{itemize}
+Ngoài ra có một số đồ thị nhỏ (6 đến 12 đỉnh) dùng để minh họa từng bước và kiểm tra tính đúng đắn.
 
-\subsection{Minh họa từng bước trên đồ thị ví dụ Bài giảng 12}
-Hình \ref{fig:dijkstra_steps} minh họa bốn mốc trạng thái tiêu biểu của thuật toán Dijkstra trên đồ thị vô hướng 6 đỉnh, 9 cạnh trích từ Bài giảng 12 \cite{lecture} (tìm đường đi ngắn nhất từ đỉnh $1$ đến đỉnh $6$).
+\subsection{Định dạng tệp chuẩn}
+Mọi đồ thị trong dự án (tự tạo, thực, đồ thị nhỏ) dùng một định dạng văn bản duy nhất, nên chương trình lõi chỉ cần một bộ đọc. Dòng đầu là số đỉnh $n$ và số cạnh $m$; tiếp theo là $m$ dòng \code{u v d} mô tả cạnh vô hướng giữa hai đỉnh $u<v$ (đánh số từ 0) với trọng số $d$; cuối cùng là $n$ dòng \code{i tên x y} gồm chỉ số đỉnh, tên đỉnh và tọa độ (kinh độ, vĩ độ với dữ liệu thực). Ví dụ đồ thị giáo trình:
+\begin{lenh}
+6 9
+0 1 5
+0 2 2
+1 2 1
+1 3 5
+2 3 9
+2 4 11
+3 4 2
+3 5 8
+4 5 3
+0 1 0.000 0.000
+1 2 1.600 0.700
+... (4 dòng đỉnh còn lại)
+\end{lenh}
 
-\begin{figure}[htbp]
-\centering
-\begin{tikzpicture}[scale=0.82, every node/.style={font=\scriptsize},
-  vnorm/.style={circle, draw=black!70, fill=gray!12, minimum size=6mm, inner sep=1pt, font=\scriptsize\bfseries},
-  vheap/.style={circle, draw=blue!70, fill=blue!12, minimum size=6mm, inner sep=1pt, font=\scriptsize\bfseries},
-  vcur/.style={circle, draw=orange!80!black, fill=orange!45, minimum size=6mm, inner sep=1pt, font=\scriptsize\bfseries},
-  vdone/.style={circle, draw=teal!80!black, fill=teal!65, text=white, minimum size=6mm, inner sep=1pt, font=\scriptsize\bfseries},
-  e/.style={draw=gray!70, thick},
-  etree/.style={draw=teal!80!black, very thick, -{Latex}},
-  eact/.style={draw=red!80, very thick, -{Latex}}]
-
-% --- Khung (a): Khởi tạo ---
-\begin{scope}[shift={(0, 4.3)}]
-  \node[font=\footnotesize\bfseries] at (2.4, 2.35) {(a) Khởi tạo: $d[1]=0$, các đỉnh khác $\infty$};
-  \node[vcur, label=below:{\tiny $d=0$}] (a1) at (0.3, 1.0) {1};
-  \node[vnorm, label=above:{\tiny $d=\infty$}] (a2) at (1.8, 1.8) {2};
-  \node[vnorm, label=below:{\tiny $d=\infty$}] (a3) at (1.8, 0.2) {3};
-  \node[vnorm, label=above:{\tiny $d=\infty$}] (a4) at (3.3, 1.8) {4};
-  \node[vnorm, label=below:{\tiny $d=\infty$}] (a5) at (3.3, 0.2) {5};
-  \node[vnorm, label=below:{\tiny $d=\infty$}] (a6) at (4.6, 1.0) {6};
-  \draw[e] (a1)--node[above left=-1pt]{\tiny 5}(a2) (a1)--node[below left=-1pt]{\tiny 2}(a3)
-           (a2)--node[left=-1pt]{\tiny 1}(a3) (a2)--node[above=-1pt]{\tiny 5}(a4)
-           (a3)--node[above left=-2pt]{\tiny 9}(a4) (a3)--node[below=-1pt]{\tiny 11}(a5)
-           (a4)--node[right=-1pt]{\tiny 2}(a5) (a4)--node[above right=-1pt]{\tiny 8}(a6)
-           (a5)--node[below right=-1pt]{\tiny 3}(a6);
-\end{scope}
-
-% --- Khung (b): Rút đỉnh 1, nới lỏng 2 và 3 ---
-\begin{scope}[shift={(7.2, 4.3)}]
-  \node[font=\footnotesize\bfseries] at (2.4, 2.35) {(b) Rút $u=1$: $d[3]\leftarrow 2$, $d[2]\leftarrow 5$};
-  \node[vdone, label=below:{\tiny $d=0$}] (b1) at (0.3, 1.0) {1};
-  \node[vheap, label=above:{\tiny $d=5$}] (b2) at (1.8, 1.8) {2};
-  \node[vheap, label=below:{\tiny $d=2$}] (b3) at (1.8, 0.2) {3};
-  \node[vnorm, label=above:{\tiny $d=\infty$}] (b4) at (3.3, 1.8) {4};
-  \node[vnorm, label=below:{\tiny $d=\infty$}] (b5) at (3.3, 0.2) {5};
-  \node[vnorm, label=below:{\tiny $d=\infty$}] (b6) at (4.6, 1.0) {6};
-  \draw[eact] (b1)--node[above left=-1pt]{\tiny 5}(b2);
-  \draw[eact] (b1)--node[below left=-1pt]{\tiny 2}(b3);
-  \draw[e] (b2)--node[left=-1pt]{\tiny 1}(b3) (b2)--node[above=-1pt]{\tiny 5}(b4)
-           (b3)--node[above left=-2pt]{\tiny 9}(b4) (b3)--node[below=-1pt]{\tiny 11}(b5)
-           (b4)--node[right=-1pt]{\tiny 2}(b5) (b4)--node[above right=-1pt]{\tiny 8}(b6)
-           (b5)--node[below right=-1pt]{\tiny 3}(b6);
-\end{scope}
-
-% --- Khung (c): Rút đỉnh 3, nới lỏng 2, 4, 5 ---
-\begin{scope}[shift={(0, 0)}]
-  \node[font=\footnotesize\bfseries] at (2.4, 2.35) {(c) Rút $u=3$: giảm $d[2]:5\to 3$, $d[4]\to 11$};
-  \node[vdone, label=below:{\tiny $d=0$}] (c1) at (0.3, 1.0) {1};
-  \node[vheap, label=above:{\tiny $d=3$}] (c2) at (1.8, 1.8) {2};
-  \node[vcur, label=below:{\tiny $d=2$}] (c3) at (1.8, 0.2) {3};
-  \node[vheap, label=above:{\tiny $d=11$}] (c4) at (3.3, 1.8) {4};
-  \node[vheap, label=below:{\tiny $d=13$}] (c5) at (3.3, 0.2) {5};
-  \node[vnorm, label=below:{\tiny $d=\infty$}] (c6) at (4.6, 1.0) {6};
-  \draw[e] (c1)--node[above left=-1pt]{\tiny 5}(c2) (c2)--node[above=-1pt]{\tiny 5}(c4)
-           (c4)--node[right=-1pt]{\tiny 2}(c5) (c4)--node[above right=-1pt]{\tiny 8}(c6)
-           (c5)--node[below right=-1pt]{\tiny 3}(c6);
-  \draw[etree] (c1)--node[below left=-1pt]{\tiny 2}(c3);
-  \draw[eact] (c3)--node[left=-1pt]{\tiny 1}(c2);
-  \draw[eact] (c3)--node[above left=-2pt]{\tiny 9}(c4);
-  \draw[eact] (c3)--node[below=-1pt]{\tiny 11}(c5);
-\end{scope}
-
-% --- Khung (d): Kết thúc ---
-\begin{scope}[shift={(7.2, 0)}]
-  \node[font=\footnotesize\bfseries] at (2.4, 2.35) {(d) Kết thúc: $1\to 3\to 2\to 4\to 5\to 6$ ($d=13$)};
-  \node[vdone, label=below:{\tiny $d=0$}] (d1) at (0.3, 1.0) {1};
-  \node[vdone, label=above:{\tiny $d=3$}] (d2) at (1.8, 1.8) {2};
-  \node[vdone, label=below:{\tiny $d=2$}] (d3) at (1.8, 0.2) {3};
-  \node[vdone, label=above:{\tiny $d=8$}] (d4) at (3.3, 1.8) {4};
-  \node[vdone, label=below:{\tiny $d=10$}] (d5) at (3.3, 0.2) {5};
-  \node[vdone, label=below:{\tiny $d=13$}] (d6) at (4.6, 1.0) {6};
-  \draw[e] (d1)--node[above left=-1pt]{\tiny 5}(d2)
-           (d3)--node[above left=-2pt]{\tiny 9}(d4) (d3)--node[below=-1pt]{\tiny 11}(d5)
-           (d4)--node[above right=-1pt]{\tiny 8}(d6);
-  \draw[etree] (d1)--node[below left=-1pt]{\tiny 2}(d3);
-  \draw[etree] (d3)--node[left=-1pt]{\tiny 1}(d2);
-  \draw[etree] (d2)--node[above=-1pt]{\tiny 5}(d4);
-  \draw[etree] (d4)--node[right=-1pt]{\tiny 2}(d5);
-  \draw[etree] (d5)--node[below right=-1pt]{\tiny 3}(d6);
-\end{scope}
-\end{tikzpicture}
-\caption{Minh họa các bước chính của thuật toán Dijkstra trên đồ thị 6 đỉnh từ Bài giảng 12}\label{fig:dijkstra_steps}
-\end{figure}
-
-Đếm tổng số lời gọi vào hàng đợi ưu tiên $Q$ trong toàn bộ thuật toán:
-\begin{equation}
-T_{\text{Dijkstra}}(V, E) = T_{\text{MakeHeap}} + V \cdot T_{\text{Insert}} + V \cdot T_{\text{ExtractMin}} + E \cdot T_{\text{DecreaseKey}}.
-\end{equation}
-Công thức này là cơ sở trực tiếp để so sánh hai cấu trúc Binary Heap và Fibonacci Heap ở các mục tiếp theo.
-
-\section{Cấu trúc dữ liệu Binary Min-Heap}
-\subsection{Cấu tạo và biểu diễn mảng kết hợp bảng vị trí \code{pos[]}}
-Binary Min-Heap là cây nhị phân gần đầy đủ (\emph{almost complete binary tree}) -- mọi mức đều kín nút ngoại trừ mức cuối cùng được điền liên tiếp từ trái sang phải -- thỏa mãn tính chất đống cực tiểu: với mọi nút $i > 0$, $\text{key}[\text{parent}(i)] \le \text{key}[i]$. Nhờ tính gần đầy đủ, chiều cao cây luôn bị chặn chặt bởi $h = \lfloor \log_2 n \rfloor$ và không cần con trỏ cha/con mà lưu trực tiếp trên mảng 0-indexed \code{data[0..size-1]}:
-\begin{equation}
-\text{parent}(i) = \left\lfloor \frac{i - 1}{2} \right\rfloor, \qquad \text{left}(i) = 2i + 1, \qquad \text{right}(i) = 2i + 2.
-\end{equation}
-
-Một chi tiết cài đặt sống còn khi dùng Binary Heap cho Dijkstra là thao tác \code{Decrease-Key(v, new_key)}: nếu chỉ có mảng \code{data[]}, muốn tìm xem đỉnh $v$ đang nằm ở chỉ số nào ta phải duyệt tuyến tính $O(V)$, làm hỏng hoàn toàn độ phức tạp. Cách cài đặt chuẩn là duy trì thêm mảng nguyên \code{pos[0..V-1]} lưu vị trí hiện tại của từng đỉnh trong \code{data[]} (hoặc $-1$ nếu đỉnh đã bị rút). Mọi phép hoán đổi \code{swap(i, j)} đều cập nhật tức thời \code{pos[data[i].vertex] = i} và \code{pos[data[j].vertex] = j} trong $O(1)$.
-
-\subsection{Các thao tác chính và hình minh họa}
-\begin{itemize}
-\item \textbf{\code{Insert(v, key)} -- $O(\log V)$:} Ghi cặp $(v, \text{key})$ vào ô cuối \code{data[size]}, cập nhật \code{pos[v] = size}, tăng \code{size}, rồi gọi \code{Sift-Up} đổi chỗ ngược lên cha cho tới khi gặp cha nhỏ hơn hoặc lên tới gốc.
-\item \textbf{\code{Decrease-Key(v, new_key)} -- $O(\log V)$:} Tra nhanh \code{i = pos[v]} trong $O(1)$, gán \code{data[i].key = new_key}, sau đó gọi \code{Sift-Up(i)}.
-\item \textbf{\code{Extract-Min()} -- $O(\log V)$:} Lấy nút gốc \code{data[0]}, đặt \code{pos[u] = -1}, đưa lá cuối \code{data[size-1]} lên vị trí $0$, giảm \code{size}, rồi gọi \code{Sift-Down(0)} đổi chỗ liên tiếp với con có khóa nhỏ hơn cho đến khi khôi phục tính chất đống.
-\end{itemize}
-
-Hình \ref{fig:binheap_ops} minh họa trực quan hai thao tác quan trọng nhất trên Binary Min-Heap là \code{Decrease-Key} (\code{Sift-Up}) và \code{Extract-Min} (\code{Sift-Down}) cùng sự đồng bộ của mảng \code{data[]} và \code{pos[]}.
-
-\begin{figure}[htbp]
-\centering
-\begin{tikzpicture}[scale=0.84, every node/.style={font=\scriptsize},
-  hn/.style={circle, draw=blue!70!black, fill=blue!8, minimum size=7.2mm, inner sep=0pt, font=\scriptsize\bfseries},
-  hhl/.style={circle, draw=red!80!black, fill=yellow!45, minimum size=7.2mm, inner sep=0pt, font=\scriptsize\bfseries},
-  arr/.style={draw=black!60, minimum width=9mm, minimum height=5mm, inner sep=1pt, font=\tiny}]
-
-% --- (a) Decrease-Key (Sift-Up) ---
-\begin{scope}[shift={(0, 0)}]
-  \node[font=\footnotesize\bfseries] at (2.7, 3.0) {(a) \code{Decrease-Key(v4, 1)}: \code{Sift-Up} từ ô $3 \to 1 \to 0$};
-  \node[hn] (n0) at (2.7, 2.2) {3:2};
-  \node[hn] (n1) at (1.4, 1.2) {2:5};
-  \node[hn] (n2) at (4.0, 1.2) {5:11};
-  \node[hhl] (n3) at (0.7, 0.2) {4:1};
-  \node[hn] (n4) at (2.1, 0.2) {6:$\infty$};
-  \draw (n0)--(n1) (n0)--(n2) (n1)--(n3) (n1)--(n4);
-  \draw[red!80, thick, -{Latex}, bend left=25] (n3) to node[left]{\tiny swap 1} (n1);
-  \draw[red!80, thick, -{Latex}, bend left=25] (n1) to node[above left]{\tiny swap 2} (n0);
-
-  % Mảng sau Sift-Up
-  \node[anchor=east, font=\tiny\bfseries] at (0.5, -0.75) {\code{data[]}:};
-  \node[arr, fill=yellow!45] at (1.0, -0.75) {4:1};
-  \node[arr] at (1.9, -0.75) {3:2};
-  \node[arr] at (2.8, -0.75) {5:11};
-  \node[arr] at (3.7, -0.75) {2:5};
-  \node[arr] at (4.6, -0.75) {6:$\infty$};
-  \node[anchor=east, font=\tiny\bfseries] at (0.5, -1.35) {\code{pos[]}:};
-  \node[arr, fill=gray!10] at (1.0, -1.35) {v2$\to$3};
-  \node[arr, fill=gray!10] at (1.9, -1.35) {v3$\to$1};
-  \node[arr, fill=yellow!35] at (2.8, -1.35) {v4$\to$0};
-  \node[arr, fill=gray!10] at (3.7, -1.35) {v5$\to$2};
-  \node[arr, fill=gray!10] at (4.6, -1.35) {v6$\to$4};
-\end{scope}
-
-% --- (b) Extract-Min (Sift-Down) ---
-\begin{scope}[shift={(7.4, 0)}]
-  \node[font=\footnotesize\bfseries] at (2.7, 3.0) {(b) \code{Extract-Min}: đưa lá cuối lên gốc \& \code{Sift-Down}};
-  \node[hhl] (m0) at (2.7, 2.2) {6:$\infty$};
-  \node[hn] (m1) at (1.4, 1.2) {3:2};
-  \node[hn] (m2) at (4.0, 1.2) {5:11};
-  \node[hn] (m3) at (0.7, 0.2) {2:5};
-  \draw (m0)--(m1) (m0)--(m2) (m1)--(m3);
-  \draw[blue!80, thick, -{Latex}, bend right=22] (m0) to node[above left]{\tiny swap min} (m1);
-  \draw[blue!80, thick, -{Latex}, bend right=22] (m1) to node[left]{\tiny swap min} (m3);
-
-  % Mảng sau Sift-Down
-  \node[anchor=east, font=\tiny\bfseries] at (0.5, -0.75) {\code{data[]}:};
-  \node[arr, fill=blue!12] at (1.0, -0.75) {3:2};
-  \node[arr] at (1.9, -0.75) {2:5};
-  \node[arr] at (2.8, -0.75) {5:11};
-  \node[arr, fill=yellow!45] at (3.7, -0.75) {6:$\infty$};
-  \node[anchor=east, font=\tiny\bfseries] at (0.5, -1.35) {\code{pos[]}:};
-  \node[arr, fill=gray!10] at (1.0, -1.35) {v2$\to$1};
-  \node[arr, fill=blue!12] at (1.9, -1.35) {v3$\to$0};
-  \node[arr, fill=red!12] at (2.8, -1.35) {v4$\to$-1};
-  \node[arr, fill=gray!10] at (3.7, -1.35) {v5$\to$2};
-  \node[arr, fill=yellow!35] at (4.6, -1.35) {v6$\to$3};
-\end{scope}
-\end{tikzpicture}
-\caption{Minh họa thao tác \code{Sift-Up} (\code{Decrease-Key}) và \code{Sift-Down} (\code{Extract-Min}) trên Binary Min-Heap kèm đồng bộ mảng \code{pos[]}}\label{fig:binheap_ops}
-\end{figure}
-
-\subsection{Ưu điểm và nhược điểm của Binary Min-Heap}
-\begin{itemize}
-\item \textbf{Ưu điểm:} Cài đặt cực kỳ ngắn gọn (~120 dòng C), không cấp phát động từng nút, tiêu thụ bộ nhớ thấp nhất ($20$ byte/đỉnh), dữ liệu nằm gọn liên tiếp trên mảng nên tỷ lệ trúng bộ nhớ đệm L1/L2 rất cao.
-\item \textbf{Nhược điểm:} Chi phí \code{Decrease-Key} là $O(\log V)$ trong trường hợp xấu nhất; khi đồ thị dày có $\Theta(V^2)$ lần giảm khóa, tổng số bước tiến tới $\Theta(V^2 \log V)$. Ngoài ra, phép hợp nhất hai đống (\code{Union}) tốn $\Theta(V)$.
-\end{itemize}
-
-\section{Cấu trúc dữ liệu Fibonacci Heap}
-\subsection{Cấu trúc nút, danh sách vòng và hàm thế năng}
-Fibonacci Heap \cite{fredman1987, clrs} là một tập hợp (\emph{rừng}) các cây có gốc không cần thứ tự con (\emph{unordered trees}), mỗi cây thỏa tính chất Min-Heap. Khác với Binary Heap luôn duy trì chặt chẽ một cây nhị phân cân đối, Fibonacci Heap áp dụng triết lý \emph{``trì hoãn tối đa việc sắp xếp lại cấu trúc''} (\emph{lazy evaluation}):
-\begin{itemize}
-\item Mỗi nút $x$ chứa: khóa \code{key}, chỉ số đỉnh \code{vertex}, bốn con trỏ \code{parent}, \code{child}, \code{left}, \code{right}, bậc \code{degree} (số con trực tiếp của $x$) và cờ đánh dấu \code{mark} ($\in \{0, 1\}$).
-\item Tất cả các nút gốc của rừng nối nhau thành một \textbf{danh sách liên kết kép vòng tròn} (\emph{root list}); tương tự, tất cả các con của cùng một nút $x$ cũng nối thành một danh sách liên kết kép vòng tròn. Con trỏ \code{min[H]} luôn trỏ trực tiếp vào nút gốc có khóa nhỏ nhất.
-\item \textbf{Ý nghĩa cờ \code{mark[x]}:} Nút $x$ được đánh dấu (\code{mark[x] = TRUE}, tô đen trên hình vẽ) nếu và chỉ nếu $x$ đã bị cắt mất một người con kể từ lần cuối $x$ trở thành con của một nút khác. Quy tắc của Fibonacci Heap là: \emph{một nút không phải gốc chỉ được phép mất tối đa một người con}; nếu mất con thứ hai, chính nút đó phải bị cắt khỏi cha đưa lên danh sách gốc.
-\end{itemize}
-
-Để phân tích chi phí khấu hao (\emph{amortized analysis}), gọi $t(H)$ là số cây trong danh sách gốc và $m(H)$ là số nút đang bị đánh dấu (\code{mark = TRUE}). Hàm thế năng của Fibonacci Heap \cite{lecture, clrs} được định nghĩa là:
-\begin{equation}
-\Phi(H) = t(H) + 2\,m(H) \ge 0.
-\end{equation}
-Mỗi đơn vị thế năng của $t(H)$ đóng vai trò ``tiền đặt cọc'' chi trả cho công việc hợp nhất cây đó trong lần \code{CONSOLIDATE} tương lai; còn hệ số $2$ trước $m(H)$ chi trả một đơn vị để cắt nút bị đánh dấu đưa lên danh sách gốc và một đơn vị để hợp nhất cây mới đó về sau.
-
-\subsection{Chặn trên bậc tối đa $D(n) = O(\log n)$}
-Tính hiệu quả $O(\log n)$ khấu hao của thao tác \code{Extract-Min} phụ thuộc trực tiếp vào việc chứng minh bậc lớn nhất của mọi nút trong Fibonacci Heap $n$ nút không vượt quá $O(\log n)$. Theo hệ thống bổ đề trong giáo trình CLRS \cite{clrs} và Bài giảng 9 \cite{lecture}, chứng minh gồm ba bước chặt chẽ:
+\subsection{Đồ thị ngẫu nhiên mô phỏng thực tế}
+Mạng giao thông thực có hai đặc điểm: các nút giao thông ở gần nhau thì được nối với nhau, và có một số ít đường dài (cao tốc, tuyến bay) nối các vùng xa nhau. Bộ sinh \code{geo} mô phỏng điều đó qua các bước sau, với $N$ đỉnh và $M$ cạnh yêu cầu:
 \begin{enumerate}
-\item \textbf{Bổ đề về bậc các nút con:} Cho $x$ là một nút bất kỳ trong Fibonacci Heap có $\text{degree}[x] = k$, và gọi $y_1, y_2, \dots, y_k$ là các con của $x$ xếp theo thứ tự thời gian chúng được gắn vào $x$ (từ sớm nhất đến muộn nhất). Khi đó $\text{degree}[y_1] \ge 0$ và với mọi $i \ge 2$, ta luôn có $\text{degree}[y_i] \ge i - 2$.
-  \emph{Chứng minh:} Tại thời điểm $y_i$ được gắn làm con của $x$ qua thủ tục \code{FIB-HEAP-LINK}, các nút $y_1, \dots, y_{i-1}$ đã là con của $x$ nên $\text{degree}[x] \ge i - 1$. Do chỉ hai gốc cùng bậc mới được gắn với nhau nên ngay lúc đó $\text{degree}[y_i] = \text{degree}[x] \ge i - 1$. Từ thời điểm đó trở đi, $y_i$ mất tối đa $1$ nút con (nếu mất con thứ hai, $y_i$ đã bị cắt khỏi $x$ bởi \code{CASCADING-CUT}). Vậy $\text{degree}[y_i] \ge (i - 1) - 1 = i - 2$.
-\item \textbf{Tính chất dãy số Fibonacci:} Xét dãy Fibonacci $F_0 = 0, F_1 = 1, F_k = F_{k-1} + F_{k-2}$ ($k \ge 2$). Bằng quy nạp theo $k \ge 0$, ta dễ dàng kiểm chứng hai hệ thức:
-  \begin{equation}
-  F_{k+2} = 1 + \sum_{i=0}^{k} F_i, \qquad \text{và} \qquad F_{k+2} \ge \phi^k \quad \text{với } \phi = \frac{1 + \sqrt{5}}{2} \approx 1{,}61803.
-  \end{equation}
-\item \textbf{Chặn dưới kích thước cây con và hệ quả $D(n)$:} Gọi $s_k$ là số nút nhỏ nhất có thể của một cây con có gốc bậc $k$. Rõ ràng $s_0 = 1 = F_2$, $s_1 = 2 = F_3$. Với $k \ge 2$, cây con gốc $x$ gồm chính $x$, cây con $y_1$ (ít nhất $1$ nút) và các cây con $y_2, \dots, y_k$ có bậc ít nhất $0, 1, \dots, k-2$:
-  \begin{equation}
-  \text{size}(x) \ge s_k \ge 2 + \sum_{i=2}^{k} s_{i-2} \ge 2 + \sum_{i=2}^{k} F_i = 1 + \sum_{i=0}^{k} F_i = F_{k+2} \ge \phi^k.
-  \end{equation}
+  \item đặt $N$ điểm ngẫu nhiên đều trong hình vuông $1000\times1000$;
+  \item chia hình vuông thành lưới ô sao cho mỗi ô chứa trung bình khoảng 2 điểm, để tìm láng giềng gần chỉ cần xét $3\times3$ ô quanh một điểm (độ phức tạp $O(N)$ thay vì $O(N^2)$);
+  \item nối mỗi điểm với hai láng giềng gần nhất (các ``đường phố''), trọng số là khoảng cách Euclid;
+  \item đảm bảo đồ thị liên thông bằng cách đi qua các điểm theo đường ``rắn bò'' qua lưới và nối hai điểm liên tiếp nếu chúng chưa cùng một thành phần (dùng cấu trúc Union--Find);
+  \item thêm một tỉ lệ nhỏ ($1\%\,N$) cạnh nối hai điểm ngẫu nhiên xa nhau (đường cao tốc, đường bay);
+  \item bổ sung cạnh nối hai đỉnh ngẫu nhiên cho đến khi đủ số cạnh yêu cầu (số cạnh cần rút được hiệu chỉnh để bù cho các cặp bị trùng, nên $m$ thu được sát $M$);
+  \item loại cạnh trùng và khuyên, giữ trọng số nhỏ nhất.
 \end{enumerate}
-Từ $n \ge \text{size}(x) \ge \phi^k$, lấy logarit cơ số $\phi$ hai vế ta thu được chặn trên tuyệt đối:
-\begin{equation}
-D(n) \le \lfloor \log_\phi n \rfloor = O(\log n).
-\end{equation}
-Với $n \le 10^7$, $\lfloor \log_\phi(10^7) \rfloor = 33$, do đó mảng phụ \code{A[64]} trong thủ tục \code{CONSOLIDATE} hoàn toàn dư sức xử lý mọi đồ thị thực tế mà không cần cấp phát động lại.
-
-\begin{table}[htbp]
+Mật độ được điều chỉnh qua bậc trung bình $d=2M/N$; Bảng~\ref{tab:muc-mat-do} liệt kê các mức dùng trong thực nghiệm. Mỗi lần chạy thực nghiệm sinh lại đồ thị với một hạt giống (seed) khác, nên kết quả trung bình phản ánh cả sự dao động giữa các đồ thị cùng loại.
+\begin{table}[H]
 \centering
-\caption{Đối chiếu độ phức tạp thời gian các phép toán hàng đợi ưu tiên (theo Bài giảng 11)}\label{tab:pq_compare}
+\caption{Các mức mật độ của đồ thị ngẫu nhiên ($N=50\,000$).}
+\label{tab:muc-mat-do}
 \small
-\begin{tabular}{lcccc}
+\begin{tabular}{lrr}
 \toprule
-Phép toán & Mảng / DSLK & Binary Heap & Binomial Heap & Fibonacci Heap$^*$ \\
+Mức & Bậc TB $d$ & Số cạnh $M$ \\
 \midrule
-\code{Make-Heap} & $O(1)$ & $O(1)$ & $O(1)$ & $O(1)$ \\
-\code{Insert} & $O(1)$ & $O(\log n)$ & $O(\log n)$ & \textbf{$O(1)$} \\
-\code{Find-Min} & $O(n)$ & $O(1)$ & $O(\log n)$ & \textbf{$O(1)$} \\
-\code{Extract-Min} & $O(n)$ & $O(\log n)$ & $O(\log n)$ & $O(\log n)$ \\
-\code{Decrease-Key} & $O(1)$ & $O(\log n)$ & $O(\log n)$ & \textbf{$O(1)$} \\
-\code{Union} & $O(1)$ & $O(n)$ & $O(\log n)$ & \textbf{$O(1)$} \\
-\midrule
-\textbf{Dijkstra $(V, E)$} & $O(V^2)$ & $O((V+E)\log V)$ & $O((V+E)\log V)$ & \textbf{$O(V\log V + E)$} \\
+Thưa (như mạng đường bộ) & 4 & $100\,000$ \\
+Trung bình thấp & 16 & $400\,000$ \\
+Trung bình & 64 & $1\,600\,000$ \\
+Dày & 256 & $6\,400\,000$ \\
+Rất dày & 1\,024 & $25\,600\,000$ \\
+Cực dày (chạm trần $10^8$ cạnh) & 4\,000 & $100\,000\,000$ \\
 \bottomrule
 \end{tabular}
-\footnotesize $^*$ Các cận của Fibonacci Heap là độ phức tạp khấu hao (\emph{amortized}).
 \end{table}
 
-\subsection{Thao tác \code{Extract-Min} và \code{Consolidate} (có hình minh họa)}
-Khi rút nút nhỏ nhất $z = \text{min}[H]$:
-\begin{enumerate}
-\item Đưa toàn bộ $d = \text{degree}[z]$ nút con của $z$ lên danh sách gốc (đặt \code{parent = NULL}, xóa \code{mark}).
-\item Tháo $z$ khỏi danh sách gốc. Nếu đống chưa rỗng, gọi thủ tục \code{CONSOLIDATE(H)}:
-  \begin{itemize}
-  \item Dùng mảng bậc $A[0..D(n)]$ ban đầu bằng \code{NIL}.
-  \item Duyệt qua từng gốc $x$ hiện có: nếu ô $A[d]$ đã có một gốc $y$ cùng bậc $d = \text{degree}[x]$, gọi \code{FIB-HEAP-LINK} gắn gốc có khóa lớn hơn làm con của gốc có khóa nhỏ hơn, xóa $A[d] \leftarrow \text{NIL}$, tăng $d \leftarrow d + 1$ và lặp tiếp cho đến khi gặp ô $A[d]$ trống thì lưu $A[d] \leftarrow x$.
-  \item Sau vòng lặp, các cây còn lại trong $A[]$ có bậc đôi một phân biệt (tối đa $D(n)+1$ cây). Xây lại danh sách gốc và cập nhật \code{min[H]}.
-  \end{itemize}
-\end{enumerate}
-Chi phí thực sự là $O(D(n) + t(H))$, nhưng do số cây giảm từ $t(H)$ xuống tối đa $D(n) + 1$ nên hiệu thế năng $\Delta \Phi \le D(n) + 1 - t(H)$, triệt tiêu hạng tử $t(H)$ và cho chi phí khấu hao $O(D(n)) = O(\log n)$. Hình \ref{fig:fib_consolidate} minh họa trực quan quá trình \code{CONSOLIDATE}.
+\subsection{Đồ thị cố ý (đối kháng)}\label{sec:du-lieu-adv}
+Đồ thị ngẫu nhiên có ít cạnh thực sự làm giảm khóa (sẽ phân tích ở Mục~\ref{sec:noshita}), nên không phát huy được lợi thế của Fibonacci Heap. Vì vậy ta dùng thêm đồ thị được thiết kế để \emph{mọi} cạnh (trừ $n-1$ cạnh dùng để chèn) đều gây một lần giảm khóa. Đó là đồ thị đầy đủ $n$ đỉnh, đánh số $1,\dots,n$, với trọng số cạnh $\{i,j\}$ ($i<j$):
+\[
+d(i,j)=\begin{cases}
+1 & \text{nếu } j=i+1,\\
+2(n+1-i)\,n^2+(j-i)\,n & \text{nếu } j>i+1 \text{ và } i \text{ lẻ},\\
+2(n+1-i)\,n^2+(n+1-j)\,n & \text{nếu } j>i+1 \text{ và } i \text{ chẵn}.
+\end{cases}
+\]
+Với $n\le14\,142$ thì $m=n(n-1)/2\le10^8$. Để dùng được với $n$ lớn hơn, ta còn xét biến thể \emph{dạng dải}: chỉ giữ các cạnh $\{i,j\}$ với $j-i\le k$. Cách hoạt động và lý do chúng ép số lần giảm khóa tối đa được giải thích ở Mục~\ref{sec:adv}.
 
-\begin{figure}[htbp]
+\subsection{Đồ thị nhỏ để minh họa}
+Phục vụ việc xem hoạt động của thuật toán từng bước, ta có các đồ thị từ 6 đến 12 đỉnh: đồ thị trong bài giảng (6 đỉnh, 9 cạnh), ba đồ thị ngẫu nhiên thưa, trung bình và dày (8, 10 và 12 đỉnh), đồ thị đối kháng 8 đỉnh, và một đồ thị 12 đỉnh được tìm sao cho Fibonacci Heap thực hiện cả \emph{cắt dây chuyền}.
+
+\subsection{Dữ liệu thực}\label{sec:du-lieu-thuc}
+\paragraph{Nguồn và mục đích.} Mạng đường bộ nước Mỹ lấy từ cuộc thi \emph{9th DIMACS Implementation Challenge -- Shortest Paths} \cite{dimacs9}, xây dựng từ dữ liệu bản đồ TIGER/Line của Cục Điều tra Dân số Hoa Kỳ \cite{tiger}. Trọng số mỗi cạnh là \emph{độ dài thật của đoạn đường}, đơn vị $0{,}1$ mét, và mỗi đỉnh có kinh độ, vĩ độ. Trang gốc của cuộc thi nay không còn truy cập được, nên các tệp được lấy từ bản lưu trên Internet Archive. Mục đích của nhóm này là đánh giá hai cấu trúc trên mạng giao thông thực, rất thưa, ở nhiều quy mô khác nhau.
+
+Tám bộ được chọn phủ bốn khoảng kích thước: dưới 1 triệu đỉnh (New York, Colorado), từ 1 đến 3 triệu (California và Nevada, vùng Ngũ Đại Hồ), từ 3 đến 10 triệu (miền Đông, miền Tây), và trên 10 triệu (miền Trung, toàn nước Mỹ). Bổ sung cho nhóm đường bộ rất thưa, ta dùng mạng đường bay \textbf{OpenFlights} \cite{openflights} làm đồ thị ``trung bình'': 66\,771 dòng tuyến bay giữa 3\,214 sân bay, trọng số là khoảng cách (km) đã có trong dữ liệu. Đồ thị thực rất dày hầu như không có sẵn công khai, nên nhóm đồ thị dày được đại diện bằng dữ liệu tự tạo.
+
+\paragraph{Làm sạch và chuẩn hóa.} Dữ liệu gốc là danh sách \emph{cung có hướng}, nên một chương trình riêng đưa nó về định dạng chuẩn ở trên qua năm bước: bỏ đỉnh có tọa độ hỏng, bỏ khuyên, gộp các cung ngược chiều hoặc song song thành một cạnh vô hướng (giữ trọng số nhỏ nhất vì đường ngắn nhất chỉ dùng cạnh có trọng số nhỏ nhất), thay trọng số vô lý (ngắn hơn khoảng cách chim bay) bằng khoảng cách chim bay, và chỉ giữ \emph{thành phần liên thông lớn nhất} rồi đánh số lại đỉnh từ 0 để mọi đỉnh nguồn đều đến được mọi đỉnh. Dữ liệu DIMACS rất sạch (công việc chính là gộp hai chiều của mỗi con đường, số cung giảm gần một nửa); OpenFlights cần xử lý nhiều hơn (7 thành phần liên thông, giữ lại thành phần có 3\,188 sân bay). Số phần tử bị ảnh hưởng ở từng bước được ghi ở Bảng~\ref{pl:lam-sach} (Phụ lục~\ref{pl:bang}).
+
+\paragraph{Đặc tính các bộ dữ liệu.} Bảng~\ref{tab:datasets} tóm tắt các bộ sau khi chuẩn hóa. Mạng đường bộ rất thưa (bậc trung bình $2{,}4$ đến $2{,}8$, bậc lớn nhất chỉ 7 đến 9: không có nút nào nối quá 9 đoạn đường) và rất giống nhau về hình dạng dù khác nhau hơn 90 lần về kích thước. Mạng đường bay khác hẳn: bậc trung bình $11{,}8$ nhưng bậc lớn nhất tới 248, vì một số sân bay trung chuyển nối với hàng trăm sân bay khác (Hình~\ref{fig:deg-hist}).
+\begin{table}[H]
 \centering
-\begin{tikzpicture}[scale=0.82, every node/.style={font=\scriptsize},
-  fn/.style={circle, draw=orange!80!black, fill=orange!10, minimum size=6.6mm, inner sep=0pt, font=\scriptsize\bfseries},
-  fmin/.style={circle, draw=red!80!black, fill=red!15, minimum size=6.6mm, inner sep=0pt, font=\scriptsize\bfseries},
-  cell/.style={draw=black!60, minimum width=10mm, minimum height=5.5mm, font=\tiny}]
-
-% (a) Trước Consolidate: danh sách gốc sau khi rút min cũ (khóa 0) và đưa con lên
-\begin{scope}[shift={(0, 3.6)}]
-  \node[font=\footnotesize\bfseries, anchor=west] at (-0.4, 1.3) {(a) Danh sách gốc sau khi rút $u=1$ ($d=0$): 4 cây bậc $0$ chờ hợp nhất ($t(H)=4$)};
-  \node[fmin] (r1) at (0.5, 0.4) {3:2};
-  \node[fn] (r2) at (2.3, 0.4) {2:5};
-  \node[fn] (r3) at (4.1, 0.4) {4:11};
-  \node[fn] (r4) at (5.9, 0.4) {5:13};
-  \draw[orange!80!black, dashed, <->] (r1)--(r2) (r2)--(r3) (r3)--(r4);
-  \draw[red!80, thick, -{Latex}] (0.5, 1.05) -- (r1);
-  \node[red!80, right, font=\tiny\bfseries] at (0.55, 1.0) {\code{min[H]}};
-
-  % Bảng bậc A[] minh họa
-  \node[font=\tiny\bfseries, anchor=west] at (7.4, 0.85) {Mảng bậc $A[0..3]$ trong quá trình ghép:};
-  \node[cell] at (8.0, 0.3) {$A[0]$: NIL};
-  \node[cell] at (9.1, 0.3) {$A[1]$: NIL};
-  \node[cell, fill=orange!20] at (10.3, 0.3) {$A[2]$: \textbf{3:2}};
-  \node[cell] at (11.5, 0.3) {$A[3]$: NIL};
-\end{scope}
-
-% (b) Sau Consolidate
-\begin{scope}[shift={(0, 0)}]
-  \node[font=\footnotesize\bfseries, anchor=west] at (-0.4, 2.35) {(b) Sau \code{CONSOLIDATE}: ghép $(3:2, 2:5)$ bậc $0\to 1$, ghép $(4:11, 5:13)$ bậc $0\to 1$, rồi ghép bậc $1\to 2$};
-  % Trung gian
-  \node[fn] (m1) at (1.2, 1.45) {3:2};
-  \node[fn] (m2) at (1.2, 0.35) {2:5};
-  \draw (m1)--(m2);
-  \node[fn] (m3) at (3.2, 1.45) {4:11};
-  \node[fn] (m4) at (3.2, 0.35) {5:13};
-  \draw (m3)--(m4);
-  \draw[red!80, thick, -{Latex}] (4.2, 1.0) -- node[above]{\tiny \code{FIB-HEAP-LINK}} node[below]{\tiny ($2 < 11$)} (6.4, 1.0);
-
-  % Kết quả 1 cây bậc 2
-  \node[fmin] (f1) at (8.6, 1.65) {3:2};
-  \node[fn] (f2) at (7.6, 0.65) {2:5};
-  \node[fn] (f3) at (9.6, 0.65) {4:11};
-  \node[fn] (f4) at (9.6, -0.35) {5:13};
-  \draw (f1)--(f2) (f1)--(f3) (f3)--(f4);
-  \draw[red!80, thick, -{Latex}] (8.6, 2.25) -- (f1);
-  \node[red!80, right, font=\tiny\bfseries] at (8.65, 2.2) {\code{min[H]}, $t(H)=1$, $\Phi=1$};
-\end{scope}
-\end{tikzpicture}
-\caption{Minh họa thủ tục \code{CONSOLIDATE} và \code{FIB-HEAP-LINK} hợp nhất 4 cây bậc $0$ thành 1 cây bậc $2$}\label{fig:fib_consolidate}
-\end{figure}
-
-\subsection{Thao tác \code{Decrease-Key}, \code{Cut} và \code{Cascading-Cut} (có hình minh họa)}
-Khi giảm khóa nút $x$ xuống $k < \text{key}[x]$:
-\begin{enumerate}
-\item Gán $\text{key}[x] \leftarrow k$. Nếu $x$ là gốc hoặc $\text{key}[x] \ge \text{key}[p[x]]$, tính chất đống không bị vi phạm nên chỉ cần cập nhật \code{min[H]} (nếu cần) và kết thúc ngay trong $O(1)$.
-\item Nếu $x$ nhỏ hơn cha $y = p[x]$: gọi \code{CUT(H, x, y)} tháo $x$ khỏi danh sách con của $y$, đưa $x$ lên danh sách gốc và đặt $\text{mark}[x] \leftarrow \text{FALSE}$; sau đó gọi \code{CASCADING-CUT(H, y)}:
-  \begin{itemize}
-  \item Nếu $y$ là gốc ($p[y] = \text{NIL}$): dừng.
-  \item Nếu $\text{mark}[y] = \text{FALSE}$: đánh dấu $\text{mark}[y] \leftarrow \text{TRUE}$ (tô đen nút $y$) và dừng.
-  \item Nếu $\text{mark}[y] = \text{TRUE}$ (tức $y$ vừa mất con thứ hai): cắt tiếp $y$ khỏi cha $z = p[y]$ đưa lên danh sách gốc, xóa $\text{mark}[y] \leftarrow \text{FALSE}$, rồi đệ quy lên $z$.
-  \end{itemize}
-\end{enumerate}
-
-Giả sử xảy ra $c$ lần cắt (gồm $1$ lần cắt ban đầu và $c - 1$ lần cắt dây chuyền). Chi phí thực là $O(c)$. Số cây tăng thêm $c$, số nút bị đánh dấu giảm đi $c - 1$ (những nút bị cắt dây chuyền được bỏ dấu) và tăng tối đa $1$ (nút dừng cuối cùng được đánh dấu), nên:
-\begin{equation}
-\Delta \Phi(H) \le c + 2\bigl(-(c - 1) + 1\bigr) = 4 - c \implies \hat{c}_i = O(c) + (4 - c) = O(1).
-\end{equation}
-Hình \ref{fig:fib_cascade} minh họa trọn vẹn chuỗi sự kiện từ \code{CUT} (tô đen nút cha) đến \code{CASCADING-CUT} khi nút cha mất con thứ hai.
-
-\begin{figure}[htbp]
-\centering
-\begin{tikzpicture}[scale=0.80, every node/.style={font=\scriptsize},
-  fn/.style={circle, draw=orange!80!black, fill=orange!10, minimum size=6.5mm, inner sep=0pt, font=\scriptsize\bfseries},
-  fmark/.style={circle, draw=black, fill=black!85, text=white, minimum size=6.5mm, inner sep=0pt, font=\scriptsize\bfseries},
-  fhl/.style={circle, draw=red!80!black, fill=yellow!45, minimum size=6.5mm, inner sep=0pt, font=\scriptsize\bfseries}]
-
-% (a) Ban đầu: cây bậc 2, nút 6:56 đang chưa đánh dấu
-\begin{scope}[shift={(0, 0)}]
-  \node[font=\footnotesize\bfseries] at (1.5, 2.5) {(a) Trước giảm khóa};
-  \node[fn] (a1) at (1.5, 1.8) {2:52};
-  \node[fn] (a2) at (1.5, 0.8) {6:56};
-  \node[fn] (a3) at (0.7, -0.2) {7:57};
-  \node[fn] (a4) at (2.3, -0.2) {8:58};
-  \draw (a1)--(a2) (a2)--(a3) (a2)--(a4);
-  \node[font=\tiny] at (1.5, -0.95) {$t=1,\; m=0,\; \Phi=1$};
-\end{scope}
-
-% (b) Giảm khóa 7:57 -> 32 => CUT(7,6), mark[6]=TRUE (tô đen)
-\begin{scope}[shift={(4.4, 0)}]
-  \node[font=\footnotesize\bfseries] at (1.9, 2.5) {(b) Giảm $d[7]\to 32$: \code{CUT}, tô đen $6$};
-  \node[fn] (b1) at (1.0, 1.8) {2:52};
-  \node[fmark] (b2) at (1.0, 0.8) {6:56};
-  \node[fn] (b4) at (1.0, -0.2) {8:58};
-  \node[fhl] (b3) at (2.8, 1.8) {7:32};
-  \draw (b1)--(b2) (b2)--(b4);
-  \draw[orange!80!black, dashed, <->] (b1)--(b3);
-  \node[font=\tiny] at (1.9, -0.95) {$t=2,\; m=1,\; \Phi=4$};
-\end{scope}
-
-% (c) Giảm khóa 8:58 -> 31 => CUT(8,6) + CASCADING-CUT(6,2)
-\begin{scope}[shift={(9.3, 0)}]
-  \node[font=\footnotesize\bfseries] at (2.1, 2.5) {(c) Giảm $d[8]\to 31$: \code{CASCADING-CUT}};
-  \node[fn] (c1) at (0.4, 1.8) {2:52};
-  \node[fn] (c3) at (1.6, 1.8) {7:32};
-  \node[fhl] (c4) at (2.8, 1.8) {8:31};
-  \node[fhl] (c2) at (4.0, 1.8) {6:56};
-  \draw[orange!80!black, dashed, <->] (c1)--(c3) (c3)--(c4) (c4)--(c2);
-  \node[font=\tiny, align=center] at (2.2, 0.7) {Nút $6$ đã tô đen nên bị cắt\\lên gốc và xóa dấu \code{mark=0}!};
-  \node[font=\tiny] at (2.2, -0.95) {$t=4,\; m=0,\; \Phi=4$ ($\Delta\Phi=0$)};
-\end{scope}
-\end{tikzpicture}
-\caption{Minh họa cơ chế \code{CUT}, đánh dấu nút đen \code{mark=TRUE} và cắt dây chuyền \code{CASCADING-CUT} trên Fibonacci Heap}\label{fig:fib_cascade}
-\end{figure}
-
-\section{Đánh giá độ phức tạp hai mức và cải tiến bộ nhớ 32 byte}
-\subsection{Độ phức tạp lý thuyết Big-O và các hằng số ẩn thực tế}
-Bảng \ref{tab:theory} đối chiếu đầy đủ hai mức độ phức tạp: ký pháp tiệm cận Big-O (mức 1) và chi phí thực tế trên máy tính 64-bit (mức 2).
-
-\begin{table}[htbp]
-\centering
-\caption{So sánh độ phức tạp lý thuyết và chi phí phần cứng thực tế trên kiến trúc 64-bit}\label{tab:theory}
-\begin{tabularx}{\textwidth}{L{3.1cm}ccL{2.5cm}Y}
-\toprule
-Cấu trúc & \code{Extract-Min} & \code{Decrease-Key} & Bộ nhớ / nút & Đặc trưng bộ nhớ đệm (CPU Cache) \\
-\midrule
-Binary Heap & $O(\log V)$ & $O(\log V)$ & \textbf{20 B} (16B + 4B \code{pos}) & Mảng liên tục, 3 nút/dòng cache 64B, tỷ lệ trúng L1/L2 rất cao \\
-FibHeap (Con trỏ) & $O(\log V)^*$ & $O(1)^*$ & \textbf{48 B} (+$\approx$16B \code{malloc}) & Cấp phát rời rạc trên Heap RAM, nhiều lần nhảy con trỏ gây \emph{cache miss} \\
-FibHeap (Pool 32B) & $O(\log V)^*$ & $O(1)^*$ & \textbf{32 B} (0B header) & Cấp phát 1 mảng liên tục duy nhất, vừa khít 2 nút/dòng cache 64B \\
-\bottomrule
-\end{tabularx}
-\footnotesize $^*$ Độ phức tạp khấu hao (\emph{amortized}).
+\caption{Các bộ dữ liệu thực sau khi chuẩn hóa. Trọng số là $0{,}1$ m với mạng đường bộ và km với OpenFlights; cột cuối là dung lượng tệp (MB).}
+\label{tab:datasets}
+\scriptsize
+\resizebox{\textwidth}{!}{\input{tables/tab_datasets}}
 \end{table}
-
-Trong mô hình máy RAM lý thuyết, mọi lệnh truy cập ô nhớ được giả định tốn cùng $1$ đơn vị thời gian. Tuy nhiên trên kiến trúc CPU hiện đại, độ trễ truy cập bộ nhớ đệm L1 chỉ khoảng $1\text{ ns}$ (3--4 chu kỳ), trong khi một lần trượt bộ nhớ đệm phải đọc từ RAM chính tốn $60\text{--}100\text{ ns}$ (gấp $50\text{--}80$ lần). Ở Binary Heap, một mảng $20$ byte/đỉnh liên tục rất dễ nằm gọn trong bộ nhớ đệm L1/L2. Ngược lại, ở Fibonacci Heap con trỏ, mỗi nút nặng $48$ byte cộng thêm khoảng $16$ byte metadata của trình cấp phát \code{malloc} và $8$ byte con trỏ trong mảng tra cứu \code{nodes_by_v[]} (tổng $\approx 72$ byte/đỉnh) phân tán khắp bộ nhớ, khiến mỗi bước duyệt danh sách vòng trong \code{CONSOLIDATE} dễ gây trượt cache liên tiếp.
-
-\subsection{Cải tiến Fibonacci Heap bằng mảng chỉ số liên tục (\code{FibHeapPool})}
-Nhằm giải quyết trực tiếp điểm yếu bộ nhớ và cache nêu trên (theo ý tưởng nghiên cứu mở rộng của đề tài), ta cải tiến cài đặt Fibonacci Heap như sau:
-\begin{enumerate}
-\item Vì thuật toán Dijkstra biết trước tổng số đỉnh $V$, ta cấp phát trước đúng một khối mảng liên tục \code{FibNodePool pool[V]} bằng một lệnh \code{calloc} duy nhất thay vì gọi $V$ lệnh \code{malloc} rời rạc.
-\item Thay thế hoàn toàn 4 con trỏ 64-bit (\code{parent}, \code{child}, \code{left}, \code{right}, tổng $4 \times 8 = 32$ byte) bằng 4 chỉ số mảng kiểu nguyên có dấu 32-bit \code{int32_t} ($4 \times 4 = 16$ byte, quy ước giá trị \code{-1} thay cho \code{NIL}).
-\item Đặt trực tiếp nút của đỉnh $v$ tại ô \code{pool[v]}, nhờ đó loại bỏ luôn mảng con trỏ tra cứu phụ \code{nodes_by_v[V]} (tiết kiệm thêm $8V$ byte).
-\end{enumerate}
-
-Tổng kích thước mỗi nút giảm từ $48$ byte xuống đúng $8 + 16 + 4 + 4 = 32$ byte (giảm chính xác $1/3$ dung lượng struct, và giảm trên $55\%$ tổng bộ nhớ đỉnh khi tính cả header \code{malloc} và bảng tra cứu). Hình \ref{fig:cache_layout} minh họa sự khác biệt giữa hai cách tổ chức bộ nhớ trên dòng cache 64 byte.
-
-\begin{figure}[htbp]
+\begin{figure}[H]
 \centering
-\begin{tikzpicture}[font=\scriptsize,
-  blk/.style={draw=black!70, minimum height=7.5mm, inner sep=1pt, align=center}]
-% --- Bản con trỏ 48B ---
-\node[anchor=west, font=\footnotesize\bfseries] at (0, 2.25) {(a) \code{FibNode} dùng con trỏ 64-bit: 48 byte/nút (+ 16B \code{malloc} header), phân tán trong RAM};
-\node[blk, fill=blue!12, minimum width=1.6cm] at (0.8, 1.55) {\code{key}\\8B};
-\node[blk, fill=red!14, minimum width=1.6cm] at (2.4, 1.55) {\code{*parent}\\8B};
-\node[blk, fill=red!14, minimum width=1.6cm] at (4.0, 1.55) {\code{*child}\\8B};
-\node[blk, fill=red!14, minimum width=1.6cm] at (5.6, 1.55) {\code{*left}\\8B};
-\node[blk, fill=red!14, minimum width=1.6cm] at (7.2, 1.55) {\code{*right}\\8B};
-\node[blk, fill=green!14, minimum width=1.1cm] at (8.55, 1.55) {\code{v}\\4B};
-\node[blk, fill=yellow!22, minimum width=1.1cm] at (9.65, 1.55) {\code{d/m/p}\\4B};
-\node[blk, fill=gray!25, dashed, minimum width=2.2cm] at (11.3, 1.55) {\code{malloc} hdr\\$\approx$16B};
-
-% --- Bản mảng chỉ số 32B ---
-\node[anchor=west, font=\footnotesize\bfseries] at (0, 0.55) {(b) \code{FibNodePool} dùng chỉ số \code{int32_t}: 32 byte/nút $\Rightarrow$ 2 nút nằm gọn trong 1 dòng CPU Cache 64B};
-% Nút 0 (32B)
-\node[blk, fill=blue!12, minimum width=1.5cm] at (0.75, -0.15) {\code{key}\\8B};
-\node[blk, fill=teal!18, minimum width=3.0cm] at (3.0, -0.15) {\code{p, c, l, r} (4$\times$4B)\\16B};
-\node[blk, fill=green!14, minimum width=0.85cm] at (4.925, -0.15) {\code{v}\\4B};
-\node[blk, fill=yellow!22, minimum width=0.85cm] at (5.775, -0.15) {\code{flags}\\4B};
-% Nút 1 (32B) kế tiếp ngay sau
-\node[blk, fill=blue!12, minimum width=1.5cm] at (6.95, -0.15) {\code{key}\\8B};
-\node[blk, fill=teal!18, minimum width=3.0cm] at (9.2, -0.15) {\code{p, c, l, r} (4$\times$4B)\\16B};
-\node[blk, fill=green!14, minimum width=0.85cm] at (11.125, -0.15) {\code{v}\\4B};
-\node[blk, fill=yellow!22, minimum width=0.85cm] at (11.975, -0.15) {\code{flags}\\4B};
-
-\draw[very thick, teal!70!black, decorate, decoration={brace, amplitude=5pt, mirror}]
-  (0.0, -0.65) -- (12.4, -0.65) node[midway, below=6pt, font=\scriptsize\bfseries] {1 dòng CPU Cache = 64 byte (nạp trọn 2 nút \code{pool[2k]} và \code{pool[2k+1]} cùng lúc!)};
+\begin{tikzpicture}
+\begin{axis}[ybar, width=0.95\textwidth, height=6.4cm, bar width=7pt, ymin=0, ymax=80, enlarge x limits=0.08,
+  xlabel={Bậc của đỉnh}, ylabel={Tỉ lệ số đỉnh (\%)},
+  symbolic x coords={b0,b1,b2,b3,b4,b5,b6,b7}, xtick=data, xticklabels={1,2--3,4--7,8--15,16--31,32--63,64--127,128--255},
+  x tick label style={font=\small},
+  legend style={at={(0.98,0.97)},anchor=north east,font=\small}]
+\addplot table[x=bin, y=roadNY, col sep=space]{plot/deg_hist.dat};
+\addplot table[x=bin, y=roadCAL, col sep=space]{plot/deg_hist.dat};
+\addplot table[x=bin, y=roadUSA, col sep=space]{plot/deg_hist.dat};
+\addplot table[x=bin, y=openflights, col sep=space]{plot/deg_hist.dat};
+\legend{New York, California+Nevada, Toàn nước Mỹ, OpenFlights}
+\end{axis}
 \end{tikzpicture}
-\caption{So sánh bố cục bộ nhớ của \code{FibNode} (48B + header) và \code{FibNodePool} (32B liên tục)}\label{fig:cache_layout}
+\caption{Phân bố bậc của đỉnh theo khoảng lũy thừa $2$. Các bộ đường bộ đều có bậc nhỏ ($\le7$ với phần lớn đỉnh), còn mạng đường bay có đuôi dài với các sân bay trung chuyển.}
+\label{fig:deg-hist}
 \end{figure}
+
+\paragraph{Hạn chế của dữ liệu.} Trang tải của cuộc thi cảnh báo dữ liệu có lỗi, chủ yếu là các đoạn đứt trên đường cao tốc và cầu, nên một số tuyến đường tìm được có thể khác thực tế; đây không ảnh hưởng đến việc so sánh hai cấu trúc dữ liệu vì cả hai chạy trên cùng đồ thị. Với OpenFlights, cột khoảng cách trong dữ liệu gốc có vài dòng bất thường (ví dụ tuyến nội địa nhưng dài hàng nghìn km do gán nhầm mã sân bay); nhóm giữ nguyên số liệu gốc và ghi nhận như một hạn chế.
+
