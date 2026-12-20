@@ -7,22 +7,22 @@
 \contentsline {table}{\numberline {2.3}{\ignorespaces Bố cục một nút Fibonacci Heap: bản con trỏ (48 byte) và bản chỉ số 32-bit (32 byte). Số trong ngoặc là độ dài trường tính bằng byte.}}{25}{table.caption.36}%
 \contentsline {table}{\numberline {2.4}{\ignorespaces Bộ nhớ heap theo thiết kế ($n$: số đỉnh; $L$: số nút đang có trong heap tại một thời điểm).}}{25}{table.caption.37}%
 \addvspace {10\p@ }
-\contentsline {table}{\numberline {3.1}{\ignorespaces Các tệp mã nguồn chính và nhiệm vụ.}}{27}{table.caption.42}%
+\contentsline {table}{\numberline {3.1}{\ignorespaces Các tệp mã nguồn chính và nhiệm vụ.}}{27}{table.caption.41}%
 \addvspace {10\p@ }
-\contentsline {table}{\numberline {4.1}{\ignorespaces Các nhóm thực nghiệm (mỗi cấu hình 100 lần $\times $ 3 heap).}}{33}{table.caption.61}%
-\contentsline {table}{\numberline {4.2}{\ignorespaces Số lần thao tác trên các đồ thị nhỏ (nguồn là đỉnh đầu tiên). BH: Binary Heap; FH: Fibonacci Heap; FHP: bản chỉ số 32-bit.}}{34}{table.caption.63}%
-\contentsline {table}{\numberline {4.3}{\ignorespaces Thời gian chạy Dijkstra (ms, trung bình $\pm $ CI95 trên 100 nguồn ngẫu nhiên) trên dữ liệu thực.}}{35}{table.caption.64}%
-\contentsline {table}{\numberline {4.4}{\ignorespaces Quét mật độ với $N=50\,000$ đỉnh: thời gian (ms, trung bình $\pm $ CI95), tỉ lệ cạnh gây giảm khóa đo được và dự báo.}}{36}{table.caption.67}%
-\contentsline {table}{\numberline {4.5}{\ignorespaces Đồ thị đối kháng đầy đủ: thời gian (ms), số lần giảm khóa (luôn bằng $m-(n-1)$) và số phép toán cơ bản trung bình của BH và FH.}}{36}{table.caption.68}%
-\contentsline {table}{\numberline {4.6}{\ignorespaces Bộ nhớ đỉnh của heap trên dữ liệu thực (không tính đồ thị CSR).}}{37}{table.caption.70}%
-\contentsline {table}{\numberline {4.7}{\ignorespaces Hồi quy tuyến tính thời gian theo mô hình lý thuyết, $T=a\,f(n,m)+b$ ($f=(n+m)\log _2n$ cho BH, $f=m+n\log _2n$ cho FH và FHP). $a$ tính bằng ns trên một đơn vị mô hình, $b$ bằng ms.}}{38}{table.caption.72}%
-\contentsline {table}{\numberline {4.8}{\ignorespaces Khuyến nghị chọn hàng đợi ưu tiên cho Dijkstra.}}{40}{table.caption.73}%
+\contentsline {table}{\numberline {4.1}{\ignorespaces Các nhóm thực nghiệm (mỗi cấu hình 100 lần $\times $ 3 heap).}}{35}{table.caption.63}%
+\contentsline {table}{\numberline {4.2}{\ignorespaces Số lần thao tác trên các đồ thị nhỏ (nguồn là đỉnh đầu tiên). BH: Binary Heap; FH: Fibonacci Heap; FHP: bản chỉ số 32-bit.}}{36}{table.caption.65}%
+\contentsline {table}{\numberline {4.3}{\ignorespaces Thời gian chạy Dijkstra (ms, trung bình $\pm $ CI95 trên 100 nguồn ngẫu nhiên) trên dữ liệu thực.}}{37}{table.caption.66}%
+\contentsline {table}{\numberline {4.4}{\ignorespaces Quét mật độ với $N=50\,000$ đỉnh: thời gian (ms, trung bình $\pm $ CI95), tỉ lệ cạnh gây giảm khóa đo được và dự báo.}}{38}{table.caption.69}%
+\contentsline {table}{\numberline {4.5}{\ignorespaces Đồ thị đối kháng đầy đủ: thời gian (ms), số lần giảm khóa (luôn bằng $m-(n-1)$) và số phép toán cơ bản trung bình của BH và FH.}}{38}{table.caption.70}%
+\contentsline {table}{\numberline {4.6}{\ignorespaces Bộ nhớ đỉnh của heap trên dữ liệu thực (không tính đồ thị CSR).}}{39}{table.caption.72}%
+\contentsline {table}{\numberline {4.7}{\ignorespaces Hồi quy tuyến tính thời gian theo mô hình lý thuyết, $T=a\,f(n,m)+b$ ($f=(n+m)\log _2n$ cho BH, $f=m+n\log _2n$ cho FH và FHP). $a$ tính bằng ns trên một đơn vị mô hình, $b$ bằng ms.}}{40}{table.caption.74}%
+\contentsline {table}{\numberline {4.8}{\ignorespaces Khuyến nghị chọn hàng đợi ưu tiên cho Dijkstra.}}{42}{table.caption.75}%
 \addvspace {10\p@ }
 \addvspace {10\p@ }
-\contentsline {table}{\numberline {B.1}{\ignorespaces Đồ thị ngẫu nhiên thưa, số đỉnh tăng dần (E2): thời gian (ms) và hằng số $C_{\mathrm {ops}}$ của từng heap.}}{46}{table.caption.82}%
-\contentsline {table}{\numberline {B.2}{\ignorespaces Quét mật độ với $N=200\,000$ đỉnh (E3): thời gian (ms), tỉ lệ cạnh gây giảm khóa đo được và dự báo.}}{46}{table.caption.83}%
-\contentsline {table}{\numberline {B.3}{\ignorespaces Đồ thị đối kháng dạng dải $n=100\,000$ (E5): thời gian (ms) và số lần giảm khóa.}}{46}{table.caption.84}%
-\contentsline {table}{\numberline {B.4}{\ignorespaces Số lần từng thao tác (trung bình trên 100 lần chạy) ở một số cấu hình tiêu biểu.}}{47}{table.caption.85}%
-\contentsline {table}{\numberline {B.5}{\ignorespaces Số phần tử được xử lý ở từng bước làm sạch dữ liệu thực (xem Mục~\ref {sec:du-lieu-thuc}). B1: đỉnh tọa độ hỏng; B2: khuyên; B3a: cung trùng hoặc ngược chiều đã gộp; B3b: cạnh chỉ có một chiều; B4: trọng số sửa; B5a: số thành phần liên thông trước khi lọc; B5b: số đỉnh bị loại.}}{47}{table.caption.86}%
+\contentsline {table}{\numberline {B.1}{\ignorespaces Đồ thị ngẫu nhiên thưa, số đỉnh tăng dần (E2): thời gian (ms) và hằng số $C_{\mathrm {ops}}$ của từng heap.}}{48}{table.caption.84}%
+\contentsline {table}{\numberline {B.2}{\ignorespaces Quét mật độ với $N=200\,000$ đỉnh (E3): thời gian (ms), tỉ lệ cạnh gây giảm khóa đo được và dự báo.}}{48}{table.caption.85}%
+\contentsline {table}{\numberline {B.3}{\ignorespaces Đồ thị đối kháng dạng dải $n=100\,000$ (E5): thời gian (ms) và số lần giảm khóa.}}{48}{table.caption.86}%
+\contentsline {table}{\numberline {B.4}{\ignorespaces Số lần từng thao tác (trung bình trên 100 lần chạy) ở một số cấu hình tiêu biểu.}}{49}{table.caption.87}%
+\contentsline {table}{\numberline {B.5}{\ignorespaces Số phần tử được xử lý ở từng bước làm sạch dữ liệu thực (xem Mục~\ref {sec:du-lieu-thuc}). B1: đỉnh tọa độ hỏng; B2: khuyên; B3a: cung trùng hoặc ngược chiều đã gộp; B3b: cạnh chỉ có một chiều; B4: trọng số sửa; B5a: số thành phần liên thông trước khi lọc; B5b: số đỉnh bị loại.}}{49}{table.caption.88}%
 \addvspace {10\p@ }
 \addvspace {10\p@ }

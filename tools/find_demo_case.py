@@ -1,14 +1,14 @@
 """
 find_demo_case.py — Tìm đồ thị NHỎ làm cho Fibonacci Heap thực hiện cascading-cut, để demo.
 
-Cách làm: với n tăng dần, thử nhiều seed: `dsp gen --type small` sinh đồ thị, `dsp trace --heap fh`
+Cách làm: với n tăng dần, thử nhiều seed: `graphtool gen --type small` sinh đồ thị, `trace --heap fh`
 chạy Dijkstra từ đỉnh 0, rồi đếm các sự kiện trong trace. Chọn đồ thị có
     >= 1 sự kiện "cascade"  và  >= 2 sự kiện "cut"
 với n nhỏ nhất (cùng n thì m nhỏ nhất, rồi trace ngắn nhất). Kết quả lưu thành:
     data/small/cascade_demo.txt         đồ thị (định dạng chuẩn)
     data/small/cascade_demo.info.json   tham số đã dùng (n, m, seed, wmax, nguồn) để tái lập
 
-CÁCH CHẠY (từ thư mục gốc dự án; cần bin/dsp.exe):
+CÁCH CHẠY (từ thư mục gốc dự án; cần bin/graphtool.exe và bin/trace.exe):
   python tools/find_demo_case.py                 tìm với n từ 12 tới 20 (cần cây bậc >= 3, tức >= 8 nút cùng trong heap)
   python tools/find_demo_case.py --max-n 20 --seeds 3000
 Chỉ dùng thư viện chuẩn.
@@ -22,12 +22,15 @@ import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-EXE = ROOT / "bin" / ("dsp.exe" if sys.platform == "win32" else "dsp")
+EXT = ".exe" if sys.platform == "win32" else ""
+EXE = {"gen": ROOT / "bin" / ("graphtool" + EXT), "trace": ROOT / "bin" / ("trace" + EXT)}
 OUT = ROOT / "data" / "small"
 
 
 def run(args):
-    return subprocess.run([str(EXE)] + args, capture_output=True, text=True, encoding="utf-8").stdout
+    """args[0] = "gen" -> bin/graphtool gen ...;  args[0] = "trace" -> bin/trace ... (bỏ chữ "trace")."""
+    cmd = [str(EXE["gen"])] + args if args[0] == "gen" else [str(EXE["trace"])] + args[1:]
+    return subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8").stdout
 
 
 def count_events(trace_text):
@@ -56,8 +59,8 @@ def main():
     ap.add_argument("--seeds", type=int, default=300, help="số seed thử cho mỗi cặp (n, m)")
     ap.add_argument("--wmax", type=int, default=20)
     args = ap.parse_args()
-    if not EXE.exists():
-        print(f"Chua co {EXE}. Hay chay build.bat truoc.")
+    if not all(p.exists() for p in EXE.values()):
+        print(f"Chua co {EXE['gen']} hoac {EXE['trace']}. Hay chay build.bat truoc.")
         return 2
 
     tmp = Path(tempfile.mkdtemp(prefix="demo_case_"))

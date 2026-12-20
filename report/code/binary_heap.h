@@ -1,53 +1,90 @@
-/* ======================================================================================
- * binary_heap.h — Binary Heap (đống nhị phân) nhỏ nhất, có thao tác decrease-key.
- *
- * Cấu trúc: cây nhị phân gần đầy đủ lưu trong MỘT MẢNG, mỗi nút có khóa <= khóa các con.
- *   - gốc ở a[0]; con của nút i là a[2i+1] và a[2i+2]; cha của nút i là a[(i-1)/2].
- *   - Mảng phụ pos[v] cho biết đỉnh v đang nằm ở ô nào của a[] (-1 nếu không ở trong heap),
- *     nhờ đó decrease-key tìm được đỉnh v trong O(1) thay vì phải dò cả mảng.
- *
- * Độ phức tạp (n = số phần tử): insert, extract-min, decrease-key đều O(log n).
- * Bộ nhớ: 16 byte/ô mảng (khóa 8 + đỉnh 4 + đệm 4) + 4 byte/ô pos = 20 byte mỗi đỉnh.
- * ====================================================================================== */
+// ======================================================================================
+// core/data_structures/binary_heap.h — BINARY HEAP (đống nhị phân) NHỎ NHẤT có decrease-key.
+//
+// VAI TRÒ TRONG ĐỀ TÀI
+//   Một trong ba hàng đợi ưu tiên được so sánh. Mỗi phần tử là một cặp (đỉnh v, khóa key);
+//   trong Dijkstra, key là khoảng cách tạm thời từ nguồn tới v. Dijkstra cần ba thao tác:
+//     insert       : đưa đỉnh mới gặp vào hàng đợi;
+//     extract-min  : lấy ra đỉnh có khóa nhỏ nhất;
+//     decrease-key : giảm khóa của một đỉnh đang ở trong hàng đợi (khi tìm được đường ngắn hơn).
+//
+// Ý TƯỞNG CẤU TRÚC
+//   - Cây nhị phân GẦN ĐẦY ĐỦ: mọi tầng đều đầy, riêng tầng cuối được lấp dần từ trái sang phải.
+//   - TÍNH CHẤT HEAP: khóa của mỗi nút <= khóa của các con nó. Hệ quả: gốc có khóa nhỏ nhất.
+//   - Cây được lưu trong MỘT MẢNG a[] theo từng tầng, mỗi tầng từ trái sang phải:
+//         gốc ở a[0];  hai con của ô i là a[2i+1] và a[2i+2];  cha của ô i là a[(i-1)/2].
+//     Nhờ công thức này không cần lưu con trỏ cha/con. Ví dụ (chỉ ghi khóa):
+//         mảng [2, 5, 3, 9, 6]   biểu diễn cây          2           <- ô 0
+//                                                     /   \         (con của ô 0 là ô 1, ô 2)
+//                                                    5     3        <- ô 1, ô 2
+//                                                   / \             (con của ô 1 là ô 3, ô 4)
+//                                                  9   6            <- ô 3, ô 4
+//   - Mảng phụ pos[v] cho biết đỉnh v đang nằm ở ô nào của a[] (-1 nếu v không ở trong heap).
+//     TẠI SAO cần pos[]: decrease-key nhận vào SỐ HIỆU ĐỈNH v. Không có pos[] thì phải dò cả
+//     mảng a[] mới tìm được v (tốn O(n)); có pos[] thì biết ngay (O(1)).
+//
+// ĐỘ PHỨC TẠP (n = số phần tử đang có): insert, extract-min, decrease-key đều O(log n), vì mỗi
+//   thao tác chỉ đi dọc MỘT đường giữa gốc và lá, mà cây gần đầy đủ chỉ cao floor(log2 n).
+// BỘ NHỚ: mỗi ô a[] 16 byte (khóa 8 + đỉnh 4 + 4 byte đệm do căn lề) + mỗi ô pos[] 4 byte
+//   = 20 byte cho mỗi đỉnh của đồ thị.
+// ======================================================================================
 #ifndef BINARY_HEAP_H
 #define BINARY_HEAP_H
 
-#include <stdio.h>
-#include "common.h"
+#include "../common.h"
+
+// Một phần tử của heap: đỉnh v mang khóa key.
+typedef struct {
+    dist_t  key;   // khóa (trong Dijkstra: khoảng cách tạm thời)
+    int32_t v;     // số hiệu đỉnh của đồ thị
+} bh_item_t;
 
 typedef struct {
-    dist_t  key;   /* khóa (khoảng cách tạm thời trong Dijkstra) */
-    int32_t v;     /* đỉnh của đồ thị mang khóa này */
-} BHItem;
+    bh_item_t  *a;     // mảng heap: a[0..size-1] là các phần tử, xếp theo quy tắc cây ở trên
+    int32_t    *pos;   // pos[v] = ô của đỉnh v trong a[], hoặc -1 nếu v không ở trong heap
+    int32_t     size;  // số phần tử đang có
+    int32_t     cap;   // sức chứa = số đỉnh của đồ thị (mỗi đỉnh có mặt tối đa một lần)
+    op_stats_t *st;    // bộ đếm thao tác dùng chung với Dijkstra (không được NULL)
+} binary_heap_t;
 
-typedef struct {
-    BHItem  *a;      /* mảng heap */
-    int32_t *pos;    /* pos[v] = vị trí của đỉnh v trong a[], hoặc -1 nếu v không ở trong heap */
-    int32_t  size;   /* số phần tử hiện có */
-    int32_t  cap;    /* sức chứa = số đỉnh của đồ thị */
-    OpStats *st;     /* bộ đếm phép toán dùng chung (không được NULL) */
-} BinaryHeap;
+// bh_init — tạo heap rỗng chứa được các đỉnh 0..n-1.
+//   h  : struct heap do nơi gọi cấp (thường là biến cục bộ);
+//   n  : số đỉnh của đồ thị = sức chứa tối đa;
+//   st : bộ đếm sẽ được cộng dồn trong mọi thao tác của heap này.
+// Độ phức tạp O(n) (phải đặt pos[v] = -1 cho mọi đỉnh).
+void bh_init(binary_heap_t *h, int32_t n, op_stats_t *st);
 
-/* Tạo heap rỗng chứa được các đỉnh 0..n-1. Độ phức tạp O(n) (do khởi tạo pos[]). */
-void bh_init(BinaryHeap *h, int32_t n, OpStats *st);
-void bh_free(BinaryHeap *h);
-int  bh_empty(const BinaryHeap *h);
+// bh_free — trả lại bộ nhớ của hai mảng a[] và pos[].
+void bh_free(binary_heap_t *h);
 
-/* Thêm đỉnh v (chưa có trong heap) với khóa key. O(log n). */
-void bh_insert(BinaryHeap *h, int32_t v, dist_t key);
+// bh_empty — trả về 1 nếu heap rỗng, 0 nếu còn phần tử.
+int bh_empty(const binary_heap_t *h);
 
-/* Lấy ra đỉnh có khóa nhỏ nhất; ghi khóa của nó vào *key_out (nếu không NULL). O(log n).
- * Heap phải khác rỗng. */
-int32_t bh_extract_min(BinaryHeap *h, dist_t *key_out);
+// bh_insert — thêm đỉnh v với khóa key. O(log n).
+//   v phải CHƯA có trong heap (nếu đã có thì báo lỗi và dừng).
+void bh_insert(binary_heap_t *h, int32_t v, dist_t key);
 
-/* Giảm khóa của đỉnh v (đang ở trong heap) xuống new_key (new_key <= khóa hiện tại). O(log n). */
-void bh_decrease_key(BinaryHeap *h, int32_t v, dist_t new_key);
+// bh_extract_min — lấy ra (và xóa khỏi heap) đỉnh có khóa nhỏ nhất. O(log n).
+//   key_out : nếu khác NULL thì nhận khóa của đỉnh vừa lấy ra.
+// Trả về số hiệu đỉnh đó. Heap phải khác rỗng.
+int32_t bh_extract_min(binary_heap_t *h, dist_t *key_out);
 
-/* Kiểm tra tính đúng đắn của cấu trúc (dùng trong kiểm thử): tính chất heap và tính nhất
- * quán của pos[]. Trả về 0 nếu đúng, khác 0 nếu sai. O(n). */
-int bh_check(const BinaryHeap *h);
+// bh_decrease_key — đổi khóa của đỉnh v (đang ở trong heap) thành new_key. O(log n).
+//   new_key phải <= khóa hiện tại của v (nếu không thì báo lỗi và dừng).
+void bh_decrease_key(binary_heap_t *h, int32_t v, dist_t new_key);
 
-/* In ảnh chụp heap dạng JSON: {"type":"binary","items":[[v,key],...]} (v là chỉ số từ 0). */
-void bh_snapshot_json(const BinaryHeap *h, FILE *f);
+// ---- Giao diện ĐỌC trạng thái (cho kiểm thử, hiển thị và benchmark) ----
 
-#endif /* BINARY_HEAP_H */
+// bh_size — số phần tử đang có trong heap.
+int32_t bh_size(const binary_heap_t *h);
+
+// bh_get_item — đọc phần tử ở ô i của mảng heap (0 <= i < bh_size(h)).
+//   v_out, key_out : nhận số hiệu đỉnh và khóa của ô đó.
+// Đọc lần lượt i = 0, 1, 2, ... là đọc cây theo từng tầng (xem công thức cha/con ở trên).
+void bh_get_item(const binary_heap_t *h, int32_t i, int32_t *v_out, dist_t *key_out);
+
+// bh_peak_bytes — bộ nhớ lớn nhất heap đã dùng (byte). Với Binary Heap luôn bằng bộ nhớ của
+// hai mảng cấp sẵn lúc bh_init: cap * (sizeof(bh_item_t) + sizeof(int32_t)) = 20 byte mỗi đỉnh.
+size_t bh_peak_bytes(const binary_heap_t *h);
+
+#endif // BINARY_HEAP_H

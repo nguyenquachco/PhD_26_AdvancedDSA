@@ -1,7 +1,7 @@
 """
 tab_results.py — Tab 3 "Kết quả tổng hợp": xem kết quả thực nghiệm đầy đủ đã chạy sẵn.
 
-Đọc results/summary.csv (do tools/aggregate.py tạo; nếu chưa có thì dùng summary_quick.csv của đợt
+Đọc results/summary.csv (do benchmark/aggregate.py tạo; nếu chưa có thì dùng summary_quick.csv của đợt
 chạy nhanh). TẠI SAO cần tab này: thực nghiệm đầy đủ (>= 100 lần/cấu hình) mất nhiều giờ, khi
 bảo vệ chỉ cần mở kết quả đã chạy sẵn; Tab 2 dùng để chạy minh họa trực tiếp ở quy mô vừa phải.
 """
@@ -96,7 +96,7 @@ class ResultsTab(ttk.Frame):
         self.group_cb["values"] = [GROUPS[g] for g in present]
         if present:
             self.group_cb.set(GROUPS[present[0]])
-        label = "Chưa có kết quả. Hãy chạy tools/run_experiments.py rồi tools/aggregate.py." if not self.source else \
+        label = "Chưa có kết quả. Hãy chạy benchmark/run_experiments.py rồi benchmark/aggregate.py." if not self.source else \
             f"Nguồn: {self.source.name}" + ("  (đợt chạy nhanh, 3 lần/cấu hình)" if "quick" in self.source.name else "")
         self.src_lbl.config(text=label)
         self.show()

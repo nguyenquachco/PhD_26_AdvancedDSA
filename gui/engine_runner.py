@@ -1,11 +1,15 @@
 """
-engine_runner.py — Gọi chương trình C (bin/dsp) và đọc đầu ra của nó theo từng dòng.
+engine_runner.py — Gọi các chương trình C trong bin/ và đọc đầu ra của chúng theo từng dòng.
 
-Giao diện KHÔNG tự cài lại thuật toán: mọi tính toán do bin/dsp làm. Mô hình giao tiếp:
-  - chạy dsp như một tiến trình con, stdout là các dòng văn bản có tiền tố
+Giao diện KHÔNG tự cài lại thuật toán: mọi tính toán do các chương trình C làm:
+  bin/benchmark  (phần benchmark)  đo hiệu năng, gửi từng kết quả thô (Tab 2)
+  bin/trace      (gui/trace)       chạy Dijkstra từng bước bằng các heap của lõi, in trạng thái thô (Tab 1)
+  bin/graphtool  (phần tools)      sinh đồ thị nhỏ ngẫu nhiên (Tab 1)
+Mô hình giao tiếp:
+  - chạy chương trình như một tiến trình con, stdout là các dòng văn bản có tiền tố
       LOG <văn bản>          PROGRESS <đã xong> <tổng>      GRAPH {json}      RUN {json}
       DONE <văn bản>         ERROR <văn bản>
-    (riêng lệnh `trace` in thẳng các dòng JSON, bắt đầu bằng '{');
+    (riêng bin/trace in thẳng các dòng JSON, bắt đầu bằng '{');
   - MỘT luồng (thread) riêng đọc từng dòng rồi đẩy vào hàng đợi queue.Queue;
   - luồng giao diện lấy hàng đợi mỗi ~100 ms bằng root.after().
 TẠI SAO thread + queue: Tkinter chỉ được cập nhật từ luồng chính; luồng đọc tuyệt đối không
@@ -27,10 +31,25 @@ def app_root():
     return Path(__file__).resolve().parent.parent
 
 
-def find_engine():
-    """Đường dẫn tới bin/dsp(.exe); None nếu chưa biên dịch."""
-    exe = app_root() / "bin" / ("dsp.exe" if sys.platform == "win32" else "dsp")
+PROGRAMS = ("benchmark", "trace", "graphtool")      # các chương trình C mà giao diện cần
+
+
+def find_engine(name="benchmark"):
+    """Đường dẫn tới bin/<name>(.exe); None nếu chưa biên dịch."""
+    exe = app_root() / "bin" / (name + (".exe" if sys.platform == "win32" else ""))
     return exe if exe.exists() else None
+
+
+def missing_programs():
+    """Danh sách tên các chương trình C còn thiếu trong bin/."""
+    return [p for p in PROGRAMS if find_engine(p) is None]
+
+
+def _exe_or_raise(name):
+    exe = find_engine(name)
+    if exe is None:
+        raise FileNotFoundError(f"Chua co bin/{name}. Hay chay build.bat de bien dich.")
+    return exe
 
 
 def parse_line(line):
@@ -59,18 +78,18 @@ def parse_line(line):
 
 
 class EngineJob:
-    """Một lần chạy dsp ở chế độ nền. Dùng: job.start(); định kỳ job.poll() lấy các thông điệp mới."""
+    """Một lần chạy chương trình C ở chế độ nền. Dùng: job.start(); định kỳ job.poll() lấy thông điệp mới.
+    program: tên chương trình trong bin/ (ví dụ "benchmark"); args: danh sách tham số dòng lệnh."""
 
-    def __init__(self, args):
+    def __init__(self, program, args):
+        self.program = program
         self.args = [str(a) for a in args]
         self.q = queue.Queue()
         self.proc = None
         self.running = False
 
     def start(self):
-        exe = find_engine()
-        if exe is None:
-            raise FileNotFoundError("Chua co bin/dsp. Hay chay build.bat de bien dich.")
+        exe = _exe_or_raise(self.program)
         flags = subprocess.CREATE_NO_WINDOW if sys.platform == "win32" else 0   # không bật cửa sổ console
         self.proc = subprocess.Popen([str(exe)] + self.args, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
                                      text=True, encoding="utf-8", errors="replace", bufsize=1,
@@ -102,13 +121,11 @@ class EngineJob:
             self.proc.terminate()
 
 
-def run_blocking(args, timeout=60):
-    """Chạy dsp và đợi kết thúc (chỉ dùng cho lệnh ngắn như gen/trace trên đồ thị nhỏ).
+def run_blocking(program, args, timeout=60):
+    """Chạy bin/<program> và đợi kết thúc (chỉ dùng cho việc ngắn: sinh / chạy từng bước đồ thị nhỏ).
     Trả về (mã thoát, danh sách (loại, nội dung))."""
-    exe = find_engine()
-    if exe is None:
-        raise FileNotFoundError("Chua co bin/dsp. Hay chay build.bat de bien dich.")
+    exe = _exe_or_raise(program)
     flags = subprocess.CREATE_NO_WINDOW if sys.platform == "win32" else 0
-    p = subprocess.run([str(exe)] + [str(a) for a in args], capture_output=True, text=True, encoding="utf-8",
+    p = subprocess.run([str(exe)] + [str(a) for a in args], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, encoding="utf-8",
                        errors="replace", timeout=timeout, creationflags=flags, cwd=str(app_root()))
     return p.returncode, [parse_line(l) for l in p.stdout.splitlines()]

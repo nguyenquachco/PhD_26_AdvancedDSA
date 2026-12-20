@@ -1,74 +1,66 @@
-/* ======================================================================================
- * dijkstra.c — Ba phiên bản Dijkstra (Binary Heap / Fibonacci Heap / Fibonacci Heap pool)
- * và bản ngây thơ O(n^2) dùng để đối chiếu.
- *
- * Mã giả chung (cả 3 hàm viết y hệt, chỉ khác tên heap):
- *
- *   khởi tạo: dist[v] = vô cùng, mọi đỉnh ở trạng thái CHƯA GẶP; dist[nguồn] = 0, chèn nguồn vào heap
- *   lặp khi heap còn phần tử:
- *       u = extract-min(heap)          // đỉnh có khoảng cách tạm thời nhỏ nhất
- *       chốt u (ĐÃ CHỐT)
- *       với mỗi cạnh (u, v, w):
- *           bỏ qua nếu v đã chốt
- *           nếu dist[u] + w < dist[v]:     // tìm được đường ngắn hơn tới v: "nới lỏng" (relax)
- *               cập nhật dist[v], prev[v]
- *               nếu v chưa gặp: insert(heap, v)   ngược lại: decrease-key(heap, v)
- *
- * TẠI SAO đúng (bất biến): mỗi khi một đỉnh u được chốt, dist[u] bằng khoảng cách ngắn nhất
- * thật sự. Lý do: mọi đỉnh chưa chốt có dist >= dist[u] (vì u là nhỏ nhất trong heap), và vì
- * trọng số KHÔNG ÂM nên đi vòng qua các đỉnh đó chỉ làm đường dài thêm, không ngắn hơn.
- * Nếu có cạnh âm thì lập luận này sập (đi vòng có thể ngắn hơn) và Dijkstra cho kết quả sai.
- *
- * TẠI SAO chèn đỉnh khi gặp lần đầu (thay vì chèn sẵn cả n đỉnh với khóa vô cùng): heap chỉ
- * chứa các đỉnh "biên" nên nhỏ hơn nhiều, và mỗi lần nới lỏng thành công rõ ràng là MỘT trong
- * hai: insert (gặp lần đầu) hoặc decrease-key -> các con số đếm có ý nghĩa rõ ràng.
- *
- * Phép cộng dist[u] + w không tràn: ta chỉ cộng với đỉnh u vừa chốt, khoảng cách của nó hữu hạn.
- * ====================================================================================== */
+// ======================================================================================
+// core/algorithms/dijkstra.c — Ba phiên bản Dijkstra (mô tả ở dijkstra.h).
+//
+// MÃ GIẢ CHUNG (cả ba hàm viết y hệt nhau, chỉ khác tên các hàm heap):
+//
+//   với mọi đỉnh v: dist[v] = vô cùng, prev[v] = -1, state[v] = CHƯA GẶP
+//   dist[nguồn] = 0; insert(heap, nguồn, 0)
+//   khi heap còn phần tử:
+//       u = extract-min(heap)                 // đỉnh có khoảng cách tạm thời nhỏ nhất
+//       state[u] = ĐÃ CHỐT                     // dist[u] từ giờ là khoảng cách ngắn nhất thật
+//       với mỗi cạnh (u, v) trọng số w:
+//           nếu v đã chốt: bỏ qua
+//           nếu dist[u] + w < dist[v]:         // tìm được đường tới v ngắn hơn ("nới lỏng" cạnh)
+//               dist[v] = dist[u] + w; prev[v] = u
+//               nếu v chưa gặp: insert(heap, v)      ngược lại: decrease-key(heap, v)
+//
+// TẠI SAO ĐÚNG: khi một đỉnh u được lấy ra, mọi đỉnh còn trong heap có dist >= dist[u] (vì u nhỏ
+// nhất). Một đường khác tới u phải rời tập đã chốt qua một đỉnh nào đó trong heap, nên đã dài ít
+// nhất dist[u] ngay tại đó; trọng số KHÔNG ÂM nên đi tiếp chỉ làm đường dài thêm. Vậy không
+// đường nào ngắn hơn dist[u]. Nếu có cạnh âm, "đi tiếp chỉ dài thêm" sai, và Dijkstra có thể sai.
+//
+// TẠI SAO chỉ chèn đỉnh khi gặp lần đầu (thay vì chèn sẵn cả n đỉnh với khóa vô cùng): heap chỉ
+// chứa các đỉnh "biên" nên nhỏ hơn nhiều; và mỗi lần nới lỏng thành công là đúng MỘT trong hai
+// thao tác: insert (gặp lần đầu) hoặc decrease-key, nên các con số đếm có ý nghĩa rõ ràng.
+//
+// Phép cộng dist[u] + w không bị tràn số: u vừa được chốt nên dist[u] là số hữu hạn.
+// ======================================================================================
 #include "dijkstra.h"
-#include "binary_heap.h"
-#include "fib_heap.h"
-#include "fib_heap_pool.h"
+#include "../data_structures/binary_heap.h"
+#include "../data_structures/fib_heap.h"
+#include "../data_structures/fib_heap_pool.h"
 
-#include <stdlib.h>
+#include <stdlib.h>   // free
 
-void sssp_alloc(SSSPResult *r, int32_t n) {
-    r->dist  = xmalloc((size_t)(n > 0 ? n : 1) * sizeof(dist_t), "sssp.dist");
-    r->prev  = xmalloc((size_t)(n > 0 ? n : 1) * sizeof(int32_t), "sssp.prev");
-    r->state = xmalloc((size_t)(n > 0 ? n : 1), "sssp.state");
+// sssp_alloc — "n > 0 ? n : 1": luôn cấp ít nhất một phần tử để tránh cấp 0 byte.
+void sssp_alloc(sssp_result_t *r, int32_t n) {
+    r->dist  = core_alloc((size_t)(n > 0 ? n : 1) * sizeof(dist_t), "sssp.dist");
+    r->prev  = core_alloc((size_t)(n > 0 ? n : 1) * sizeof(int32_t), "sssp.prev");
+    r->state = core_alloc((size_t)(n > 0 ? n : 1), "sssp.state");      // 1 byte mỗi đỉnh
     r->reached = 0;
 }
 
-void sssp_free(SSSPResult *r) {
+void sssp_free(sssp_result_t *r) {
     free(r->dist);
     free(r->prev);
     free(r->state);
-    r->dist = NULL; r->prev = NULL; r->state = NULL;
+    r->dist = NULL;
+    r->prev = NULL;
+    r->state = NULL;
 }
 
-/* Băm kiểu FNV-1a trên (dist của từng đỉnh, hoặc "không đến được"), theo thứ tự đỉnh.
- * TẠI SAO không chỉ cộng dồn: băm theo thứ tự phát hiện được cả trường hợp hai đỉnh bị
- * hoán đổi khoảng cách mà tổng vẫn như cũ. */
-uint64_t sssp_checksum(const SSSPResult *r, int32_t n) {
-    uint64_t h = 1469598103934665603ULL;
-    for (int32_t v = 0; v < n; v++) {
-        uint64_t x = (r->state[v] == ST_DONE) ? (uint64_t)r->dist[v] : ~0ULL;
-        h = (h ^ x) * 1099511628211ULL;
-    }
-    return h ^ (uint64_t)r->reached;
-}
-
-/* --------------------------------------------------------------------------------------
- * Dijkstra + Binary Heap
- * -------------------------------------------------------------------------------------- */
-double dijkstra_bh(const Graph *g, int32_t src, SSSPResult *r, OpStats *st) {
-    double t0 = now_ms();                         /* tính cả chi phí khởi tạo heap */
-    stats_reset(st);
+// --------------------------------------------------------------------------------------
+// Dijkstra + Binary Heap (hai hàm sau là bản sao của hàm này, chỉ đổi tên heap)
+// --------------------------------------------------------------------------------------
+void dijkstra_bh(const graph_t *g, int32_t src, sssp_result_t *r, op_stats_t *st) {
+    stats_reset(st);                          // số đếm chỉ tính riêng lần chạy này
     int32_t n = g->n;
-    BinaryHeap h;
+    binary_heap_t h;
+    // Tạo heap cho n đỉnh: một đỉnh nằm trong heap nhiều nhất một lần, nên sức chứa n là đủ.
+    // Truyền st để heap đếm các phép so sánh / đổi chỗ vào cùng bộ đếm với Dijkstra.
     bh_init(&h, n, st);
 
-    /* Bước 1: khởi tạo mọi đỉnh. */
+    // Bước 1: khởi tạo mọi đỉnh là "chưa gặp", khoảng cách vô cùng.
     for (int32_t v = 0; v < n; v++) {
         r->dist[v] = DIST_INF;
         r->prev[v] = -1;
@@ -76,61 +68,63 @@ double dijkstra_bh(const Graph *g, int32_t src, SSSPResult *r, OpStats *st) {
     }
     r->reached = 0;
 
-    /* Bước 2: đưa đỉnh nguồn vào heap với khoảng cách 0. */
+    // Bước 2: đỉnh nguồn có khoảng cách 0 và là đỉnh đầu tiên vào heap.
     r->dist[src] = 0;
     r->state[src] = ST_IN_HEAP;
-    bh_insert(&h, src, 0);
+    bh_insert(&h, src, 0);                    // khóa = khoảng cách tạm thời = 0
 
-    /* Bước 3: vòng lặp chính. */
+    // Bước 3: vòng lặp chính, mỗi vòng chốt một đỉnh.
     while (!bh_empty(&h)) {
         dist_t du;
-        int32_t u = bh_extract_min(&h, &du);      /* đỉnh gần nguồn nhất trong số chưa chốt */
-        r->state[u] = ST_DONE;                    /* chốt u: du là khoảng cách ngắn nhất */
+        // Lấy đỉnh gần nguồn nhất trong số chưa chốt; khóa của nó (ghi vào du) chính là dist[u].
+        int32_t u = bh_extract_min(&h, &du);
+        r->state[u] = ST_DONE;                // chốt u: du là khoảng cách ngắn nhất (xem "TẠI SAO ĐÚNG")
         r->reached++;
 
+        // Xét mọi cung u -> v: trong CSR là đoạn [offset[u], offset[u+1]) của adj[] và w[].
         for (int64_t a = g->offset[u]; a < g->offset[u + 1]; a++) {
-            st->n_relax_scan++;
+            st->n_relax_scan++;               // đếm một cung được xét
             int32_t v = g->adj[a];
-            if (r->state[v] == ST_DONE) continue; /* v đã tối ưu, không thể cải thiện */
-            dist_t nd = du + g->w[a];             /* độ dài đường đi tới v qua u */
-            if (nd < r->dist[v]) {                /* nới lỏng thành công */
+            if (r->state[v] == ST_DONE) continue;   // v đã chốt: không thể có đường ngắn hơn
+            dist_t nd = du + g->w[a];         // độ dài đường tới v nếu đi qua u
+            if (nd < r->dist[v]) {            // ngắn hơn đường đang biết: nới lỏng thành công
                 r->dist[v] = nd;
-                r->prev[v] = u;
+                r->prev[v] = u;               // đường tốt nhất tới v hiện đi qua u
                 if (r->state[v] == ST_UNSEEN) {
                     r->state[v] = ST_IN_HEAP;
-                    bh_insert(&h, v, nd);
+                    bh_insert(&h, v, nd);     // gặp v lần đầu: đưa vào heap với khóa nd
                 } else {
-                    bh_decrease_key(&h, v, nd);
+                    bh_decrease_key(&h, v, nd);   // v đã ở trong heap: hạ khóa xuống nd
                 }
             }
         }
     }
+    // Ghi bộ nhớ đỉnh của heap vào bộ đếm TRƯỚC khi giải phóng heap (sau đó không đọc được nữa).
+    st->heap_bytes_peak = bh_peak_bytes(&h);
     bh_free(&h);
-    return now_ms() - t0;
 }
 
-/* --------------------------------------------------------------------------------------
- * Dijkstra + Fibonacci Heap (con trỏ)
- * -------------------------------------------------------------------------------------- */
-double dijkstra_fh(const Graph *g, int32_t src, SSSPResult *r, OpStats *st) {
-    double t0 = now_ms();
+// --------------------------------------------------------------------------------------
+// Dijkstra + Fibonacci Heap (con trỏ): giống hệt dijkstra_bh, chỉ đổi bh_ thành fh_
+// --------------------------------------------------------------------------------------
+void dijkstra_fh(const graph_t *g, int32_t src, sssp_result_t *r, op_stats_t *st) {
     stats_reset(st);
     int32_t n = g->n;
-    FibHeap h;
-    fh_init(&h, n, st);
+    fib_heap_t h;
+    fh_init(&h, n, st);                       // như bh_init: n đỉnh, đếm vào st
 
-    for (int32_t v = 0; v < n; v++) {
+    for (int32_t v = 0; v < n; v++) {         // Bước 1: khởi tạo
         r->dist[v] = DIST_INF;
         r->prev[v] = -1;
         r->state[v] = ST_UNSEEN;
     }
     r->reached = 0;
 
-    r->dist[src] = 0;
+    r->dist[src] = 0;                         // Bước 2: đưa nguồn vào heap
     r->state[src] = ST_IN_HEAP;
     fh_insert(&h, src, 0);
 
-    while (!fh_empty(&h)) {
+    while (!fh_empty(&h)) {                   // Bước 3: vòng lặp chính
         dist_t du;
         int32_t u = fh_extract_min(&h, &du);
         r->state[u] = ST_DONE;
@@ -153,32 +147,31 @@ double dijkstra_fh(const Graph *g, int32_t src, SSSPResult *r, OpStats *st) {
             }
         }
     }
+    st->heap_bytes_peak = fh_peak_bytes(&h);
     fh_free(&h);
-    return now_ms() - t0;
 }
 
-/* --------------------------------------------------------------------------------------
- * Dijkstra + Fibonacci Heap (pool)
- * -------------------------------------------------------------------------------------- */
-double dijkstra_fhp(const Graph *g, int32_t src, SSSPResult *r, OpStats *st) {
-    double t0 = now_ms();
+// --------------------------------------------------------------------------------------
+// Dijkstra + Fibonacci Heap (chỉ số 32 bit): giống hệt dijkstra_bh, chỉ đổi bh_ thành fhp_
+// --------------------------------------------------------------------------------------
+void dijkstra_fhp(const graph_t *g, int32_t src, sssp_result_t *r, op_stats_t *st) {
     stats_reset(st);
     int32_t n = g->n;
-    FibHeapPool h;
-    fhp_init(&h, n, st);
+    fib_heap_pool_t h;
+    fhp_init(&h, n, st);                      // như bh_init: n đỉnh, đếm vào st
 
-    for (int32_t v = 0; v < n; v++) {
+    for (int32_t v = 0; v < n; v++) {         // Bước 1: khởi tạo
         r->dist[v] = DIST_INF;
         r->prev[v] = -1;
         r->state[v] = ST_UNSEEN;
     }
     r->reached = 0;
 
-    r->dist[src] = 0;
+    r->dist[src] = 0;                         // Bước 2: đưa nguồn vào heap
     r->state[src] = ST_IN_HEAP;
     fhp_insert(&h, src, 0);
 
-    while (!fhp_empty(&h)) {
+    while (!fhp_empty(&h)) {                  // Bước 3: vòng lặp chính
         dist_t du;
         int32_t u = fhp_extract_min(&h, &du);
         r->state[u] = ST_DONE;
@@ -201,28 +194,6 @@ double dijkstra_fhp(const Graph *g, int32_t src, SSSPResult *r, OpStats *st) {
             }
         }
     }
+    st->heap_bytes_peak = fhp_peak_bytes(&h);
     fhp_free(&h);
-    return now_ms() - t0;
-}
-
-/* --------------------------------------------------------------------------------------
- * Dijkstra ngây thơ O(n^2) — chỉ để đối chiếu khi kiểm thử
- * -------------------------------------------------------------------------------------- */
-void dijkstra_naive(const Graph *g, int32_t src, dist_t *dist_out) {
-    int32_t n = g->n;
-    char *done = xcalloc((size_t)n, 1, "naive.done");
-    for (int32_t v = 0; v < n; v++) dist_out[v] = DIST_INF;
-    dist_out[src] = 0;
-    for (int32_t round = 0; round < n; round++) {
-        int32_t u = -1;                                     /* tìm đỉnh chưa chốt có dist nhỏ nhất */
-        for (int32_t v = 0; v < n; v++)
-            if (!done[v] && dist_out[v] != DIST_INF && (u < 0 || dist_out[v] < dist_out[u])) u = v;
-        if (u < 0) break;                                   /* không còn đỉnh nào đến được */
-        done[u] = 1;
-        for (int64_t a = g->offset[u]; a < g->offset[u + 1]; a++) {
-            int32_t v = g->adj[a];
-            if (dist_out[u] + g->w[a] < dist_out[v]) dist_out[v] = dist_out[u] + g->w[a];
-        }
-    }
-    free(done);
 }

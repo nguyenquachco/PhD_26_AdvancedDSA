@@ -10,18 +10,18 @@
 \contentsline {figure}{\numberline {2.7}{\ignorespaces Lấy phần tử nhỏ nhất và gom cây trong ví dụ giáo trình (lần $\textsc {ExtractMin}$ thứ ba). Đây là lần duy nhất trong ví dụ có phép ghép cây.}}{19}{figure.caption.33}%
 \contentsline {figure}{\numberline {2.8}{\ignorespaces Giảm khóa với cắt và cắt dây chuyền, trích từ một lần chạy thật trên đồ thị nhỏ 12 đỉnh.}}{21}{figure.caption.35}%
 \addvspace {10\p@ }
-\contentsline {figure}{\numberline {3.1}{\ignorespaces Kiến trúc phần mềm: giao diện và các công cụ gọi lõi C như một tiến trình con; lõi đọc, ghi tệp đồ thị và ghi kết quả thô ra CSV.}}{26}{figure.caption.40}%
-\contentsline {figure}{\numberline {3.2}{\ignorespaces Tab 1 (mô phỏng từng bước) trên đồ thị 12 đỉnh với Fibonacci Heap, tại bước có cắt dây chuyền: nhật ký ghi rõ nút $2$ đã bị đánh dấu nên bị cắt khỏi cha $5$.}}{29}{figure.caption.50}%
-\contentsline {figure}{\numberline {3.3}{\ignorespaces Tab 2 (thực nghiệm hiệu năng) sau khi chạy 8 lần trên đồ thị ngẫu nhiên $N=50\,000$, bậc trung bình 64: panel đặc tính đồ thị, bảng kết quả, biểu đồ so sánh và nhật ký tiến độ.}}{30}{figure.caption.52}%
+\contentsline {figure}{\numberline {3.1}{\ignorespaces Kiến trúc phần mềm: lõi \texttt {core/} cùng thư viện \texttt {tools/graphlib} được biên dịch thành các chương trình C; giao diện và chương trình Python chạy thực nghiệm gọi chúng như tiến trình con; kết quả thô ghi ra CSV rồi được tổng hợp.}}{28}{figure.caption.43}%
+\contentsline {figure}{\numberline {3.2}{\ignorespaces Tab 1 trên đồ thị 12 đỉnh với Fibonacci Heap, bước lớn 30 (xét cạnh 12--8, gọi decrease-key(8,~7)), bước nhỏ 3 trên 4: nút 8 vừa bị cắt khỏi cha 2; nút 2 đã có dấu nên bị cắt dây chuyền khỏi cha 5. Ô lịch sử bên dưới ghi các thao tác theo ba mức.}}{31}{figure.caption.52}%
+\contentsline {figure}{\numberline {3.3}{\ignorespaces Tab 2 sau khi chạy lần lượt ba cấu hình đồ thị ngẫu nhiên bậc trung bình 64 ($N = 20\,000$; $50\,000$; $100\,000$), mỗi cấu hình 8 lần: đặc tính đồ thị và bảng kết quả của cấu hình thứ ba, biểu đồ thời gian của cả ba cấu hình (cấu hình đang xem được tô nền) và nhật ký tiến độ.}}{32}{figure.caption.54}%
 \addvspace {10\p@ }
-\contentsline {figure}{\numberline {4.1}{\ignorespaces Thời gian Dijkstra trên đồ thị thưa theo số đỉnh (trục log-log, thanh sai số là CI95). Binary Heap (xanh dương) nhanh nhất ở mọi quy mô; hai biến thể Fibonacci Heap (cam, xanh lá) gần như trùng nhau.}}{35}{figure.caption.65}%
-\contentsline {figure}{\numberline {4.2}{\ignorespaces Ảnh hưởng của mật độ trên đồ thị ngẫu nhiên. Hai heap tiến sát nhau khi đồ thị dày hơn vì chỉ rất ít cạnh thực sự làm giảm khóa.}}{36}{figure.caption.66}%
-\contentsline {figure}{\numberline {4.3}{\ignorespaces Thời gian trên đồ thị đối kháng. Fibonacci Heap thắng khi đủ dày; điểm giao của dạng dải nằm giữa $k=10$ và $k=100$.}}{37}{figure.caption.69}%
-\contentsline {figure}{\numberline {4.4}{\ignorespaces Hằng số ẩn trên đồ thị ngẫu nhiên thưa. Số phép toán theo đúng mô hình lý thuyết (đường gần ngang), nhưng thời gian mỗi đơn vị tăng theo $n$ do hiệu ứng bộ nhớ đệm.}}{38}{figure.caption.71}%
+\contentsline {figure}{\numberline {4.1}{\ignorespaces Thời gian Dijkstra trên đồ thị thưa theo số đỉnh (trục log-log, thanh sai số là CI95). Binary Heap (xanh dương) nhanh nhất ở mọi quy mô; hai biến thể Fibonacci Heap (cam, xanh lá) gần như trùng nhau.}}{37}{figure.caption.67}%
+\contentsline {figure}{\numberline {4.2}{\ignorespaces Ảnh hưởng của mật độ trên đồ thị ngẫu nhiên. Hai heap tiến sát nhau khi đồ thị dày hơn vì chỉ rất ít cạnh thực sự làm giảm khóa.}}{38}{figure.caption.68}%
+\contentsline {figure}{\numberline {4.3}{\ignorespaces Thời gian trên đồ thị đối kháng. Fibonacci Heap thắng khi đủ dày; điểm giao của dạng dải nằm giữa $k=10$ và $k=100$.}}{39}{figure.caption.71}%
+\contentsline {figure}{\numberline {4.4}{\ignorespaces Hằng số ẩn trên đồ thị ngẫu nhiên thưa. Số phép toán theo đúng mô hình lý thuyết (đường gần ngang), nhưng thời gian mỗi đơn vị tăng theo $n$ do hiệu ứng bộ nhớ đệm.}}{40}{figure.caption.73}%
 \addvspace {10\p@ }
-\contentsline {figure}{\numberline {A.1}{\ignorespaces Tab 1 trên ví dụ giáo trình với Fibonacci Heap, đã chọn đỉnh đích 6, ở bước 11 trên 16: nhật ký ghi thao tác của bước (lấy min đỉnh 4) và bảng khoảng cách của mọi đỉnh.}}{44}{figure.caption.79}%
-\contentsline {figure}{\numberline {A.2}{\ignorespaces Tab 2 trên đồ thị đối kháng đầy đủ $n=3\,000$ (4\,498\,500 cạnh), 8 lần chạy: Fibonacci Heap và bản chỉ số 32-bit nhanh hơn Binary Heap; phân bố bậc chỉ có một khoảng vì đồ thị đầy đủ.}}{45}{figure.caption.80}%
-\contentsline {figure}{\numberline {A.3}{\ignorespaces Tab 3 hiển thị kết quả thực nghiệm đầy đủ đã tổng hợp (nhóm E2, thời gian theo số đỉnh, thang log-log).}}{45}{figure.caption.81}%
+\contentsline {figure}{\numberline {A.1}{\ignorespaces Tab 1 trên ví dụ giáo trình với Fibonacci Heap, đã chọn đỉnh đích 6, ở bước lớn 10 trên 24 (lấy min đỉnh 2), bước nhỏ 2 trên 3: khi gom cây, hai gốc 4 và 5 cùng bậc 0 nên 5 thành con của 4. Ô lịch sử ghi các bước đã qua theo ba mức; bên trái là bảng khoảng cách của mọi đỉnh.}}{46}{figure.caption.81}%
+\contentsline {figure}{\numberline {A.2}{\ignorespaces Tab 2 trên đồ thị đối kháng đầy đủ $n=3\,000$ (4\,498\,500 cạnh), 8 lần chạy: Fibonacci Heap và bản chỉ số 32-bit nhanh hơn Binary Heap; phân bố bậc chỉ có một cột vì mọi đỉnh đều có bậc 2\,999.}}{47}{figure.caption.82}%
+\contentsline {figure}{\numberline {A.3}{\ignorespaces Tab 3 hiển thị kết quả thực nghiệm đầy đủ đã tổng hợp (nhóm E2, thời gian theo số đỉnh, thang log-log); mỗi heap có một ký hiệu điểm riêng.}}{47}{figure.caption.83}%
 \addvspace {10\p@ }
 \addvspace {10\p@ }
 \addvspace {10\p@ }

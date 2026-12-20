@@ -78,8 +78,8 @@ def run_screenshot_session(root, nb, tabs, out):
     def file_key(stem):
         return next(k for k, p in demo.files.items() if Path(p).stem == stem)
 
-    def wait_job(then):                              # đợi lệnh bench kết thúc rồi gọi `then`
-        if bench.job and bench.job.running:
+    def wait_job(then):                              # đợi loạt cấu hình của Tab 2 chạy xong rồi gọi `then`
+        if bench.busy:
             root.after(300, lambda: wait_job(then))
         else:
             root.after(500, then)
@@ -92,8 +92,10 @@ def run_screenshot_session(root, nb, tabs, out):
         demo.heap_var.set("fh")
         demo.dst_cb.set("6")
         demo.run()
-        demo.goto(11)
-        root.after(600, lambda: (shot("ui_tab1_giaotrinh_fh.png"), s2()))
+        idx = next((i for i, f in enumerate(demo.frames) if f["ev"] == "link"), len(demo.frames) - 1)
+        for i in range(1, idx + 1):                  # đi qua từng bước để ô lịch sử có nội dung như khi dùng thật
+            demo.goto(i, animate=False)
+        root.after(900, lambda: (shot("ui_tab1_giaotrinh_fh.png"), s2()))
 
     def s2():                                        # Tab 1: đồ thị có cascading-cut, dừng đúng bước có cascade
         key = file_key("cascade_demo")
@@ -101,15 +103,16 @@ def run_screenshot_session(root, nb, tabs, out):
         demo.load(demo.files[key])
         demo.heap_var.set("fh")
         demo.run()
-        idx = next((i for i, s in enumerate(demo.steps) if any(e["ev"] == "cascade" for e in s["events"])), len(demo.steps) - 1)
-        demo.goto(idx + 1)
-        root.after(600, lambda: (shot("ui_tab1_cascade.png"), s3()))
+        idx = next((i for i, f in enumerate(demo.frames) if f["ev"] == "cascade"), len(demo.frames) - 1)
+        for i in range(1, idx + 1):                  # đi tới đúng bước nhỏ "cắt dây chuyền"
+            demo.goto(i, animate=False)
+        root.after(900, lambda: (shot("ui_tab1_cascade.png"), s3()))
 
-    def s3():                                        # Tab 2: đồ thị ngẫu nhiên mô phỏng thực tế
+    def s3():                                        # Tab 2: đồ thị ngẫu nhiên, dãy ba giá trị N (ba cấu hình)
         nb.select(bench)
         bench.type_var.set("geo")
         bench._on_type()
-        bench.n_var.set("50000")
+        bench.n_var.set("20000; 50000; 100000")
         bench.dens_cb.set("Trung bình (d=64)")
         bench._on_density()
         bench.runs_var.set("8")

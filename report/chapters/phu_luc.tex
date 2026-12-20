@@ -6,17 +6,17 @@
 \begin{figure}[H]
 \centering
 \includegraphics[width=0.95\textwidth]{ui_tab1_giaotrinh_fh.png}
-\caption{Tab 1 trên ví dụ giáo trình với Fibonacci Heap, đã chọn đỉnh đích 6, ở bước 11 trên 16: nhật ký ghi thao tác của bước (lấy min đỉnh 4) và bảng khoảng cách của mọi đỉnh.}
+\caption{Tab 1 trên ví dụ giáo trình với Fibonacci Heap, đã chọn đỉnh đích 6, ở bước lớn 10 trên 24 (lấy min đỉnh 2), bước nhỏ 2 trên 3: khi gom cây, hai gốc 4 và 5 cùng bậc 0 nên 5 thành con của 4. Ô lịch sử ghi các bước đã qua theo ba mức; bên trái là bảng khoảng cách của mọi đỉnh.}
 \end{figure}
 \begin{figure}[H]
 \centering
 \includegraphics[width=0.95\textwidth]{ui_tab2_adv.png}
-\caption{Tab 2 trên đồ thị đối kháng đầy đủ $n=3\,000$ (4\,498\,500 cạnh), 8 lần chạy: Fibonacci Heap và bản chỉ số 32-bit nhanh hơn Binary Heap; phân bố bậc chỉ có một khoảng vì đồ thị đầy đủ.}
+\caption{Tab 2 trên đồ thị đối kháng đầy đủ $n=3\,000$ (4\,498\,500 cạnh), 8 lần chạy: Fibonacci Heap và bản chỉ số 32-bit nhanh hơn Binary Heap; phân bố bậc chỉ có một cột vì mọi đỉnh đều có bậc 2\,999.}
 \end{figure}
 \begin{figure}[H]
 \centering
 \includegraphics[width=0.95\textwidth]{ui_tab3_ketqua.png}
-\caption{Tab 3 hiển thị kết quả thực nghiệm đầy đủ đã tổng hợp (nhóm E2, thời gian theo số đỉnh, thang log-log).}
+\caption{Tab 3 hiển thị kết quả thực nghiệm đầy đủ đã tổng hợp (nhóm E2, thời gian theo số đỉnh, thang log-log); mỗi heap có một ký hiệu điểm riêng.}
 \end{figure}
 
 \chapter{BẢNG KẾT QUẢ BỔ SUNG}\label{pl:bang}
@@ -53,42 +53,44 @@
 \end{table}
 
 \chapter{MÃ NGUỒN C}\label{pl:code}
-Phần này liệt kê mã nguồn phần cấu trúc dữ liệu và thuật toán. Các tệp còn lại (đọc/ghi tệp, bộ sinh đồ thị, lệnh \code{bench}, \code{trace}, kiểm thử, giao diện Python và các công cụ) nằm trong thư mục dự án và không được in ở đây. Số ở lề trái là số dòng trong tệp gốc.
+Phần này liệt kê mã nguồn phần cấu trúc dữ liệu và thuật toán trong thư mục \code{core/}. Các tệp còn lại (chương trình đo \code{core/benchmark/benchmark.c}, kiểm thử \code{core/tests/core_tests.c}, giao diện chung \code{any_heap.h}, thư viện công cụ \code{tools/graphlib/}, chương trình chạy từng bước \code{gui/trace/trace.c}, giao diện Python và các công cụ) nằm trong thư mục dự án và không được in ở đây. Số ở lề trái là số dòng trong tệp gốc.
 
 \section{Kiểu dữ liệu và bộ đếm dùng chung}
-Tệp \code{common.h}.
+Tệp \code{core/common.h}, \code{core/common.c}.
 \tepma{code/common.h}
+\tepma{code/common.c}
 \section{Đồ thị CSR}
-Tệp \code{graph.h}, \code{graph.c}.
+Tệp \code{core/graph.h}, \code{core/graph.c}.
 \tepma{code/graph.h}
 \tepma{code/graph.c}
 \section{Binary Heap}
-Tệp \code{binary_heap.h}, \code{binary_heap.c}.
+Tệp \code{core/data_structures/binary_heap.h}, \code{binary_heap.c}.
 \tepma{code/binary_heap.h}
 \tepma{code/binary_heap.c}
 \section{Fibonacci Heap dùng con trỏ}
-Tệp \code{fib_heap.h}, \code{fib_heap.c}.
+Tệp \code{core/data_structures/fib_heap.h}, \code{fib_heap.c}.
 \tepma{code/fib_heap.h}
 \tepma{code/fib_heap.c}
 \section{Fibonacci Heap dùng chỉ số 32 bit}
-Tệp \code{fib_heap_pool.h}, \code{fib_heap_pool.c}.
+Tệp \code{core/data_structures/fib_heap_pool.h}, \code{fib_heap_pool.c}.
 \tepma{code/fib_heap_pool.h}
 \tepma{code/fib_heap_pool.c}
 \section{Thuật toán Dijkstra}
-Tệp \code{dijkstra.h}, \code{dijkstra.c}.
+Tệp \code{core/algorithms/dijkstra.h}, \code{dijkstra.c}.
 \tepma{code/dijkstra.h}
 \tepma{code/dijkstra.c}
 
 \chapter{MÔI TRƯỜNG VÀ CÁCH TÁI LẬP}\label{pl:taolap}
 \section{Yêu cầu}
 \begin{itemize}
-  \item \textbf{Trình biên dịch C} hỗ trợ C11: gcc từ MinGW-w64 (ví dụ \code{scoop install gcc} hoặc w64devkit trên Windows; gcc có sẵn trên Linux). Tệp \code{bin/dsp.exe} đã biên dịch sẵn nên máy chỉ để chạy demo không cần trình biên dịch.
+  \item \textbf{Trình biên dịch C} hỗ trợ C11: gcc từ MinGW-w64 (ví dụ \code{scoop install gcc} hoặc w64devkit trên Windows; gcc có sẵn trên Linux). Các tệp \code{bin/*.exe} đã biên dịch sẵn nên máy chỉ để chạy demo không cần trình biên dịch.
   \item \textbf{Python 3.10 trở lên} bản chuẩn từ python.org (đã có Tkinter); không cần cài thêm gói nào. Với máy không có Python có thể đóng gói giao diện thành một tệp \code{.exe} bằng PyInstaller (cài trên máy đóng gói, máy chạy không cần cài gì; hướng dẫn trong \code{README.md}).
   \item Để chạy lại toàn bộ thực nghiệm: máy có từ 8 GB RAM trở lên (cấu hình lớn nhất cần khoảng 4 GB), nên cắm sạc và không chạy ứng dụng nặng khác. Môi trường đã dùng: Intel Core i7-12700H, 15,7 GB RAM, Windows 11, gcc 15.2.0, Python 3.14.
 \end{itemize}
 \section{Các bước}
 \begin{lenh}
-1. Biên dịch lõi C và chạy kiểm thử tự động (phải thấy "DONE selftest ok"):
+1. Biên dịch bốn chương trình C và chạy hai bộ kiểm thử tự động
+   (phải thấy "DONE core_tests ok" và "DONE graphtool selftest ok"):
        build.bat            (Windows)          hoặc:  sh build.sh   (Linux)
 
 2. Tải và chuẩn hóa dữ liệu thực (~1,3 GB tải về, khoảng 20 đến 60 phút):
@@ -100,19 +102,25 @@ Tệp \code{dijkstra.h}, \code{dijkstra.c}.
        python gui\app.py         hoặc nhấp đúp run_demo.bat
 
 4. Chạy thực nghiệm đầy đủ (35 cấu hình x 100 lần; khoảng 3 giờ 15 phút):
-       python tools\run_experiments.py          (có thể dừng và chạy tiếp)
-       python tools\run_experiments.py --quick  (3 lần mỗi cấu hình, khoảng 6 phút)
-       python tools\aggregate.py                (tổng hợp -> results\summary.csv)
+       python benchmark\run_experiments.py          (dừng/chạy tiếp được)
+       python benchmark\run_experiments.py --quick  (3 lần/cấu hình, ~6 phút)
+       python benchmark\aggregate.py                (-> results\summary.csv)
+       python gui\report_export\results_tables.py   (-> bảng, hình báo cáo)
 \end{lenh}
 \section{Cấu trúc thư mục}
 \begin{lenh}
-engine/      mã C (lõi): đồ thị, ba heap, Dijkstra, bộ sinh đồ thị, bench, trace, selftest
-gui/         giao diện Tkinter (3 tab)
-tools/       công cụ Python: chuẩn hóa dữ liệu, chạy thực nghiệm, tổng hợp, sinh hình/bảng
+core/        lõi C: đồ thị CSR, ba heap, Dijkstra,
+             chương trình đo (benchmark/), kiểm thử (tests/)
+benchmark/   Python: 35 cấu hình, chạy thực nghiệm, tổng hợp
+tools/       graphlib/ (C: đọc/ghi, sinh đồ thị, thống kê), graphtool.c,
+             chuẩn hóa dữ liệu thực, tạo đồ thị nhỏ (Python)
+gui/         giao diện Tkinter (3 tab), trace/trace.c,
+             report_export/ (bảng, hình cho báo cáo)
 data/small/  các đồ thị nhỏ để minh họa
-resources/   dữ liệu thực đã chuẩn hóa (+ thư mục raw/ chứa tệp tải về)
-results/     kết quả thô (raw/*.csv), tổng hợp (summary.csv), nhận xét (NHAN_XET.md)
-bin/         tệp thực thi đã biên dịch sẵn (dsp.exe)
+resources/   dữ liệu thực đã chuẩn hóa (+ raw/ chứa tệp tải về)
+results/     kết quả thô (raw/*.csv), tổng hợp (summary.csv),
+             nhận xét (NHAN_XET.md)
+bin/         4 chương trình: core_tests, graphtool, benchmark, trace
 \end{lenh}
 \section{Thời gian chạy thực nghiệm đã ghi nhận}
 Đợt thứ nhất (24 cấu hình nhóm E2, E4, E5, E6) mất 2 giờ 11 phút, đợt thứ hai (9 cấu hình E3 nhẹ) 20 phút, đợt thứ ba (hai cấu hình đồ thị $10^8$ cạnh) 41 phút; tổng cộng khoảng 3 giờ 15 phút. Các thông số môi trường được ghi tự động trong \code{results/environment.json}.

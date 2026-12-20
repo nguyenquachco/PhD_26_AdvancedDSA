@@ -18,7 +18,7 @@ from tkinter import messagebox, ttk
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))   # để import các module cùng thư mục
 
-from engine_runner import app_root, find_engine
+from engine_runner import app_root, find_engine, missing_programs
 from tab_bench import BenchTab
 from tab_demo import DemoTab
 from tab_results import ResultsTab
@@ -35,18 +35,19 @@ def main():
     root.geometry("1320x860")
     root.minsize(1100, 720)
 
-    if find_engine() is None:
-        messagebox.showwarning("Thiếu chương trình lõi",
-                               "Không tìm thấy bin/dsp.exe.\nHãy chạy build.bat (cần gcc) để biên dịch, "
-                               "hoặc chép bin/dsp.exe vào đúng thư mục.")
+    missing = missing_programs()
+    if missing:
+        messagebox.showwarning("Thiếu chương trình C",
+                               "Không tìm thấy: " + ", ".join(f"bin/{p}.exe" for p in missing) +
+                               ".\nHãy chạy build.bat (cần gcc) để biên dịch, hoặc chép các tệp đó vào thư mục bin.")
     nb = ttk.Notebook(root)
     nb.pack(fill="both", expand=True)
     tabs = {"demo": DemoTab(nb), "bench": BenchTab(nb), "results": ResultsTab(nb)}
     nb.add(tabs["demo"], text="  1. Mô phỏng từng bước  ")
     nb.add(tabs["bench"], text="  2. Thực nghiệm hiệu năng  ")
     nb.add(tabs["results"], text="  3. Kết quả tổng hợp  ")
-    engine = find_engine()
-    ttk.Label(root, text=f"Lõi tính toán: {engine if engine else '(chưa có)'}   |   Thư mục dự án: {app_root()}",
+    engine = find_engine("benchmark")
+    ttk.Label(root, text=f"Chương trình C: {engine.parent if engine else '(chưa có)'}   |   Thư mục dự án: {app_root()}",
               foreground="#666", font=("Segoe UI", 8)).pack(side="bottom", anchor="w", padx=6)
 
     if "--screenshots" in sys.argv:

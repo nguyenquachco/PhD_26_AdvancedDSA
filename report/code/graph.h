@@ -1,63 +1,59 @@
-/* ======================================================================================
- * graph.h — Đồ thị vô hướng có trọng số, lưu dạng CSR (Compressed Sparse Row).
- *
- * CSR là gì? Thay vì giữ một danh sách kề riêng cho từng đỉnh (nhiều lần malloc, bộ nhớ
- * rời rạc), ta dồn TẤT CẢ các cung vào 2 mảng liên tục `adj` và `w`; mảng `offset` cho
- * biết các cung của đỉnh u nằm ở đoạn [offset[u], offset[u+1]).
- *
- *     đỉnh:    0        1      2        ...
- *     offset:  0   3   5   9  ...                  (n+1 phần tử)
- *     adj:     [1 4 7 | 0 2 | 1 3 5 8 | ...]       (2m phần tử, mỗi cạnh có 2 cung)
- *     w:       [5 2 9 | 5 1 | 1 4 7 2 | ...]
- *
- * TẠI SAO CSR: duyệt các đỉnh kề của u là duyệt một đoạn mảng liên tục (rất thân thiện với
- * cache), bộ nhớ gọn (chỉ 12 byte mỗi cung), không có con trỏ -> phù hợp đồ thị 24 triệu đỉnh.
- *
- * File này khai báo cấu trúc Graph và các hàm xây dựng / thống kê. Việc đọc-ghi file nằm
- * ở graph_io.h, việc sinh đồ thị nằm ở graph_gen.h.
- * ====================================================================================== */
-#ifndef GRAPH_H
-#define GRAPH_H
+// ======================================================================================
+// core/graph.h — Đồ thị VÔ HƯỚNG có trọng số, lưu theo dạng CSR (Compressed Sparse Row).
+//
+// CSR LÀ GÌ
+//   Mỗi cạnh vô hướng u–v được lưu thành HAI CUNG có hướng: u -> v và v -> u (để từ đỉnh nào
+//   cũng duyệt được sang đỉnh kia). Tất cả các cung được dồn vào hai mảng liền nhau:
+//       adj[a] = đỉnh đích của cung thứ a,      w[a] = trọng số của cung thứ a,
+//   trong đó các cung xuất phát từ CÙNG một đỉnh nằm cạnh nhau. Mảng offset cho biết đoạn đó:
+//       các cung xuất phát từ đỉnh u nằm ở các vị trí a = offset[u], offset[u]+1, ..., offset[u+1]-1.
+//
+//   Ví dụ: 4 đỉnh, 3 cạnh  0–1 (trọng số 5), 0–2 (trọng số 2), 1–3 (trọng số 7):
+//       đỉnh u  :   0        1        2     3
+//       offset  :   0        2        4     5     6        (n+1 phần tử; offset[n] = tổng số cung = 2m)
+//       adj     : [ 1  2  |  0  3  |  0  |  1 ]
+//       w       : [ 5  2  |  5  7  |  2  |  7 ]
+//   Duyệt các đỉnh kề của u:  for (a = offset[u]; a < offset[u+1]; a++) { v = adj[a]; trọng số = w[a]; }
+//
+// TẠI SAO DÙNG CSR (thay vì mỗi đỉnh một danh sách liên kết)
+//   - Duyệt kề là duyệt một đoạn mảng liên tục: rất nhanh vì bộ nhớ đệm (cache) đọc trước được.
+//   - Gọn: 12 byte mỗi cung (4 byte đỉnh + 8 byte trọng số), không có con trỏ, không có hàng
+//     triệu lần malloc. Quan trọng khi đồ thị có tới 24 triệu đỉnh hoặc 10^8 cạnh.
+//
+// Phần lõi chỉ cần xây đồ thị từ danh sách cạnh. Đọc/ghi file, sinh đồ thị, khử cạnh trùng,
+// thống kê... nằm ở tools/graphlib/.
+// ======================================================================================
+#ifndef CORE_GRAPH_H
+#define CORE_GRAPH_H
 
 #include "common.h"
 
-/* Một cạnh vô hướng u–v trọng số w (chỉ số đỉnh từ 0). 16 byte. */
+// Một cạnh vô hướng u–v có trọng số w. Đỉnh đánh số từ 0. Dùng làm dữ liệu vào để xây CSR.
 typedef struct {
-    int32_t u, v;
-    dist_t  w;
-} Edge;
+    int32_t u, v;   // hai đầu mút
+    dist_t  w;      // trọng số (phải >= 0 vì Dijkstra chỉ đúng với trọng số không âm)
+} edge_t;
 
+// Đồ thị dạng CSR. Mọi trường đều có thể đọc trực tiếp (đây là "giao diện đọc trạng thái đồ thị").
 typedef struct {
-    int32_t  n;        /* số đỉnh */
-    int64_t  m;        /* số cạnh VÔ HƯỚNG (mỗi cạnh được lưu bằng 2 cung trong CSR) */
-    int64_t *offset;   /* n+1 phần tử: cung của đỉnh u nằm ở [offset[u], offset[u+1]) */
-    int32_t *adj;      /* 2m phần tử: đỉnh đích của từng cung */
-    dist_t  *w;        /* 2m phần tử: trọng số của từng cung */
-    double  *x, *y;    /* tọa độ đỉnh (NULL nếu không có) — chỉ dùng để vẽ/sinh, Dijkstra không dùng */
-} Graph;
+    int32_t  n;        // số đỉnh; các đỉnh là 0, 1, ..., n-1
+    int64_t  m;        // số cạnh VÔ HƯỚNG (số cung = 2m)
+    int64_t *offset;   // n+1 phần tử: cung của đỉnh u nằm ở [offset[u], offset[u+1])
+    int32_t *adj;      // offset[n] phần tử: đỉnh đích của từng cung
+    dist_t  *w;        // offset[n] phần tử: trọng số của từng cung
+    double  *x, *y;    // tọa độ để VẼ đồ thị (NULL nếu không có). Dijkstra không dùng tới.
+} graph_t;
 
-/* Xây CSR từ danh sách m cạnh (chỉ số từ 0). Trả về NULL (và in ERROR) nếu có đỉnh ngoài [0, n). */
-Graph *graph_from_edges(int32_t n, const Edge *e, int64_t m);
+// graph_from_edges — xây đồ thị CSR từ danh sách cạnh.
+//   n : số đỉnh (các đỉnh 0..n-1);
+//   e : mảng m cạnh; mọi đầu mút phải nằm trong [0, n), nếu sai thì báo lỗi và dừng;
+//   m : số cạnh trong mảng e.
+// Trả về đồ thị mới (cấp phát động; giải phóng bằng graph_free). x, y được đặt NULL.
+// Ý tưởng: "sắp xếp đếm" (counting sort) theo đỉnh xuất phát — đếm bậc, cộng dồn ra offset,
+// rồi điền từng cung vào đúng đoạn của nó. Độ phức tạp O(n + m).
+graph_t *graph_from_edges(int32_t n, const edge_t *e, int64_t m);
 
-/* Loại khuyên (cung u–u) và cạnh trùng (giữ trọng số nhỏ nhất); cập nhật m. O(n + m).
- * Thứ tự đỉnh kề giữ theo lần xuất hiện đầu tiên (không sắp xếp). Trả về số cạnh bị loại. */
-int64_t graph_dedup(Graph *g);
+// graph_free — giải phóng đồ thị g và mọi mảng của nó (kể cả x, y nếu có). g có thể là NULL.
+void graph_free(graph_t *g);
 
-/* Bộ nhớ của phần CSR (offset + adj + w), tính bằng byte. KHÔNG tính tọa độ x, y. */
-size_t graph_bytes(const Graph *g);
-
-void graph_free(Graph *g);
-
-/* Đếm thành phần liên thông bằng BFS.
- *   comp_id (n phần tử, do người gọi cấp): comp_id[v] = số hiệu thành phần của v;
- *   *largest_id: số hiệu thành phần lớn nhất; *largest_size: kích thước của nó (có thể NULL).
- * Trả về số thành phần liên thông. Độ phức tạp O(n + m). */
-int32_t graph_components(const Graph *g, int32_t *comp_id, int32_t *largest_id, int32_t *largest_size);
-
-/* In một dòng "GRAPH {...}" (JSON) chứa các đặc tính của đồ thị cho GUI/báo cáo:
- *   n, m, avg_deg, density, deg_min, deg_max, deg_median, w_min, w_max, w_mean,
- *   components, largest_comp, dup_removed, graph_mb, load_ms, proc_peak_mb,
- *   deg_hist + deg_hist_labels (khoảng lũy thừa 2), w_hist (10 khoảng đều từ w_min..w_max). */
-void graph_print_stats_json(const Graph *g, double load_ms, int64_t dup_removed);
-
-#endif /* GRAPH_H */
+#endif // CORE_GRAPH_H

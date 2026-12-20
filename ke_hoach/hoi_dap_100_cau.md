@@ -1,10 +1,10 @@
-# 112 câu hỏi hội đồng có thể hỏi (kèm trả lời, giải thích, câu nhớ nhanh)
+# 116 câu hỏi hội đồng có thể hỏi (kèm trả lời, giải thích, câu nhớ nhanh)
 
-Soạn từ chính nội dung đã làm: báo cáo (`report/main.pdf`), mã (`engine/`), số liệu (`results/summary.csv`, `results/NHAN_XET.md`) và lý thuyết đã học trên lớp. **Mỗi thành viên cần tự đọc, hiểu và nói lại bằng lời của mình.** Mọi con số lấy từ số liệu thật của dự án; các câu về lý thuyết dựa trên giáo trình (CLRS, bài giảng Binary/Fibonacci Heap).
+Soạn từ chính nội dung đã làm: báo cáo (`report/main.pdf`), mã (`core/`, `benchmark/`, `tools/`, `gui/`), số liệu (`results/summary.csv`, `results/NHAN_XET.md`) và lý thuyết đã học trên lớp. **Mỗi thành viên cần tự đọc, hiểu và nói lại bằng lời của mình.** Mọi con số lấy từ số liệu thật của dự án; các câu về lý thuyết dựa trên giáo trình (CLRS, bài giảng Binary/Fibonacci Heap).
 
 Cách đọc mỗi câu: **Trả lời** (nói ngay, 1–2 câu) → **Giải thích** (nếu hội đồng hỏi tiếp) → **Nhớ** (một câu để thuộc).
 
-Mục lục: A. Bài toán và Dijkstra (1–10) · B. Hàng đợi ưu tiên và Binary Heap (11–20) · C. Fibonacci Heap (21–32) · D. Phân tích khấu hao (33–40) · E. So sánh lý thuyết và đồ thị đối kháng (41–48) · F. Cài đặt (49–58) · G. Dữ liệu (59–66) · H. Phương pháp thực nghiệm (67–74) · I. Kết quả (75–88) · J. Kết luận, ý nghĩa, mở rộng (89–100) · K. Kiến thức chương trình học liên quan: Binomial Heap, Prim, phân tích thuật toán (101–112).
+Mục lục: A. Bài toán và Dijkstra (1–10) · B. Hàng đợi ưu tiên và Binary Heap (11–20) · C. Fibonacci Heap (21–32) · D. Phân tích khấu hao (33–40) · E. So sánh lý thuyết và đồ thị đối kháng (41–48) · F. Cài đặt (49–58) · G. Dữ liệu (59–66) · H. Phương pháp thực nghiệm (67–74) · I. Kết quả (75–88) · J. Kết luận, ý nghĩa, mở rộng (89–100) · K. Kiến thức chương trình học liên quan: Binomial Heap, Prim, phân tích thuật toán (101–112) · L. Phần mềm và tổ chức mã nguồn (113–116).
 
 **10 câu nên thuộc nhất:** 1, 5, 12, 22, 25, 33, 41, 45, 77, 96.
 
@@ -273,9 +273,9 @@ Mục lục: A. Bài toán và Dijkstra (1–10) · B. Hàng đợi ưu tiên v�
 ## F. Cài đặt
 
 **Câu 49. Cấu trúc mã nguồn tổ chức thế nào?**
-- *Trả lời:* Mã C11 trong `engine/`, mỗi cấu trúc một tệp (`binary_heap`, `fib_heap`, `fib_heap_pool`), cùng `graph`, `graph_gen`, `dijkstra`, `bench`, `trace`, `selftest`; Python cho giao diện và công cụ.
-- *Giải thích:* Khoảng 3 560 dòng C (24 tệp). Chú thích tiếng Việt, mỗi hàm có khối mô tả, chỗ quan trọng ghi "TẠI SAO".
-- *Nhớ:* Mỗi cấu trúc một tệp, dễ đọc.
+- *Trả lời:* Bốn phần. `core/` là phần lõi của môn học: `common`, `graph` (CSR), `data_structures/` (mỗi heap một tệp: `binary_heap`, `fib_heap`, `fib_heap_pool`), `algorithms/dijkstra`, chương trình đo `benchmark/benchmark.c`, kiểm thử `tests/core_tests.c`. Ba phần còn lại: `benchmark/` (Python chạy và tổng hợp thực nghiệm), `tools/` (đọc/ghi tệp, sinh đồ thị, chuẩn hóa dữ liệu), `gui/` (giao diện).
+- *Giải thích:* Khoảng 4 320 dòng C (27 tệp), riêng `core/` 2 610 dòng (15 tệp); khoảng 4 750 dòng Python. Chú thích tiếng Việt: mỗi hàm có khối mô tả, thân hàm theo "Bước 1, 2, …", chỗ quan trọng ghi "TẠI SAO".
+- *Nhớ:* Lõi riêng, mỗi cấu trúc một tệp, dễ đọc.
 
 **Câu 50. Vì sao chọn C và không dùng thư viện có sẵn?**
 - *Trả lời:* C cho kiểm soát bố cục bộ nhớ chính xác, đo thời gian và bộ nhớ đúng cấu trúc; không có chi phí ẩn của thư viện mẫu hay bộ gom rác.
@@ -308,18 +308,18 @@ Mục lục: A. Bài toán và Dijkstra (1–10) · B. Hàng đợi ưu tiên v�
 - *Nhớ:* Đếm phép toán để kiểm lý thuyết, đếm thời gian để kiểm thực tế.
 
 **Câu 56. Làm sao biết cài đặt đúng?**
-- *Trả lời:* Bộ kiểm thử tự động `dsp selftest`: mỗi heap chạy 200 000 thao tác ngẫu nhiên × 5 seed × 2 kích thước đối chiếu với mô hình đơn giản; Dijkstra của ba heap phải trùng Dijkstra O(n²) trên ví dụ giáo trình và 300 đồ thị ngẫu nhiên.
-- *Giải thích:* Trong thực nghiệm, checksum khoảng cách của ba heap trùng nhau ở mọi lần chạy (0/3 500 lệch); đã cố ý phá mã theo 8 cách và selftest đều phát hiện.
+- *Trả lời:* Hai bộ kiểm thử tự chạy sau mỗi lần biên dịch: `core_tests` (phần lõi) và `graphtool selftest` (bộ sinh đồ thị). Mỗi heap chạy 200 000 thao tác ngẫu nhiên × 5 seed × 2 kích thước đối chiếu với mô hình đơn giản; Dijkstra của ba heap phải trùng Dijkstra O(n²) trên ví dụ giáo trình và 300 đồ thị ngẫu nhiên.
+- *Giải thích:* Trong thực nghiệm, checksum khoảng cách của ba heap trùng nhau ở mọi lần chạy (0/3 500 lệch); đã cố ý phá mã theo 8 cách và bộ kiểm thử đều phát hiện.
 - *Nhớ:* Đối chiếu mô hình, ba heap phải cho cùng đáp số.
 
 **Câu 57. Làm sao đo bộ nhớ?**
-- *Trả lời:* Heap tự đếm từng byte cấp phát/giải phóng và ghi mức đỉnh (peak); đồ thị và tiến trình đo riêng.
+- *Trả lời:* Heap tự tính số byte của mình: BH và FHP cấp phát mảng cố định theo n (20 và 36 B/đỉnh); FH ghi lại số nút sống lớn nhất cùng lúc (mức đỉnh) nhân 48 byte, cộng hai mảng con trỏ (16 B/đỉnh). Đồ thị và tiến trình đo riêng.
 - *Giải thích:* Con số của FH chưa tính ~16 byte quản lý của malloc mỗi nút.
 - *Nhớ:* Tự đếm byte, ghi mức đỉnh.
 
 **Câu 58. Biên dịch và chạy ra sao, có cần cài gì?**
 - *Trả lời:* `build.bat` (gcc `-O2 -std=c11 -Wall -Wextra -static`, không cảnh báo); Python chỉ dùng thư viện chuẩn (Tkinter, csv, json, subprocess).
-- *Giải thích:* Không `-march=native` để chạy được trên máy khác; tệp `bin/dsp.exe` dựng sẵn.
+- *Giải thích:* Không `-march=native` để chạy được trên máy khác. `build.bat` tạo bốn tệp dựng sẵn trong `bin/`: `core_tests`, `graphtool`, `benchmark`, `trace`, rồi tự chạy hai bộ kiểm thử.
 - *Nhớ:* Chỉ cần gcc (hoặc exe dựng sẵn) và Python chuẩn.
 
 ---
@@ -529,7 +529,7 @@ Mục lục: A. Bài toán và Dijkstra (1–10) · B. Hàng đợi ưu tiên v�
 - *Nhớ:* Thưa BH, đối kháng FH, vì giảm khóa và cache.
 
 **Câu 97. Phần giao diện và giao tiếp C–Python hoạt động thế nào?**
-- *Trả lời:* Giao diện Tkinter chạy lõi C như tiến trình con và đọc từng dòng đầu ra có tiền tố (LOG, PROGRESS, GRAPH, RUN, DONE, ERROR); lệnh trace xuất sự kiện JSON để phát lại từng bước.
+- *Trả lời:* Giao diện Tkinter chạy các chương trình C (`trace`, `benchmark`, `graphtool`) như tiến trình con và đọc từng dòng đầu ra có tiền tố (LOG, PROGRESS, GRAPH, RUN, DONE, ERROR); `trace --detail 1` xuất toàn bộ sự kiện và ảnh chụp heap dạng JSON để Tab 1 phát lại từng bước lớn (bước Dijkstra) và bước nhỏ (thao tác bên trong heap).
 - *Giải thích:* Giao diện không cài lại thuật toán nên minh họa từng bước chính là mã C đã kiểm thử; phần này do AI thực hiện, nhóm đã đọc và giải thích được.
 - *Nhớ:* Giao diện là vỏ, mã C là lõi.
 
@@ -539,7 +539,7 @@ Mục lục: A. Bài toán và Dijkstra (1–10) · B. Hàng đợi ưu tiên v�
 - *Nhớ:* AI làm vỏ, nhóm làm lõi và phân tích.
 
 **Câu 99. Kết quả có tái lập được không?**
-- *Trả lời:* Có: mã nguồn, dữ liệu chuẩn hóa, seed cố định (2026), lệnh chạy lại toàn bộ (`tools/run_experiments.py`) và tổng hợp (`tools/aggregate.py`) đều đi kèm.
+- *Trả lời:* Có: mã nguồn, dữ liệu chuẩn hóa, seed cố định (2026), lệnh chạy lại toàn bộ (`benchmark/run_experiments.py`) và tổng hợp (`benchmark/aggregate.py`) đều đi kèm.
 - *Giải thích:* Dữ liệu thực tải lại bằng `tools/prepare_real_data.py`. Môi trường đã dùng được ghi trong `results/environment.json`.
 - *Nhớ:* Seed cố định, lệnh có sẵn.
 
@@ -611,6 +611,30 @@ Mục lục: A. Bài toán và Dijkstra (1–10) · B. Hàng đợi ưu tiên v�
 - *Trả lời:* Đó là kết quả tham khảo từ bài báo của Noshita (1985) trong danh mục tài liệu tham khảo của báo cáo; nhóm không chứng minh, vì phần này không có trong chương trình học.
 - *Giải thích:* Nhóm chỉ dùng công thức như một con số tham khảo để đối chiếu với số đo thật, không dùng làm cơ sở cho kết luận chính. Các kết luận chính dựa trên số đo trực tiếp (bộ đếm giảm khóa, thời gian) và trên lý thuyết đã học (độ phức tạp, khấu hao).
 - *Nhớ:* Tham khảo từ bài báo, không chứng minh, kết luận dựa trên số đo.
+
+---
+
+## L. Phần mềm và tổ chức mã nguồn
+
+**Câu 113. Tab 1 làm sao xem được từng thao tác bên trong heap? Có làm chậm phép đo không?**
+- *Trả lời:* `core/common.h` có một con trỏ hàm `g_heap_event` ("chuông báo"). Ở mỗi thay đổi bên trong heap (đặt vào ô, đổi chỗ, đưa con lên danh sách gốc, ghép cây, cắt, cắt dây chuyền, đánh dấu…), heap gọi hàm này nếu con trỏ khác NULL. Chương trình `trace` gắn hàm in sự kiện; chương trình đo để NULL.
+- *Giải thích:* Khi đo, mỗi điểm báo chỉ tốn một phép so sánh con trỏ. Đo xen kẽ trước và sau khi thêm các điểm báo cho bước nhỏ: thời gian chênh không quá 1,5%, ở mức nhiễu. Heap vẫn không in gì, không phụ thuộc giao diện.
+- *Nhớ:* Chuông báo tắt khi đo, bật khi minh họa.
+
+**Câu 114. Mã đã được tách lại thành bốn phần sau khi chạy thực nghiệm. Số liệu còn đúng không?**
+- *Trả lời:* Đúng. Thuật toán không đổi, chỉ sắp xếp lại tệp, đổi tên kiểu, chú thích thêm và bổ sung điểm báo sự kiện cho Tab 1. Nhóm chạy bản cũ và bản mới trên 6 trường hợp: tệp CSV trùng nhau ở mọi cột trừ thời gian và bộ nhớ tiến trình.
+- *Giải thích:* 6 trường hợp gồm ngẫu nhiên sinh lại, ngẫu nhiên cố định, đối kháng đầy đủ, đối kháng dải, OpenFlights, đường bộ New York. Thời gian chạy xen kẽ hai bản chênh không quá 1,5%, nên không cần chạy lại 3 giờ 15 phút thực nghiệm. Riêng bước đổi chú thích cho mã máy giống hệt; bước đổi tên kiểu chỉ làm khác địa chỉ vài chuỗi thông báo.
+- *Nhớ:* Cùng số đếm, cùng đáp số; thời gian chênh dưới 1,5%.
+
+**Câu 115. Biểu đồ phân bố bậc và trọng số ở Tab 2 chia khoảng thế nào?**
+- *Trả lời:* Tự động theo dữ liệu (mã C trong `tools/graphlib/graph_stats.c`). Độ rộng khoảng là số tròn (1, 2, 5, 10, …) sao cho không quá 16 cột. Các khoảng thưa (dưới 2% số mẫu) ở hai đầu gộp thành cột "<X", ">X" (mỗi cột gộp tối đa 5%). Cột cao vượt trội (gấp 2,5 lần trung bình hoặc 1,5 lần cột kề) được chia nhỏ, tối đa 20 cột.
+- *Giải thích:* Chia đều thì đồ thị đường bộ có đuôi rất dài (vài cạnh rất dài) và dồn gần hết vào một, hai cột đầu. Cách này vừa thấy được đuôi vừa thấy chi tiết phần đông. Di chuột lên cột để xem số chính xác. Tổng các cột luôn bằng n (bậc) hoặc m (trọng số).
+- *Nhớ:* Khoảng tròn, gộp đuôi thưa, tách cột quá cao.
+
+**Câu 116. Vì sao tách mã nguồn thành bốn phần (core, benchmark, tools, gui)?**
+- *Trả lời:* Để tách nội dung môn học (`core/`: ba heap, Dijkstra, đồ thị, chương trình đo, kiểm thử) khỏi phần hỗ trợ (chạy thực nghiệm, công cụ dữ liệu, giao diện). Phụ thuộc một chiều: các phần kia dùng `core/`; cấu trúc dữ liệu và thuật toán trong `core/` chỉ dùng thư viện chuẩn C.
+- *Giải thích:* Hội đồng chỉ cần đọc `core/` để kiểm tra phần thuật toán. Cấu trúc dữ liệu và thuật toán không đo thời gian, không đọc tệp, không in; chỉ `benchmark.c` bấm giờ và ghi CSV. Kiểm thử lõi (`core_tests`) chỉ cần `core/`.
+- *Nhớ:* Lõi môn học tách riêng, các phần khác dùng lõi.
 
 ---
 
